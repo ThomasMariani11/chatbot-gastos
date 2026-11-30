@@ -100,9 +100,24 @@ Se declaran **heredados y sin efecto de bloqueo**. No usarlos en una guía o int
 | Autenticación | 0,0299 | |
 | Marketing | 0,0710 | Una fuente indica 0,0618. |
 
-**Impacto estimado (solo para planificar, no es una factura).** Si cada movimiento genera unas dos respuestas del bot (revisión y confirmación), un cliente que carga 3 movimientos por día recibe unos 180 mensajes por mes. Superados los 1.000 gratuitos del número, eso equivale a unos USD 4,7 por cliente al mes. El cupo gratuito cubre unos 5 o 6 clientes con ese uso. Reducir respuestas por movimiento es la palanca principal de costo.
+**Impacto estimado (solo para planificar, no es una factura).** El uso real de la beta (ver la tabla siguiente) muestra casi una respuesta del bot por cada mensaje recibido y unos 60 mensajes de servicio por usuario al mes. Con ese uso, el cupo gratuito de 1.000 mensajes alcanza para unos 15 usuarios. Superado el cupo, cada usuario cuesta unos USD 1,6 al mes (60 × 0,026). Un usuario intensivo, de unos 180 mensajes por mes, costaría unos USD 4,7. Reducir respuestas por movimiento es la palanca principal de costo.
 
-**Efecto sobre la beta.** El emisor actual es el número de prueba de Meta y la cuenta no tiene medio de pago cargado según la revisión del 26/10/2026. Este documento no verifica si el número de prueba sigue respondiendo sin medio de pago desde octubre: comprobarlo en la consola de Meta, sin cargar un medio de pago por iniciativa del agente. Pasar a un número propio sigue requiriendo la autorización y la revisión del punto 6 de "Operación con costo objetivo cero".
+**Efecto sobre la beta (verificado por el propietario el 30/11/2026, sin cambios en la cuenta).**
+
+- El emisor del webhook es el **número de prueba** de Meta. Se comparó la huella SHA-256 del ID que muestra la consola de Meta con el digest del secreto `WHATSAPP_PHONE_NUMBER_ID`, sin exponer el valor.
+- La lista de destinatarios verificados del número de prueba tiene **4 de 5** lugares ocupados. Hay lugar para una sola persona más; a partir de la sexta hace falta un número propio.
+- **No hay medio de pago cargado.** No se agregó ninguno.
+- Estadísticas de WhatsApp Manager desde el 01/10/2026 (aproximadas según la propia consola; período informado por el propietario):
+
+| Métrica | Valor |
+| --- | ---: |
+| Mensajes enviados / entregados | 506 / 506 |
+| Mensajes recibidos | 504 |
+| Servicio entregado como "Atención al cliente gratuita" | 503 |
+| Utility entregados, contados como pagos | 3 |
+| Cargos totales aproximados | USD 0,00 |
+
+Conclusión: los envíos **siguen funcionando** después del 01/10/2026 sin medio de pago, y los mensajes de servicio entran en el cupo gratuito. Los 3 mensajes utility figuran como pagos pero con cargo USD 0; el transporte del bot solo construye `type=text`, así que probablemente sean envíos de prueba de la consola de Meta (sin verificar). Que no haya cargos con el número de prueba no garantiza lo mismo con un número propio. Pasar a un número propio sigue requiriendo la autorización y la revisión del punto 6 de "Operación con costo objetivo cero".
 
 Esta revisión no da por comprobada una factura ni la gratuidad de Gemini. [Facturación de Google](https://ai.google.dev/gemini-api/docs/billing/).
 
