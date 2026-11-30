@@ -1,6 +1,6 @@
 # Costos y cupos de la beta — INF-15
 
-Revisión de cuentas: 26/10/2026; publicación/aceptación: 27/10/2026 (Argentina). Objetivo del propietario: costo adicional USD 0 para cuatro usuarios. 035 y webhook v59/PR #46 publicados con autorización; sin cambios de plan, facturación o secretos. La gratuidad depende de las cuentas y del emisor efectivos, no del número de usuarios ni de un flag del cliente.
+Revisión de cuentas: 26/10/2026; publicación/aceptación: 27/10/2026 (Argentina). Actualización de precios de Meta y comisiones de Mercado Pago: 30/11/2026, sin cambios en cuentas, planes ni código. Objetivo del propietario: costo adicional USD 0 para cuatro usuarios. 035 y webhook v59/PR #46 publicados con autorización; sin cambios de plan, facturación o secretos. La gratuidad depende de las cuentas y del emisor efectivos, no del número de usuarios ni de un flag del cliente.
 
 ## Cupo diario compartido publicado
 
@@ -82,9 +82,47 @@ Se declaran **heredados y sin efecto de bloqueo**. No usarlos en una guía o int
 5. Antes de aumentar usuarios, tamaño de medios o reintentos, medir volumen de peticiones/tokens, duración de audios, tamaño de base/egress/logs e invocaciones Edge. Los cron activos se ejecutan cada minuto para recuperación/observación; la limpieza horaria no elimina contenido mientras retention_enabled=false. No equivalen necesariamente a una invocación Edge por tick.
 6. Cualquier paso a número propio o plan pago necesita revisar precios, facturación, límites y mecanismos de corte. Un presupuesto de alerta no es garantía de ausencia de cargos. Los backups siguen al final y la retención desactivada.
 
-## Fuentes que requieren cautela en Meta
+## Meta: cobro de mensajes de servicio
 
-Consultadas el 26/10/2026: la [FAQ oficial](https://whatsappbusiness.com/resources/faq/) menciona cobro por mensajes de servicio a partir del 1.001 mensual desde el 01/10/2026, mientras la [página de precios](https://business.whatsapp.com/products/platform-pricing) describe mensajes de servicio gratuitos dentro de 24 horas. Se registra esa discrepancia; no se elige una frase comercial como garantía de costo cero de un número real. Revisar la cuenta y la documentación/tarifa aplicable antes de cambiar el emisor. Esta revisión no calcula una tarifa argentina ni da por comprobada una factura o la gratuidad de Gemini. [Facturación de Google](https://ai.google.dev/gemini-api/docs/billing/).
+**Discrepancia resuelta el 30/11/2026.** El 26/10/2026 se había registrado una contradicción: la [FAQ oficial](https://whatsappbusiness.com/resources/faq/) anunciaba cobro de mensajes de servicio desde el 01/10/2026, y la [página comercial de precios](https://business.whatsapp.com/products/platform-pricing) los describía como gratuitos dentro de 24 horas. La [documentación de precios para desarrolladores](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), leída el 30/11/2026, confirma el cobro:
+
+- **Mensajes de servicio** (respuestas de texto libre dentro de la ventana de 24 h, que es todo lo que envía el bot): fueron gratuitos hasta el 30/09/2026. **Desde el 01/10/2026 se cobran por mensaje.**
+- **Cupo gratuito:** 1.000 mensajes de servicio *entregados* por mes **por número emisor**. No se acumulan y se reinician cada mes. La gratuidad de ese cupo exige que la cuenta tenga un medio de pago cargado.
+- **Plantillas utility dentro de una ventana abierta:** dejaron de ser gratuitas desde el 01/10/2026.
+- La tarifa depende del país del **destinatario**, no del emisor. Meta solo cambia precios el primer día de cada trimestre, con al menos un mes de aviso.
+
+**Tarifas para destinatarios de Argentina (USD por mensaje, desde el 01/10/2026).** Provienen de proveedores que reproducen la tabla de Meta ([ManyChat](https://help.manychat.com/hc/en-us/articles/14281380243740-WhatsApp-pricing-guide), [SleekFlow](https://help.sleekflow.io/en_US/whatsapp/pricing), [360dialog](https://360dialog.com/blog/whatsapp-service-message-charging-october-2026/)). La tabla oficial en PDF/CSV no se descargó en esta revisión.
+
+| Categoría | USD por mensaje | Observación |
+| --- | ---: | --- |
+| Servicio | 0,0260 | Las fuentes coinciden. |
+| Utility | 0,0299 | |
+| Autenticación | 0,0299 | |
+| Marketing | 0,0710 | Una fuente indica 0,0618. |
+
+**Impacto estimado (solo para planificar, no es una factura).** Si cada movimiento genera unas dos respuestas del bot (revisión y confirmación), un cliente que carga 3 movimientos por día recibe unos 180 mensajes por mes. Superados los 1.000 gratuitos del número, eso equivale a unos USD 4,7 por cliente al mes. El cupo gratuito cubre unos 5 o 6 clientes con ese uso. Reducir respuestas por movimiento es la palanca principal de costo.
+
+**Efecto sobre la beta.** El emisor actual es el número de prueba de Meta y la cuenta no tiene medio de pago cargado según la revisión del 26/10/2026. Este documento no verifica si el número de prueba sigue respondiendo sin medio de pago desde octubre: comprobarlo en la consola de Meta, sin cargar un medio de pago por iniciativa del agente. Pasar a un número propio sigue requiriendo la autorización y la revisión del punto 6 de "Operación con costo objetivo cero".
+
+Esta revisión no da por comprobada una factura ni la gratuidad de Gemini. [Facturación de Google](https://ai.google.dev/gemini-api/docs/billing/).
+
+## Mercado Pago: comisiones de cobro
+
+Fuente: [Comisiones y cargos](https://www.mercadopago.com.ar/ayuda/26748), vigente desde el 19/10/2026 y leída el 30/11/2026. Es la referencia para cobrar suscripciones; **Pesito todavía no tiene una integración de cobro en el código.**
+
+Link de pago y Checkouts (todos los medios de pago: tarjetas, efectivo, transferencia, dinero en cuenta, Mercado Crédito):
+
+| Dinero disponible | Comisión | Con IVA 21% |
+| --- | ---: | ---: |
+| En el momento | 6,29% + IVA | 7,61% |
+| 10 días | 4,39% + IVA | 5,31% |
+| 18 días | 3,39% + IVA | 4,10% |
+| 35 días | 1,49% + IVA | 1,80% |
+
+- La comisión puede variar por la retención de **Ingresos Brutos (IIBB)**, según la empresa de Mercado Libre en la que esté registrado el vendedor. La página no informa el porcentaje.
+- Para una suscripción mensual, elegir el plazo de **35 días** minimiza la comisión.
+- Monotributo, IIBB y facturación quedan fuera de este documento y deben confirmarse con un contador.
+- Antes de integrar cobros, volver a leer la página de comisiones: no copiar estos porcentajes como contrato.
 
 ## Evidencia y pendientes
 

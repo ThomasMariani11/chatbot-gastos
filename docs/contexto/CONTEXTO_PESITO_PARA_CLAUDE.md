@@ -1326,7 +1326,7 @@ Otras rutas:
 | `docs/planes/PLAN_MEJORAS_VISUALES.md` | Plan visual dado por cerrado en sus bloques, con límites de aceptación. |
 | `docs/planes/VALIDACION_*.md`, `docs/planes/evidencias/` | Qué se probó/publicó, cómo y cuándo. |
 | `docs/operaciones/DEPLOY_Y_ROLLBACK.md` | Publicación y recuperación compatible. |
-| `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. |
+| `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. Desde el 30/11/2026 incluye el cobro de Meta por mensajes de servicio (desde el 01/10/2026, con 1.000 gratuitos por mes por número) y las comisiones de Mercado Pago. |
 | `docs/operaciones/LIMITES_MULTIMEDIA.md` | Tamaños, MIME, tiempos y recuperación. |
 | `docs/operaciones/MONITOREO_Y_RETENCION.md` | Operación, alertas y retención. |
 | `docs/operaciones/SEGURIDAD_NAVEGADOR.md` | CSP y límites del hosting. |
