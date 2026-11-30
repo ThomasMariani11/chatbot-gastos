@@ -28,9 +28,9 @@
 - SEC-27 sin cambios (decisión del propietario: política de privacidad).
 - **Pruebas:** `tests/fase4-bot.test.ts`.
 
-## Fase 4, grupo de la app (059) — 30/11/2026 (en rama)
+## Fase 4, grupo de la app (059) — publicado el 30/11/2026
 
-**Estado:** rama `feat/fase4-app`, sin integrar ni aplicar. Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
+**Estado:** **publicado.** PR #141, PWA **79c6796**, SQL **001–059** (`db push` del 30/11/2026). Con esto queda completa la Fase 4 (salvo SEC-17, para staging, y el zoom, bloqueado por decisión del propietario). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
 
 - **OPS-06:** `client_error_reports` + `report_client_error` + `client_error_summary` (059); `src/errorReporting.ts` (errores no atrapados y de `ScreenErrorBoundary`, limpieza, sin repetidos, 5 por sesión); `src/ClientErrorsSummary.tsx` en el panel del bot.
 - **SEC-26:** `win.opener = null` en las ventanas de WhatsApp de escritorio (`Dashboard.tsx`, `Settings.tsx`).
