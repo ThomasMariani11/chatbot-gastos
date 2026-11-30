@@ -214,7 +214,7 @@ Rama `feat/sec-01-vinculacion-robusta`: mínimo **054**, rollback fijado en **7d
 
 El job Frontend corre `node scripts/audit-gate.mjs` en lugar de `npm audit --audit-level=high`. Bloquea igual ante cualquier aviso alto o crítico, salvo los listados en `config/audit-exceptions.json` (un aviso GHSA, un paquete, una fecha de vencimiento y el motivo). Un reporte ilegible o una excepción mal formada hacen fallar el job; pasada la fecha (fin del día, hora argentina) el aviso vuelve a bloquear solo.
 
-**Excepción vigente:** GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7), sin versión corregida publicada al 17/11/2026. Solo la usan herramientas de desarrollo (vite, vitest, typescript-eslint) con patrones del propio proyecto; no llega al bundle de la PWA. Aprobada por el propietario el 17/11/2026; **vence el 18/12/2026**. Al salir el parche: actualizar las dependencias y quitar la excepción. No agregar excepciones sin aprobación explícita del propietario.
+**Excepciones vigentes:** ninguna. La única que hubo, GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7, aprobada el 17/11/2026 con vencimiento el 18/12/2026), se quitó el 30/11/2026: GitHub retiró el aviso el 18/11/2026 y `npm audit` ya no lo reporta. No agregar excepciones sin aprobación explícita del propietario.
 
 ## Contrato candidato 053 (SEC-02, códigos de invitación en el servidor) — 17/11/2026
 
