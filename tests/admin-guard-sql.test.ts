@@ -108,7 +108,10 @@ describe('SEC-18: último admin y conservación del registro (migración 060)', 
   });
 
   it('el chequeo del último admin se hace bajo un bloqueo único (dos admins a la vez no lo pasan)', async () => {
-    expect(await def('public.protect_last_admin()')).toMatch(/pg_advisory_xact_lock\(hashtextextended\('pesito:protect_last_admin'[\s\S]*for share;\s*if not found/);
+    const body = await def('public.protect_last_admin()');
+    expect(body).toMatch(/pg_advisory_xact_lock\(hashtextextended\('pesito:protect_last_admin'[\s\S]*not exists/);
+    // Bloquear la fila del otro admin causaba un interbloqueo (CI de main, d86ba3d).
+    expect(body).not.toMatch(/for (share|update)\s*;/i);
   });
 
   it('el último admin sigue protegido; con otro admin, puede dejar de serlo', async () => {
