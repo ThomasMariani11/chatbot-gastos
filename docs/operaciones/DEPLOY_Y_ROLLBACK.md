@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 30/11/2026 (Fase 4, grupo de la app)
+## Última publicación observada — 30/11/2026 (menores de SEC-07 y SEC-18, 060)
+
+PWA **39ba618** (PR #145 + corrección #146), SQL **001–060**, webhook **v82** sin cambios. El CI de `main` en d86ba3d (#145) falló por un interbloqueo en el ensayo de concurrencia de la 060 (el `for share` sobre la fila del otro admin); Pages no publicó y la 060 no se aplicó. La PR #146 quitó el `for share` y forzó el cruce en el ensayo (primero reprodujo el interbloqueo, después pasó). Orden ejecutado con autorización del propietario: merge de la #146 → CI de `main` en verde (incluidos PostgreSQL y el ensayo de release) y Pages desplegado desde 39ba618 → `db push --linked --dry-run` (solo 060) → `db push --linked` → verificación de solo lectura: historial 060; `protect_last_admin` con el bloqueo consultivo y sin `for share`; `audit_admin_change` con la retención de 1 año; ambas SECURITY DEFINER con `search_path=pg_catalog, public` y sin EXECUTE para anon, authenticated ni service_role; los 4 triggers activos; 1 admin; 0 filas en `admin_audit_log`; 4 crons activos. **Rollback:** conservar la 060; la PWA anterior (e6fcbc7) es compatible. Nunca hacer un down.
+
+## Registro histórico — 30/11/2026 (Fase 4, grupo de la app)
 
 PWA **79c6796c2c49a7932ea053b1caac2b546d7b395f** (PR #141), SQL **001–059**, webhook **v82** sin cambios. Orden ejecutado con autorización del propietario: merge de las PR #140 y #141 → CI de `main` en verde (incluido el ensayo de release con la 059) y Pages con `version.json` = 79c6796 → `db push --linked --dry-run` (solo 059) → `db push --linked` → verificación de solo lectura: historial 059; `client_error_reports` con RLS, sin SELECT ni INSERT para `authenticated` ni `anon`, 0 filas, FK en cascada; `report_client_error` SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, con el bloqueo por cuenta, EXECUTE solo para `authenticated`; `client_error_summary` igual; `redact_client_error` sin EXECUTE para `authenticated`; cuatro crons activos. Rollback: conservar la 059; PWA 25bd427 (no reporta). **Pendiente:** el propietario mira "Errores de la app (24 h)" en el panel del bot.
 
@@ -104,7 +108,7 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 060 (menores de SEC-07 y SEC-18) — en rama
+## Contrato 060 (menores de SEC-07 y SEC-18) — publicado el 30/11/2026
 
 Rama `fix/menores-cierre-y-admin`: mínimo **060**, rollback fijado en **e6fcbc75c6e37a85467421f9bac17bbe3c472d3b** (PWA publicada el 30/11/2026 tras la PR #143; mínimo **059**). Decisión del propietario del 30/11/2026: hoy hay un solo admin; la protección queda lista por si en el futuro hay otro.
 

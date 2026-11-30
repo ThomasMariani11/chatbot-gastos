@@ -18,9 +18,9 @@
 - **Tiempo mínimo (pedido del propietario):** `src/useSplashHold.ts` mantiene la pantalla arriba al menos `SPLASH_MIN_MS` = 2000 ms desde que se abrió la página, mientras la app carga por detrás; al terminar, la barra se completa y se desvanece (`SPLASH_LEAVE_MS` = 450 ms). La barra llega a ~92 % en 3 s.
 - **Pruebas:** `tests/splash.test.ts` (marcado, sin scripts en línea, movimiento reducido), `tests/splash-component.test.ts` (accesibilidad, continuidad de la barra, salida, mismo marcado que `index.html`) y `tests/splash-hold.test.ts` (tiempo mínimo).
 
-## Menores de SEC-07 y SEC-18 (060) — en rama
+## Menores de SEC-07 y SEC-18 (060) — publicado el 30/11/2026
 
-**Estado:** **en rama** `fix/menores-cierre-y-admin`; sin integrar ni publicar. PWA y SQL; sin webhook.
+**Estado:** **publicado.** PR #145 y corrección #146 (sin `for share`, que causaba un interbloqueo), PWA **39ba618**, SQL **001–060** (`db push` del 30/11/2026). Sin webhook.
 
 - **PWA:** `signOutDevice` (`src/pushNotifications.ts`) espera el cierre como máximo 5 s; si se cuelga, lanza o devuelve un error, `forceLocalSignOut` borra la sesión guardada, avisa a las otras pestañas y recarga.
 - **SQL (060):** `protect_last_admin` bajo bloqueo único; `admin_audit_log` conservado 1 año (se limpia al registrar).
