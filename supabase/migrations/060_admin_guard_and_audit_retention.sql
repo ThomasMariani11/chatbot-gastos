@@ -13,9 +13,12 @@ create or replace function public.protect_last_admin() returns trigger
 language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if old.role = 'admin' and (tg_op = 'DELETE' or new.role is distinct from 'admin') then
-    -- Serializa a quienes quitan un admin; la consulta siguiente ve lo ya confirmado por el otro.
+    -- Serializa a quienes quitan un admin; la consulta siguiente ve lo ya confirmado por el otro
+    -- (READ COMMITTED). FOR SHARE hace que, en un aislamiento mayor, el segundo falle por
+    -- serialización en lugar de pasar con una foto vieja.
     perform pg_advisory_xact_lock(hashtextextended('pesito:protect_last_admin', 0));
-    if not exists (select 1 from public.profiles where role = 'admin' and id <> old.id) then
+    perform 1 from public.profiles where role = 'admin' and id <> old.id limit 1 for share;
+    if not found then
       raise exception 'LAST_ADMIN' using errcode = '42501';
     end if;
   end if;

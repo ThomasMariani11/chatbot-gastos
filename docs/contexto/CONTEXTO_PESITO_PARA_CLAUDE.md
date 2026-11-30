@@ -22,7 +22,7 @@
 
 **Estado:** **en rama** `fix/menores-cierre-y-admin`; sin integrar ni publicar. PWA y SQL; sin webhook.
 
-- **PWA:** `signOutDevice` (`src/pushNotifications.ts`) espera el cierre como máximo 5 s; si se cuelga o falla, `forceLocalSignOut` borra la sesión guardada y recarga.
+- **PWA:** `signOutDevice` (`src/pushNotifications.ts`) espera el cierre como máximo 5 s; si se cuelga, lanza o devuelve un error, `forceLocalSignOut` borra la sesión guardada, avisa a las otras pestañas y recarga.
 - **SQL (060):** `protect_last_admin` bajo bloqueo único; `admin_audit_log` conservado 1 año (se limpia al registrar).
 - SEC-07 punto 5 aceptado sin cambios.
 - **Pruebas:** `tests/sign-out-timeout.test.ts`, `tests/admin-guard-sql.test.ts` (PGlite) y el bloque SEC-18 de `tests/durable-queue-concurrency.mjs`.

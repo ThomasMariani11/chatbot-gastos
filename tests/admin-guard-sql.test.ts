@@ -108,7 +108,7 @@ describe('SEC-18: último admin y conservación del registro (migración 060)', 
   });
 
   it('el chequeo del último admin se hace bajo un bloqueo único (dos admins a la vez no lo pasan)', async () => {
-    expect(await def('public.protect_last_admin()')).toMatch(/pg_advisory_xact_lock\(hashtextextended\('pesito:protect_last_admin'[\s\S]*not exists/);
+    expect(await def('public.protect_last_admin()')).toMatch(/pg_advisory_xact_lock\(hashtextextended\('pesito:protect_last_admin'[\s\S]*for share;\s*if not found/);
   });
 
   it('el último admin sigue protegido; con otro admin, puede dejar de serlo', async () => {

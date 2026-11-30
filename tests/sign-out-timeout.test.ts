@@ -32,6 +32,12 @@ describe('signOutDevice con el servidor colgado', () => {
     await signOutDevice(async () => { throw new Error('red'); }, noPush, 3000, { limitMs: 5000, forceLocal: force });
     expect(force).toHaveBeenCalledTimes(1);
   });
+
+  it('si signOut devuelve un error sin lanzar (sin conexión), también cierra en el dispositivo', async () => {
+    const force = vi.fn();
+    await signOutDevice(async () => ({ error: new Error('sin red') }), noPush, 3000, { limitMs: 5000, forceLocal: force });
+    expect(force).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('forceLocalSignOut', () => {
@@ -47,14 +53,23 @@ describe('forceLocalSignOut', () => {
       removeItem: (k: string) => { data.delete(k); },
     };
     const reload = vi.fn();
-    forceLocalSignOut({ storage, reload });
+    const notify = vi.fn();
+    forceLocalSignOut({ storage: () => storage, reload, notify });
     expect([...data.keys()]).toEqual(['pesito-preferencia']);
+    // Avisa a las otras pestañas por el mismo canal que usa Supabase.
+    expect(notify).toHaveBeenCalledExactlyOnceWith('sb-ficticio-auth-token');
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('si leer el almacenamiento falla, igual recarga', () => {
+    const reload = vi.fn();
+    forceLocalSignOut({ storage: () => { throw new Error('SecurityError'); }, reload, notify: vi.fn() });
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('nunca lanza, aunque el almacenamiento falle', () => {
     const reload = vi.fn();
-    expect(() => forceLocalSignOut({ storage: { get length(): number { throw new Error('bloqueado'); }, key: () => null, removeItem: () => {} }, reload })).not.toThrow();
+    expect(() => forceLocalSignOut({ storage: () => ({ get length(): number { throw new Error('bloqueado'); }, key: () => null, removeItem: () => {} }), reload, notify: vi.fn() })).not.toThrow();
     expect(reload).toHaveBeenCalledTimes(1);
   });
 });
