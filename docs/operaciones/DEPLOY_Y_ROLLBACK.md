@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 30/11/2026 (Fase 4, grupo del bot)
+## Última publicación observada — 30/11/2026 (Fase 4, grupo de la app)
+
+PWA **79c6796c2c49a7932ea053b1caac2b546d7b395f** (PR #141), SQL **001–059**, webhook **v82** sin cambios. Orden ejecutado con autorización del propietario: merge de las PR #140 y #141 → CI de `main` en verde (incluido el ensayo de release con la 059) y Pages con `version.json` = 79c6796 → `db push --linked --dry-run` (solo 059) → `db push --linked` → verificación de solo lectura: historial 059; `client_error_reports` con RLS, sin SELECT ni INSERT para `authenticated` ni `anon`, 0 filas, FK en cascada; `report_client_error` SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, con el bloqueo por cuenta, EXECUTE solo para `authenticated`; `client_error_summary` igual; `redact_client_error` sin EXECUTE para `authenticated`; cuatro crons activos. Rollback: conservar la 059; PWA 25bd427 (no reporta). **Pendiente:** el propietario mira "Errores de la app (24 h)" en el panel del bot.
+
+## Registro histórico — 30/11/2026 (Fase 4, grupo del bot)
 
 PWA **25bd427** (PR #139; sin cambios de PWA), SQL **001–058** sin cambios, webhook **v82 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #139 → CI de `main` en verde (incluidas las pruebas Deno del webhook y el ensayo de release) → deploy del webhook desde 25bd427 (v82) → smoke: POST sin secreto a `/`, `worker` y `client-push` → 401; GET de verificación con token incorrecto → 403 → lectura: cron de recuperación `succeeded`; la cola v2 sin pendientes (los 8 pendientes son trabajos v1 de octubre, intocables por regla del proyecto) → **prueba del propietario:** una foto de ticket, un audio y un texto al bot funcionaron (descarga desde dominios de Meta, firma de imagen y worker con su secreto). Rollback: webhook v81.
 
@@ -100,7 +104,7 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato candidato 059 (Fase 4, grupo de la app) — 30/11/2026
+## Contrato 059 (Fase 4, grupo de la app) — publicado el 30/11/2026
 
 Rama `feat/fase4-app`: mínimo **059**, rollback fijado en **25bd4279d7672a96f424670e3ca31f0c1241cef2** (PWA publicada, verificada con `version.json` el 30/11/2026; mínimo **058**). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
 
@@ -210,7 +214,7 @@ Rama `feat/sec-01-vinculacion-robusta`: mínimo **054**, rollback fijado en **7d
 
 El job Frontend corre `node scripts/audit-gate.mjs` en lugar de `npm audit --audit-level=high`. Bloquea igual ante cualquier aviso alto o crítico, salvo los listados en `config/audit-exceptions.json` (un aviso GHSA, un paquete, una fecha de vencimiento y el motivo). Un reporte ilegible o una excepción mal formada hacen fallar el job; pasada la fecha (fin del día, hora argentina) el aviso vuelve a bloquear solo.
 
-**Excepción vigente:** GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7), sin versión corregida publicada al 17/11/2026. Solo la usan herramientas de desarrollo (vite, vitest, typescript-eslint) con patrones del propio proyecto; no llega al bundle de la PWA. Aprobada por el propietario el 17/11/2026; **vence el 18/12/2026**. Al salir el parche: actualizar las dependencias y quitar la excepción. No agregar excepciones sin aprobación explícita del propietario.
+**Excepciones vigentes:** ninguna. La única que hubo, GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7, aprobada el 17/11/2026 con vencimiento el 18/12/2026), se quitó el 30/11/2026: GitHub retiró el aviso el 18/11/2026 y `npm audit` ya no lo reporta. No agregar excepciones sin aprobación explícita del propietario.
 
 ## Contrato candidato 053 (SEC-02, códigos de invitación en el servidor) — 17/11/2026
 

@@ -58,9 +58,10 @@ describe('audit-gate: excepción acotada para npm audit', () => {
     expect(() => evaluateAudit(report(advisory('picomatch', 'GHSA-fc5q-39xc-vjpf', 'high')), [{ ...exception, expires: 'pronto' }], today)).toThrow();
   });
 
-  it('la configuración real solo exceptúa el aviso de picomatch y vence en 2026', async () => {
+  // GHSA-fc5q-39xc-vjpf (picomatch) fue retirado por GitHub el 18/11/2026: ya no hace falta exceptuarlo.
+  it('la configuración real no tiene excepciones vigentes', async () => {
     const { readFile } = await import('node:fs/promises');
     const config = JSON.parse(await readFile(new URL('../config/audit-exceptions.json', import.meta.url), 'utf8'));
-    expect(config).toEqual([expect.objectContaining({ advisory: 'GHSA-fc5q-39xc-vjpf', package: 'picomatch', expires: '2026-12-18' })]);
+    expect(config).toEqual([]);
   });
 });
