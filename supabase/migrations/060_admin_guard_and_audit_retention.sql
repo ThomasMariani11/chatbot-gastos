@@ -14,11 +14,10 @@ language plpgsql security definer set search_path = pg_catalog, public as $$
 begin
   if old.role = 'admin' and (tg_op = 'DELETE' or new.role is distinct from 'admin') then
     -- Serializa a quienes quitan un admin; la consulta siguiente ve lo ya confirmado por el otro
-    -- (READ COMMITTED). FOR SHARE hace que, en un aislamiento mayor, el segundo falle por
-    -- serialización en lugar de pasar con una foto vieja.
+    -- (READ COMMITTED, el aislamiento de la API). Sin FOR SHARE: cada baja ya tiene su propia fila
+    -- bloqueada al llegar acá, y bloquear la fila del otro admin causaba un interbloqueo.
     perform pg_advisory_xact_lock(hashtextextended('pesito:protect_last_admin', 0));
-    perform 1 from public.profiles where role = 'admin' and id <> old.id limit 1 for share;
-    if not found then
+    if not exists (select 1 from public.profiles where role = 'admin' and id <> old.id) then
       raise exception 'LAST_ADMIN' using errcode = '42501';
     end if;
   end if;
