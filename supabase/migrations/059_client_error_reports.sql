@@ -1,7 +1,8 @@
 -- OPS-06 (Fase 4, app): registro mínimo de errores de la PWA en la propia base, sin servicios externos.
 -- Decisión del propietario (30/11/2026): opción A. Sin datos personales: tipo, mensaje corto limpiado,
 -- pantalla, versión y fecha. Máximo 20 por cuenta por hora; se conservan 30 días. Solo el admin con MFA
--- ve un resumen, sin identificar al cliente. Expansiva y compatible: una tabla y dos RPC nuevas.
+-- ve un resumen, sin identificar al cliente. Los vencidos se borran en cada reporte nuevo, de cualquier cuenta.
+-- Expansiva y compatible: una tabla y dos RPC nuevas.
 begin;
 set local lock_timeout = '5s';
 
@@ -24,7 +25,7 @@ revoke all on sequence public.client_error_reports_id_seq from public, anon, aut
 create function public.redact_client_error(p_text text, p_max integer) returns text
 language sql immutable set search_path = pg_catalog, public as $$
   select left(btrim(regexp_replace(regexp_replace(regexp_replace(regexp_replace(coalesce(p_text, ''),
-    '[[:alnum:]._%+-]+@[[:alnum:].-]+', '…', 'g'),
+    '[[:alnum:]._%+-]+@[[:alnum:]._-]+', '…', 'g'),
     'https?://[^[:space:]]+', '…', 'g'),
     '[0-9][0-9.,]{3,}', '…', 'g'),
     '[[:space:]]+', ' ', 'g')), p_max)
@@ -43,8 +44,8 @@ begin
   end if;
   clean := public.redact_client_error(p_message, 200);
   if clean = '' then clean := 'Sin mensaje'; end if;
-  -- Retención: 30 días por cuenta, limpiada en cada reporte.
-  delete from public.client_error_reports where user_id = uid and at < clock_timestamp() - interval '30 days';
+  -- Retención: 30 días para todas las cuentas (con el índice por fecha), en cada reporte.
+  delete from public.client_error_reports where at < clock_timestamp() - interval '30 days';
   -- Tope: 20 por cuenta por hora; lo demás se descarta sin error.
   if (select count(*) from public.client_error_reports where user_id = uid and at > clock_timestamp() - interval '1 hour') >= 20 then
     return false;

@@ -9,7 +9,7 @@ type Rpc = (name: string, args: Record<string, unknown>) => PromiseLike<{ error:
 /** Misma limpieza que la base: correos, URLs y números de 4 o más cifras se reemplazan por "…". */
 export function redactClientError(text: string, max = 200): string {
   return text
-    .replace(/[\w.%+-]+@[\w.-]+/g, '…')
+    .replace(/[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}_.-]+/gu, '…')
     .replace(/https?:\/\/\S+/g, '…')
     .replace(/\d[\d.,]{3,}/g, '…')
     .replace(/\s+/g, ' ')
@@ -38,8 +38,12 @@ export function createErrorReporter(deps: {
         const message = redactClientError(describe(error)) || 'Sin mensaje';
         const key = `${kind}:${message}`;
         if (seen.has(key) || seen.size >= MAX_PER_SESSION) return;
-        if (!(await deps.hasSession())) return;
+        // Se reserva antes de esperar la sesión: errores casi simultáneos no se repiten ni pasan el tope.
         seen.add(key);
+        if (!(await deps.hasSession())) {
+          seen.delete(key);
+          return;
+        }
         await deps.rpc('report_client_error', {
           p_kind: kind,
           p_message: message,

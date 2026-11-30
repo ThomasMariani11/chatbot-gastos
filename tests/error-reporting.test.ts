@@ -42,6 +42,19 @@ describe('createErrorReporter', () => {
     expect(rpc).toHaveBeenCalledTimes(5);
   });
 
+  it('con errores casi simultáneos tampoco repite ni pasa de 5', async () => {
+    const rpc = vi.fn(async () => ({ error: null }));
+    const slow = createErrorReporter({ rpc, hasSession: () => new Promise((r) => setTimeout(() => r(true), 20)), version: 'v', screen: () => 's' });
+    await Promise.all(Array.from({ length: 10 }, () => slow.report('error', new Error('mismo'))));
+    expect(rpc).toHaveBeenCalledTimes(1);
+    await Promise.all(Array.from({ length: 10 }, (_, i) => slow.report('error', new Error(`otro ${'abcdefghij'.at(i)}`))));
+    expect(rpc).toHaveBeenCalledTimes(5);
+  });
+
+  it('también limpia correos con letras con acento', () => {
+    expect(redactClientError('Falló para josé.núñez@ejemplo.com.ar')).not.toMatch(/josé|núñez|ejemplo/);
+  });
+
   it('sin sesión no manda nada', async () => {
     const { r, rpc } = reporter({ session: false });
     await r.report('error', new Error('x'));
@@ -84,7 +97,7 @@ describe('SEC-26 y conexión', () => {
   it('las ventanas de WhatsApp en escritorio cortan el vínculo con Pesito', () => {
     for (const file of ['src/Dashboard.tsx', 'src/Settings.tsx']) {
       const source = readFileSync(file, 'utf8');
-      expect(source, file).toMatch(/window\.open\(waUrl, '_blank'\);\s*\n\s*if \(win\) win\.opener = null;/);
+      expect(source, file).toMatch(/window\.open\(waUrl, '_blank'\);[\s\S]{0,120}try \{ if \(win\) win\.opener = null; \} catch/);
     }
   });
 

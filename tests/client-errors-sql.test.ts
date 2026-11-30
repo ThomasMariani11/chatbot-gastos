@@ -129,6 +129,18 @@ describe('OPS-06: errores de la app (migración 059)', { timeout: 120_000 }, () 
     expect((await stored(clientA)).map((r) => r.message)).toEqual(['Nuevo']);
   });
 
+  it('los de más de 30 días se borran aunque esa cuenta no vuelva a reportar', async () => {
+    await report(clientB, 'Viejo de otra cuenta');
+    await db.query("update public.client_error_reports set at = now() - interval '31 days' where user_id = $1", [clientB]);
+    await report(clientA, 'Cualquier reporte nuevo');
+    expect(await stored(clientB)).toEqual([]);
+  });
+
+  it('la base también limpia correos con letras con acento y con guion bajo en el dominio', async () => {
+    await report(clientA, 'Falló para josé@ejemplo_x.com');
+    expect((await stored(clientA))[0].message).not.toMatch(/josé|ejemplo/);
+  });
+
   it('valida el tipo y rechaza sin sesión; anon y service_role sin EXECUTE', async () => {
     expect((await report(clientA, 'x', 'otro')).error?.code).toBe('22023');
     expect((await as('anon', null, "select public.report_client_error('error', 'x', 'a', 'b')")).error?.code).toBe('42501');

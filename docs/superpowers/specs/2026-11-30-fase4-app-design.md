@@ -16,7 +16,7 @@ Los `<a target="_blank">` ya tienen `rel="noopener noreferrer"`. Faltan los dos 
 ### Migración 059
 
 - Tabla `client_error_reports(id, user_id → auth.users on delete cascade, at, kind, message, screen, app_version)`: `kind` ∈ `error`, `unhandledrejection`, `render`; `message` ≤ 200 caracteres, `screen` y `app_version` ≤ 40. RLS, sin privilegios directos para ningún rol.
-- RPC `report_client_error(p_kind, p_message, p_screen, p_version) returns boolean` (solo `authenticated`): vuelve a limpiar el mensaje (correos, URLs y números de 4 o más dígitos → `…`), recorta, guarda como máximo **20 por cuenta por hora** (lo demás se descarta y devuelve `false`) y borra los de esa cuenta con más de **30 días**.
+- RPC `report_client_error(p_kind, p_message, p_screen, p_version) returns boolean` (solo `authenticated`): vuelve a limpiar el mensaje (correos, URLs y números de 4 o más dígitos → `…`), recorta, guarda como máximo **20 por cuenta por hora** (lo demás se descarta y devuelve `false`) y borra los de más de **30 días** de todas las cuentas (con el índice por fecha). *(Tras la revisión final: antes borraba solo los de la cuenta que reportaba.)*
 - RPC `client_error_summary() returns jsonb` (solo admin con MFA): cantidad de las últimas 24 h y los 5 más recientes (tipo, mensaje, pantalla, versión, fecha), sin identificar al cliente.
 - Al borrar una cuenta, sus reportes caen en cascada.
 
