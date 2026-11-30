@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 28/11/2026 (Fase 4, grupo de base de datos)
+## Última publicación observada — 30/11/2026 (Fase 4, grupo del bot)
+
+PWA **25bd427** (PR #139; sin cambios de PWA), SQL **001–058** sin cambios, webhook **v82 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #139 → CI de `main` en verde (incluidas las pruebas Deno del webhook y el ensayo de release) → deploy del webhook desde 25bd427 (v82) → smoke: POST sin secreto a `/`, `worker` y `client-push` → 401; GET de verificación con token incorrecto → 403 → lectura: cron de recuperación `succeeded`; la cola v2 sin pendientes (los 8 pendientes son trabajos v1 de octubre, intocables por regla del proyecto) → **prueba del propietario:** una foto de ticket, un audio y un texto al bot funcionaron (descarga desde dominios de Meta, firma de imagen y worker con su secreto). Rollback: webhook v81.
+
+## Registro histórico — 28/11/2026 (Fase 4, grupo de base de datos)
 
 PWA **91d7ae7c9d429b9246daaf0202bd8fccdaec4b7d** (PR #137; sin cambios de PWA), SQL **001–058**, webhook **v81** sin cambios. Orden ejecutado con autorización del propietario: merge de la PR #137 → CI de `main` en verde (incluido el ensayo de release con la 058) y Pages con `version.json` = 91d7ae7 → lecturas previas: 6 suscripciones push, todas de `web.push.apple.com` y 0 fuera de la lista; `next_gemini_model_slot()` de `postgres`; 1 admin → `db push --linked --dry-run` (solo 058) → `db push --linked` → verificación de solo lectura: historial 058; `profiles` UPDATE solo `first_name`, `last_name`, `subscription_status` y `updated_at`; `transactions` sin INSERT ni UPDATE de `status`, con UPDATE de `amount_ars` y DELETE; `app_settings` solo los tres interruptores y `updated_at`; `categories` sin INSERT; `budgets` sin cambios; `system_config` leída solo por `authenticated`; publicación sin delete; ejecutables por `anon`: solo `check_invitation_code`, `has_active_subscription` e `is_admin`; ninguna función SECURITY DEFINER sin `pg_catalog`; `admin_audit_log` con RLS, sin INSERT para `authenticated` y 0 filas; los cuatro triggers; CHECK de push validado con las 6 filas; 4 cuentas; cuatro crons activos. Rollback: conservar la 058. **Prueba del propietario (28/11/2026):** en la PWA, cambiar el nombre, editar y borrar movimientos, presupuestos, interruptores de Ajustes, activar notificaciones y pausar/reactivar un cliente desde el panel funcionaron con la 058.
 
@@ -83,7 +87,7 @@ PWA **800e82101a1d4c5269ae32179e7169ed6bd005c3**, SQL **001–043**, webhook **v
 
 PWA 7dd418e, SQL 001–042, webhook v66 ACTIVE. PR #73 corrigió importes múltiples localmente. [Registro histórico](../planes/VALIDACION_BE_22_IMPORTES_MULTIPLES.md).
 
-## Candidato Fase 4, grupo del bot — 28/11/2026
+## Fase 4, grupo del bot — publicado el 30/11/2026 (webhook v82)
 
 Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no cambia (mínimo 058). Diseño en `docs/superpowers/specs/2026-11-28-fase4-bot-design.md`.
 
