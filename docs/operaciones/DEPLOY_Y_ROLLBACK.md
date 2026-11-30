@@ -104,6 +104,16 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 060 (menores de SEC-07 y SEC-18) — en rama
+
+Rama `fix/menores-cierre-y-admin`: mínimo **060**, rollback fijado en **e6fcbc75c6e37a85467421f9bac17bbe3c472d3b** (PWA publicada el 30/11/2026 tras la PR #143; mínimo **059**). Decisión del propietario del 30/11/2026: hoy hay un solo admin; la protección queda lista por si en el futuro hay otro.
+
+- **SEC-07, punto 2 (PWA):** `signOutDevice` espera el cierre de sesión como máximo 5 s. Si el servidor no contesta o falla, `forceLocalSignOut` borra la sesión guardada (`sb-…-auth-token` y su verificador) y recarga la app sin sesión. No se llama otra vez a la librería porque el cierre colgado retiene su candado. La sesión del servidor vence sola.
+- **SEC-07, punto 5:** aceptado sin cambios (la baja del navegador sin conexión depende de cada navegador; la fila de la cuenta ya se borra).
+- **SEC-18 (migración 060):** `protect_last_admin` hace el chequeo bajo `pg_advisory_xact_lock`, así dos admins que se quitan el rol a la vez no dejan la cuenta sin admin (ensayo de concurrencia del CI). `audit_admin_change` borra lo de más de **1 año** de `admin_audit_log` cada vez que registra una acción. Solo redefine dos funciones de la 058; triggers, permisos y datos sin cambios.
+
+**Orden de publicación** (con autorización del propietario): merge (publica la PWA; no depende de la 060) → `db push --linked --dry-run` (solo la 060) → `db push --linked` → verificación de solo lectura. **Rollback:** conservar la 060 (compatible con la PWA anterior); nunca hacer un down.
+
 ## Contrato 059 (Fase 4, grupo de la app) — publicado el 30/11/2026
 
 Rama `feat/fase4-app`: mínimo **059**, rollback fijado en **25bd4279d7672a96f424670e3ca31f0c1241cef2** (PWA publicada, verificada con `version.json` el 30/11/2026; mínimo **058**). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.

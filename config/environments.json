@@ -7,8 +7,8 @@
     "vapidPublicKey": "BErNV1GtLAf9dSONKnnw8Ywy2tZeA3YJhE3F5Y_xekBx06ht-b2qlWVfyCTRMQaW4Q2ebDKfs0yocxJ6usKuSPY"
   },
   "release": {
-    "minimumMigration": "059",
-    "rollbackCommit": "25bd4279d7672a96f424670e3ca31f0c1241cef2",
-    "rollbackMinimumMigration": "058"
+    "minimumMigration": "060",
+    "rollbackCommit": "e6fcbc75c6e37a85467421f9bac17bbe3c472d3b",
+    "rollbackMinimumMigration": "059"
   }
 }

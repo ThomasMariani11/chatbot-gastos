@@ -142,8 +142,58 @@ export async function unsubscribeBrowserPush(env: PushEnvironment = defaultEnvir
   }
 }
 
-/** Cierra la sesión después de dar de baja las notificaciones de este dispositivo. */
-export async function signOutDevice(signOut: () => PromiseLike<unknown>, env?: PushEnvironment, timeoutMs?: number): Promise<void> {
+type LocalSignOutEnvironment = {
+  storage: Pick<Storage, 'length' | 'key' | 'removeItem'>;
+  reload: () => void;
+};
+
+/**
+ * SEC-07, punto 2: sale en este dispositivo sin depender del servidor. Borra la
+ * sesión que Supabase guarda (`sb-…-auth-token` y su verificador) y recarga la app,
+ * que arranca sin sesión. No se llama a la librería porque el cierre colgado retiene
+ * su candado. Nunca lanza.
+ */
+export function forceLocalSignOut(env?: LocalSignOutEnvironment): void {
+  try {
+    const target = env ?? { storage: window.localStorage, reload: () => window.location.reload() };
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < target.storage.length; i++) {
+        const key = target.storage.key(i);
+        if (key && /^sb-.+-auth-token(-code-verifier)?$/.test(key)) keys.push(key);
+      }
+      for (const key of keys) target.storage.removeItem(key);
+    } catch {
+      // Almacenamiento bloqueado: igual se recarga.
+    }
+    target.reload();
+  } catch {
+    // Sin ventana (pruebas o entorno raro): no hay nada más que hacer.
+  }
+}
+
+/**
+ * Cierra la sesión después de dar de baja las notificaciones de este dispositivo.
+ * Si el servidor no contesta en `limitMs` o el cierre falla, sale igual en el
+ * dispositivo; la sesión del servidor vence sola.
+ */
+export async function signOutDevice(
+  signOut: () => PromiseLike<unknown>,
+  env?: PushEnvironment,
+  timeoutMs?: number,
+  options: { limitMs?: number; forceLocal?: () => void } = {},
+): Promise<void> {
   await releasePushOnSignOut(env, timeoutMs);
-  await signOut();
+  const { limitMs = 5000, forceLocal = forceLocalSignOut } = options;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<'timeout'>((resolve) => { timer = setTimeout(() => resolve('timeout'), limitMs); });
+  let outcome: unknown;
+  try {
+    outcome = await Promise.race([Promise.resolve().then(signOut), limit]);
+  } catch {
+    outcome = 'failed';
+  } finally {
+    clearTimeout(timer);
+  }
+  if (outcome === 'timeout' || outcome === 'failed') forceLocal();
 }
