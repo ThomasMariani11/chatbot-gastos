@@ -100,6 +100,16 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato candidato 059 (Fase 4, grupo de la app) — 30/11/2026
+
+Rama `feat/fase4-app`: mínimo **059**, rollback fijado en **25bd4279d7672a96f424670e3ca31f0c1241cef2** (PWA publicada, verificada con `version.json` el 30/11/2026; mínimo **058**). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
+
+- **OPS-06:** migración 059 con `client_error_reports` (RLS, sin privilegios directos), `report_client_error` (solo authenticated; limpia correos, URLs y números; 20 por cuenta por hora; 30 días) y `client_error_summary` (solo admin con MFA, sin identificar al cliente). La PWA reporta errores no atrapados y de pantalla (`src/errorReporting.ts`, máximo 5 por sesión, nunca lanza) y el panel del bot muestra "Errores de la app (24 h)".
+- **SEC-26:** las dos ventanas de WhatsApp en escritorio hacen `win.opener = null`.
+- **ACC-01 / FE-14:** el zoom queda bloqueado por **decisión del propietario** (30/11/2026: sensación de app nativa, con miras a las tiendas). Riesgo aceptado; si se publica en las tiendas, revisar la accesibilidad con el tamaño de letra del sistema.
+
+**Orden de publicación** (con autorización del propietario): merge (la PWA nueva sin la 059 no reporta: la llamada falla en silencio) → `db push --linked --dry-run` (solo la 059) → `db push --linked` → verificación de solo lectura → el propietario mira el panel del bot. **Rollback:** conservar la 059; la PWA anterior no reporta. Nunca hacer un down.
+
 ## Contrato 058 (Fase 4, grupo de base de datos) — publicado el 28/11/2026
 
 Rama `feat/fase4-sql`: mínimo **058**, rollback fijado en **0032135fd6fcb82916b77b764147bde3b4ad2c42** (PWA publicada, verificada con `version.json` el 28/11/2026; mínimo **057**). Diseño en `docs/superpowers/specs/2026-11-28-fase4-sql-design.md`.

@@ -28,6 +28,15 @@
 - SEC-27 sin cambios (decisión del propietario: política de privacidad).
 - **Pruebas:** `tests/fase4-bot.test.ts`.
 
+## Fase 4, grupo de la app (059) — 30/11/2026 (en rama)
+
+**Estado:** rama `feat/fase4-app`, sin integrar ni aplicar. Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
+
+- **OPS-06:** `client_error_reports` + `report_client_error` + `client_error_summary` (059); `src/errorReporting.ts` (errores no atrapados y de `ScreenErrorBoundary`, limpieza, sin repetidos, 5 por sesión); `src/ClientErrorsSummary.tsx` en el panel del bot.
+- **SEC-26:** `win.opener = null` en las ventanas de WhatsApp de escritorio (`Dashboard.tsx`, `Settings.tsx`).
+- **ACC-01 / FE-14:** zoom bloqueado por decisión del propietario (app nativa); `disableZoom.ts` y el viewport quedan como están.
+- **Pruebas:** `tests/client-errors-sql.test.ts` (PGlite) y `tests/error-reporting.test.ts`.
+
 ## Fase 4, grupo de base de datos (058) — publicado el 28/11/2026
 
 **Estado:** **publicado.** PR #137, SQL **001–058** (`db push` del 28/11/2026). Detalle y verificación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md`. Diseño en `docs/superpowers/specs/2026-11-28-fase4-sql-design.md`. Decisiones del propietario: no publicar borrados en tiempo real; SEC-17 para staging.
