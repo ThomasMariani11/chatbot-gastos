@@ -435,8 +435,13 @@ await execute(`insert into auth.users(id,email) values('${lastAdmins[0]}','last-
  update public.profiles set role=case when id in ('${lastAdmins[0]}','${lastAdmins[1]}') then 'admin' else 'client' end where role='admin' or id in ('${lastAdmins[0]}','${lastAdmins[1]}');
  alter table public.profiles enable trigger tr_protect_profile_system_fields;
  create trigger protect_last_admin before update of role or delete on public.profiles for each row execute function public.protect_last_admin();`);
+// Una tercera sesión retiene el bloqueo un momento: así las dos bajas quedan esperando a la vez, cada una
+// con su fila ya bloqueada (el caso que antes terminaba en interbloqueo), y el cruce no depende del azar.
+const lastAdminHolder=execute(`begin;select pg_advisory_xact_lock(hashtextextended('pesito:protect_last_admin',0));select pg_sleep(1);commit;`);
+await new Promise(resolve=>setTimeout(resolve,300));
 const lastAdminRace=await Promise.all(lastAdmins.map(id=>execute(`begin;select set_config('request.jwt.claim.sub','${id}',true);update public.profiles set role='client' where id='${id}';select pg_sleep(0.4);commit;`,true)));
 assert.equal(lastAdminRace.filter(r=>r.code===0).length,1,'Dos admins simultáneos se quitaron el rol');
+await lastAdminHolder;
 assert.match(lastAdminRace.find(r=>r.code!==0).error,/LAST_ADMIN/);
 assert.equal((await execute("select count(*) from public.profiles where role='admin';")).output,'1','Quedó la cuenta sin admin');
 
