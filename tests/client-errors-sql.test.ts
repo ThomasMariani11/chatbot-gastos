@@ -129,6 +129,11 @@ describe('OPS-06: errores de la app (migración 059)', { timeout: 120_000 }, () 
     expect((await stored(clientA)).map((r) => r.message)).toEqual(['Nuevo']);
   });
 
+  it('el tope por hora se cuenta bajo un bloqueo de la cuenta (llamadas en paralelo no lo pasan)', async () => {
+    const def = (await db.query<{ d: string }>("select pg_get_functiondef('public.report_client_error(text,text,text,text)'::regprocedure) as d")).rows[0].d;
+    expect(def).toMatch(/pg_advisory_xact_lock\([\s\S]*count\(\*\)/);
+  });
+
   it('los de más de 30 días se borran aunque esa cuenta no vuelva a reportar', async () => {
     await report(clientB, 'Viejo de otra cuenta');
     await db.query("update public.client_error_reports set at = now() - interval '31 days' where user_id = $1", [clientB]);

@@ -42,6 +42,8 @@ begin
   if p_kind is null or p_kind not in ('error', 'unhandledrejection', 'render') then
     raise exception 'CLIENT_ERROR_KIND' using errcode = '22023';
   end if;
+  -- Un bloqueo por cuenta hasta el fin de la transacción: llamadas en paralelo no pasan el tope por hora.
+  perform pg_advisory_xact_lock(hashtextextended('client_error:' || uid::text, 0));
   clean := public.redact_client_error(p_message, 200);
   if clean = '' then clean := 'Sin mensaje'; end if;
   -- Retención: 30 días para todas las cuentas (con el índice por fecha), en cada reporte.

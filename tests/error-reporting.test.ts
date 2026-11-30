@@ -55,6 +55,17 @@ describe('createErrorReporter', () => {
     expect(redactClientError('Falló para josé.núñez@ejemplo.com.ar')).not.toMatch(/josé|núñez|ejemplo/);
   });
 
+  it('ignora el ruido del navegador y de la red sin gastar el tope de la sesión', async () => {
+    const { r, rpc } = reporter();
+    for (const noise of ['ResizeObserver loop completed with undelivered notifications.', 'ResizeObserver loop limit exceeded',
+      'Script error.', new TypeError('Failed to fetch'), new TypeError('NetworkError when attempting to fetch resource.'), new TypeError('Load failed')]) {
+      await r.report('error', noise);
+    }
+    expect(rpc).not.toHaveBeenCalled();
+    for (let i = 0; i < 5; i++) await r.report('error', new Error(`real ${'abcde'.at(i)}`));
+    expect(rpc).toHaveBeenCalledTimes(5);
+  });
+
   it('sin sesión no manda nada', async () => {
     const { r, rpc } = reporter({ session: false });
     await r.report('error', new Error('x'));
@@ -77,6 +88,8 @@ describe('Panel: errores de la app', () => {
     await act(async () => root.render(h(ClientErrorsSummary, { load })));
     expect(node.textContent).toContain('Errores de la app (24 h): 2');
     expect(node.textContent).toContain('TypeError: x');
+    // La fecha de cada error, en hora argentina (12:00 UTC = 09:00).
+    expect(node.textContent).toContain('30/11 09:00');
     await act(async () => root.unmount());
     vi.unstubAllGlobals();
   });

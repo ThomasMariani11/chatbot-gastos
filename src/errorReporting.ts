@@ -25,6 +25,16 @@ function describe(error: unknown): string {
 
 const MAX_PER_SESSION = 5;
 
+// Ruido del navegador y cortes de red: no son fallas de Pesito y no deben gastar el tope de la sesión.
+const NOISE = [
+  /ResizeObserver loop/i,
+  /^Script error\.?$/i,
+  /Failed to fetch/i,
+  /NetworkError when attempting to fetch/i,
+  /^TypeError: Load failed$/i,
+  /^Load failed$/i,
+];
+
 export function createErrorReporter(deps: {
   rpc: Rpc;
   hasSession: () => Promise<boolean>;
@@ -36,6 +46,7 @@ export function createErrorReporter(deps: {
     async report(kind: ClientErrorKind, error: unknown): Promise<void> {
       try {
         const message = redactClientError(describe(error)) || 'Sin mensaje';
+        if (NOISE.some((pattern) => pattern.test(message))) return;
         const key = `${kind}:${message}`;
         if (seen.has(key) || seen.size >= MAX_PER_SESSION) return;
         // Se reserva antes de esperar la sesión: errores casi simultáneos no se repiten ni pasan el tope.
