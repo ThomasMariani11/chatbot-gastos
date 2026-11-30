@@ -228,6 +228,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
         window.location.href = waUrl;
       } else {
         const win = window.open(waUrl, '_blank');
+        if (win) win.opener = null; // SEC-26: la ventana de WhatsApp no puede manejar la pestaña de Pesito.
         if (!win) {
           window.location.href = waUrl;
         }

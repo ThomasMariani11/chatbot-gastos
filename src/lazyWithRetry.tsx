@@ -1,4 +1,5 @@
 import React, { Component, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
+import { reportRenderError } from './errorReporting';
 
 export interface LazyRetryOptions {
   /** Clave única para evitar bucles infinitos de recarga */
@@ -118,6 +119,7 @@ export class ScreenErrorBoundary extends Component<ScreenErrorBoundaryProps, Scr
     if (typeof console !== 'undefined' && console.error) {
       console.error('[ScreenErrorBoundary] Error de carga o renderizado:', error?.message);
     }
+    reportRenderError(error);
   }
 
   handleRetry = () => {

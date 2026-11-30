@@ -4,6 +4,7 @@ import { App } from './App';
 import { PwaUpdater } from './pwaUpdateCoordinator';
 import { PwaUpdates } from './PwaUpdates';
 import { initZoomLock } from './disableZoom';
+import { initErrorReporting } from './errorReporting';
 import '../app/globals.css';
 import '../app/forms.css';
 import '../app/interactions.css';
@@ -12,7 +13,10 @@ import './styles.css';
 import './ui.css';
 import './summary.css';
 
+// ACC-01: el zoom queda bloqueado por decisión del propietario (sensación de app nativa).
 initZoomLock();
+// OPS-06: errores no atrapados de la app, sin datos personales.
+initErrorReporting();
 
 declare const __BUILD_HASH__: string;
 const updater = new PwaUpdater({
