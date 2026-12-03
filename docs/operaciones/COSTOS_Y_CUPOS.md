@@ -109,6 +109,7 @@ Se declaran **heredados y sin efecto de bloqueo**. No usarlos en una guía o int
 - El emisor del webhook es el **número de prueba** de Meta. Se comparó la huella SHA-256 del ID que muestra la consola de Meta con el digest del secreto `WHATSAPP_PHONE_NUMBER_ID`, sin exponer el valor.
 - La lista de destinatarios verificados del número de prueba tiene **4 de 5** lugares ocupados. Hay lugar para una sola persona más; a partir de la sexta hace falta un número propio.
 - **No hay medio de pago cargado.** No se agregó ninguno.
+- **Actualización 03/12/2026:** el número de prueba se perdió el 02/12/2026 y se reemplazó por otro número de prueba ([incidente](INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md)). Siguen 4 de 5 destinatarios y sin medio de pago. Las estadísticas de arriba corresponden al número anterior.
 - Estadísticas de WhatsApp Manager desde el 01/10/2026 (aproximadas según la propia consola; período informado por el propietario):
 
 | Métrica | Valor |

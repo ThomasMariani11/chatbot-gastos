@@ -1337,6 +1337,7 @@ Otras rutas:
 | `docs/operaciones/DEPLOY_Y_ROLLBACK.md` | Publicación y recuperación compatible. |
 | `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. Desde el 30/11/2026 incluye el cobro de Meta por mensajes de servicio (desde el 01/10/2026, con 1.000 gratuitos por mes por número) y las comisiones de Mercado Pago. |
 | `docs/operaciones/PLANES_Y_PRECIOS.md` | Planes Personal y Emprendedor acordados el 02/12/2026 (topes de cargas por WhatsApp, precios y cálculo de costos) y la decisión de guardado directo para cargas simples. **Sin implementar:** hasta que se diseñe e implemente, sigue vigente la confirmación explícita para todo. |
+| `docs/operaciones/INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md` | Incidente del 02/12/2026: Meta eliminó el número de prueba sin aviso; el 03/12/2026 se reemplazó por otro número de prueba (registro, suscripción de la app y secreto `WHATSAPP_PHONE_NUMBER_ID`). Sin cambios de código. El procedimiento quedó en `INCIDENTES.md`. |
 | `docs/operaciones/LIMITES_MULTIMEDIA.md` | Tamaños, MIME, tiempos y recuperación. |
 | `docs/operaciones/MONITOREO_Y_RETENCION.md` | Operación, alertas y retención. |
 | `docs/operaciones/SEGURIDAD_NAVEGADOR.md` | CSP y límites del hosting. |
