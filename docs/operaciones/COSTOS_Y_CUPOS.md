@@ -2,6 +2,8 @@
 
 Revisión de cuentas: 26/10/2026; publicación/aceptación: 27/10/2026 (Argentina). Actualización de precios de Meta y comisiones de Mercado Pago: 30/11/2026, sin cambios en cuentas, planes ni código. Objetivo del propietario: costo adicional USD 0 para cuatro usuarios. 035 y webhook v59/PR #46 publicados con autorización; sin cambios de plan, facturación o secretos. La gratuidad depende de las cuentas y del emisor efectivos, no del número de usuarios ni de un flag del cliente.
 
+Los planes comerciales propuestos y su cálculo de costos están en [PLANES_Y_PRECIOS.md](PLANES_Y_PRECIOS.md); todavía no están implementados.
+
 ## Cupo diario compartido publicado
 
 El propietario aprobó 100 solicitudes complejas/fotos y 200 transcripciones por día, compartidas, con avisos 75%/90% en el panel. La implementación 035 + gate de backend + contador de administrador está publicada y aceptada el 27/10/2026. Reinicia a medianoche de Argentina. Reserva antes de HTTP y cuenta fallos de forma conservadora; reglas locales y confirmaciones siguen disponibles al agotarse. Gemini queda denegado por política en esta beta. No cuenta tokens/dólares ni garantiza disponibilidad del proveedor.
