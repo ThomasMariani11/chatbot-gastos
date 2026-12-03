@@ -22,3 +22,12 @@
 - **Compatibilidad:** `typescript-estree` usa `minimatch` en un solo lugar (`minimatch(filePath, pattern, { dot: true })`); la exportación CommonJS y esa llamada funcionan igual en 11.0.5.
 - **Verificación:** `npm audit` y `npm audit --omit=dev`: 0 vulnerabilidades. `npm run lint`, `npm run build`, `npm test` (69 archivos, 1.333 tests), `npm run test:sql` (12 escenarios) y `npm run test:release:guards` (14): aprobados en Windows.
 - **Retirar el override** cuando `typescript-eslint` publique una versión que acepte `minimatch` ≥ 11.0.1.
+
+## 4. Seguimiento del 03/12/2026 — cross-spawn y minimatch 11.0.5
+
+- **Síntoma:** desde el 01/12/2026 el job Frontend falla en `node scripts/audit-gate.mjs` (PR #148 y Dependabot sobre `main`), sin relación con el código de las PR.
+- **Avisos bloqueantes (solo desarrollo, toolchain de ESLint):**
+  - [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), crítico: `cross-spawn` `>= 7.0.0, < 7.1.0` (inyección de comandos en Windows al lanzar archivos batch). Instalado: 7.0.6, dependencia de `eslint`.
+  - [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), alto: `minimatch` `>= 11.0.0, <= 11.0.6`. Instalado: 11.0.5, fijado por el override de la sección 3. Avisos moderados adicionales sobre el mismo paquete hasta 11.0.7.
+- **Cambio:** override de `minimatch` para `@typescript-eslint/typescript-estree` → **11.0.10** (misma línea 11, mismas dependencias). `cross-spawn` actualizado en el lockfile a **7.1.2**, dentro del rango `^7.0.6` que declara `eslint`; no requiere override. Sin excepciones en `config/audit-exceptions.json`.
+- **Verificación (Windows):** `npm ci` consistente con el lockfile; `node scripts/audit-gate.mjs` aprobado; `npm audit` y `npm audit --omit=dev`: 0 vulnerabilidades; `npm run lint`, `npm run build`, `npm test` (108 archivos, 1.738 tests), `npm run test:sql` (12 escenarios) y `npm run test:release:guards`: aprobados.
