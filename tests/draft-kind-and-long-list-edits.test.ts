@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { parsePendingEdit } from '../supabase/functions/whatsapp-webhook/draft-edit';
 import { parseDraftCompletion } from '../supabase/functions/whatsapp-webhook/draft-completion';
 import { BOT_MESSAGES } from '../supabase/functions/whatsapp-webhook/bot-messages';
+import { looksLikeDraftCorrection } from '../supabase/functions/whatsapp-webhook/draft-corrections';
+import { parseDraftMovements } from '../supabase/functions/whatsapp-webhook/local-movements';
+import { parseLocalCommand } from '../supabase/functions/whatsapp-webhook/local-commands';
 
 const items = (n: number) => Array.from({ length: n }, (_, i) => ({ position: i + 1, kind: 'expense' as const, description: `Compra ficticia ${i + 1}`, amount: 100 + i, currency: 'ARS', status: 'pending', occurred_on: '2026-12-01' }));
 const long = { group_id: 'grupo-ficticio', version: 4, items: items(18) };
@@ -54,6 +57,17 @@ describe('listas largas: corregir cualquier ítem, uno o varios por mensaje', ()
       kind: 'edit', edits: [{ position: 1, patch: { category: 'salud' } }, { position: 2, patch: { amount: 300 } }],
     });
     expect(parsePendingEdit('el 2 de ayer', long)?.kind).toBe('reply');
+  });
+  it('"el número 15", "el nro 15", "el n° 15" y "el #15" valen como "el 15"', () => {
+    expect(parsePendingEdit('el número 15 fue de 300', long)).toEqual(edit(15, { amount: 300 }));
+    expect(parsePendingEdit('El nro 15 es ingreso', long)).toEqual(edit(15, { kind: 'income' }));
+    expect(parsePendingEdit('el n° 15 categoría Salud', long)).toEqual(edit(15, { category: 'Salud' }));
+    expect(parsePendingEdit('el #15 fue de 300 y el número 16 de 200', long)).toMatchObject({
+      kind: 'edit', edits: [{ position: 15, patch: { amount: 300 } }, { position: 16, patch: { amount: 200 } }],
+    });
+    expect(looksLikeDraftCorrection('el número 15 fue de 300')).toBe(true);
+    expect(parseDraftMovements('el número 15 fue de 300', '2026-12-04')).toBeNull();
+    expect(parseLocalCommand('quitá el número 2')).toEqual({ kind: 'remove', position: 2 });
   });
   it('una cláusula inválida o repetida invalida todo el mensaje', () => {
     expect(parsePendingEdit('el 15 categoría Salud y el 16 cualquier cosa', long)?.kind).toBe('reply');

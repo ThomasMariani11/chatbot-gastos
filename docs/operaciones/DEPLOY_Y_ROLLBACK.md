@@ -116,6 +116,16 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 061 (correcciones múltiples todo o nada y "el número N") — sin publicar
+
+Rama `fix/bot-pendientes-chicos`: mínimo **061**, rollback fijado en **f3cc58810f4a5a77680340aad1755f806b29905d** (PWA publicada el 04/12/2026; mínimo **060**).
+
+- **Migración 061:** en `apply_whatsapp_job`, la rama de ediciones múltiples (`p_action->'edits'`) corre en un subbloque; si una edición no se aplica (categoría inexistente, número inexistente, lista cambiada, dato inválido) se lanza `PE061`, se deshacen las anteriores del mismo mensaje y la respuesta usa el motivo de la que falló. Antes (042) contaba éxito con que se aplicara una sola. Mismo reemplazo verificado que la 042 sobre la definición vigente: aborta con `M061_APPLY_DEFINITION_UNEXPECTED` si el bloque no coincide; conserva dueño, permisos, SECURITY DEFINER y `search_path`. Probada en PGlite sobre 001–060 (`tests/atomic-bulk-edits-sql.test.ts`; sin la 061 los casos de rechazo fallan).
+- **Webhook:** "el número 15", "el nro 15", "el n° 15" y "el #15" valen como "el 15" en correcciones, completado y "quitá el número 2" (`normalizeItemReferences`); antes "el número 15 fue de 300" podía cargarse como un movimiento nuevo.
+- **PWA:** sin cambios funcionales.
+
+**Orden de publicación** (con autorización del propietario): merge (Pages; la PWA no depende de la 061) → `db push --linked --dry-run` (solo la 061) → `db push --linked` → verificación de solo lectura (historial 061; una sola `apply_whatsapp_job`, SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated, con `pesito_bulk_edit_rejected`) → deploy del webhook → smoke 401. El webhook v86 funciona igual con la 061 y el nuevo con la 060. **Rollback:** conservar la 061 (compatible con webhook y PWA anteriores); webhook a v86 (b3abf0c). Nunca hacer un down.
+
 ## Contrato 060 (menores de SEC-07 y SEC-18) — publicado el 30/11/2026
 
 Rama `fix/menores-cierre-y-admin`: mínimo **060**, rollback fijado en **e6fcbc75c6e37a85467421f9bac17bbe3c472d3b** (PWA publicada el 30/11/2026 tras la PR #143; mínimo **059**). Decisión del propietario del 30/11/2026: hoy hay un solo admin; la protección queda lista por si en el futuro hay otro.

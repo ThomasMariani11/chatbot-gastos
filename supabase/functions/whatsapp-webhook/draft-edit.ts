@@ -1,6 +1,7 @@
 import { BOT_MESSAGES } from "./bot-messages.ts";
 import {
   looksLikeDraftCorrection,
+  normalizeItemReferences,
   parseDraftCorrection,
   UNNUMBERED_KIND_CHANGE,
 } from "./draft-corrections.ts";
@@ -237,6 +238,7 @@ export function parsePendingEdit(
   raw: string,
   context: EditContext,
 ): ReturnType<typeof buildPendingEdit> | null {
+  raw = normalizeItemReferences(raw);
   if (!looksLikeDraftCorrection(raw)) return null;
   const multiple = parseMultipleEdits(raw, context);
   if (multiple) return multiple;
