@@ -7,8 +7,17 @@ const normalize = (text: string) =>
 export const UNNUMBERED_KIND_CHANGE =
   /^(?:(?:es|era|fue)\s+(?:un\s+)?|(?:cambia|pasa|pone)l[oa]\s+(?:a|como)\s+(?:un\s+)?)(ingreso|gasto|egreso)\s*[.!]?$/;
 
+// "el número 15", "el nro 15", "el n° 15", "el #15" → "el 15", para que todas las reglas
+// que buscan "el N" las reconozcan (sin esto se podían cargar como un movimiento nuevo).
+export function normalizeItemReferences(text: string): string {
+  return text.replace(
+    /(^|[\s,;])(el|la|al)\s+(?:n[uú]mero|nro\.?|n[°º]\.?|#)\s*(?=\d)/gi,
+    "$1$2 ",
+  );
+}
+
 export function looksLikeDraftCorrection(text: string): boolean {
-  const normalized = normalize(text);
+  const normalized = normalize(normalizeItemReferences(text));
   return /^(?:(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?\d+\b|(?:cambia|corregi|corrige|modifica|edita)\b|(?:pasa|pone)\s+(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?\d+\b)/
     .test(normalized) || UNNUMBERED_KIND_CHANGE.test(normalized);
 }
@@ -20,7 +29,7 @@ type Correction = {
   description: null;
 } | { kind: "reply"; text: string };
 export function parseDraftCorrection(text: string): Correction | null {
-  const match = normalize(text).match(
+  const match = normalize(normalizeItemReferences(text)).match(
     /^(?:el\s+(?:movimiento\s+)?(\d+)\s+(?:(?:fue|era|es|son|sale|salio)(?:\s+de)?|de)|(?:cambia|corregi|modifica)\s+(?:el\s+)?(?:movimiento\s+)?(\d+)\s+(?:a|por))\s+(.+)$/,
   );
   if (!match && !looksLikeDraftCorrection(text)) return null;

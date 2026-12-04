@@ -1,5 +1,8 @@
 import { BOT_MESSAGES } from "./bot-messages.ts";
-import { parseDraftCorrection } from "./draft-corrections.ts";
+import {
+  normalizeItemReferences,
+  parseDraftCorrection,
+} from "./draft-corrections.ts";
 import { parseDeterministicMovements } from "./local-movements.ts";
 import {
   normalizeDraftMovements,
@@ -34,6 +37,7 @@ export function parseDraftCompletion(
   context: CompletionContext,
   today: string,
 ): CompletionAction | { kind: "reply"; text: string } | null {
+  raw = normalizeItemReferences(raw);
   const items = (context.items ?? []).filter((i) => i.status === "pending");
   const incomplete = items.filter((i) =>
     (i.missing_fields?.length ?? 0) > 0 || i.amount === null ||

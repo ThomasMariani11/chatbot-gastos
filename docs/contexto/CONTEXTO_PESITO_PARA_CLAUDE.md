@@ -1230,6 +1230,10 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 
 Leer cada bloque completo y evidencia reciente; no tomar el encabezado histórico del plan como única fuente de estado.
 
+### 16.8. Pendientes chicos del bot (061) — en rama 04/12/2026 (sin publicar)
+
+Rama `fix/bot-pendientes-chicos`. Migración **061**: las correcciones múltiples se aplican enteras o no se aplican (antes, con una categoría o número inexistente se aplicaba el resto). Webhook: "el número/nro/n°/# 15" vale como "el 15" (antes "el número 15 fue de 300" podía cargarse como movimiento nuevo). Contrato de release: mínimo 061, rollback f3cc588 (mínimo 060). Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 061". Las versiones v83 y v84 del webhook siguen sin registro (no se pueden reconstruir desde el repo).
+
 ### 16.7. Ajustes de resumen, bot y actualizaciones — publicado 04/12/2026
 
 **Seguimiento 04/12/2026:** en la prueba del propietario funcionaron "el 2 es ingreso" y "es un ingreso"; "el 2 de 300" pedía aclaración. Corregido en PR #153 (webhook **v86**, b3abf0c): el monto también se acepta con "de", "son", "sale" o "salió". "no" sigue siendo un comando de cancelar por decisión del propietario.
