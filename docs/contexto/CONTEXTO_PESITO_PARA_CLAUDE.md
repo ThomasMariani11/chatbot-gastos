@@ -1230,9 +1230,9 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 
 Leer cada bloque completo y evidencia reciente; no tomar el encabezado histórico del plan como única fuente de estado.
 
-### 16.7. Ajustes de resumen, bot y actualizaciones — en rama 04/12/2026 (sin publicar)
+### 16.7. Ajustes de resumen, bot y actualizaciones — publicado 04/12/2026
 
-**Estado:** rama `feat/resumen-bot-tipo-y-auto-actualizacion` con PR abierto; no integrada en `main`, PWA no publicada y webhook no desplegado. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
+**Publicado:** PR #151 en `main` (`faefbba`), PWA en GitHub Pages (`version.json` = faefbba), webhook **v85 ACTIVE** con smoke 401 en `/`, `worker` y `client-push`; SQL 001–060 sin cambios. Pendiente la prueba del propietario en WhatsApp y en la PWA instalada. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
 
 - **Resumen (PWA):** se quitaron los textos de detalle bajo Balance, Presupuesto mensual, Gastos por categoría y Últimos movimientos.
 - **Resumen del mes (`MonthCloseCard` + `summary.css`):** encabezado con subtítulo, una tarjeta por moneda con 3 columnas fijas (Gastos/Ingresos/Balance), colores por signo, variación del gasto en rojo si sube y verde si baja, presupuesto como etiqueta; en escritorio, monedas lado a lado y acciones a la derecha. Revisado en navegador local con datos ficticios a 375, 768 y 1280 px.
