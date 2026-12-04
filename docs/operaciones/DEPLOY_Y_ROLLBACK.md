@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 04/12/2026 (resumen, tipo gasto/ingreso y actualización automática)
+## Última publicación observada — 04/12/2026 (monto sin verbo: "el 2 de 300")
+
+Webhook **v86 ACTIVE** (verify_jwt=false) desplegado desde **b3abf0c** (PR #153); PWA sin cambios funcionales (Pages publica b3abf0c), SQL **001–060** sin cambios. Motivo: en la prueba del propietario sobre v85, "el 1 categoria salud y el 2 de 300" pidió aclaración porque el parser exigía "fue/era/es". Ahora acepta también "de", "son", "sale" y "salió" (el importe tiene que ser todo el resto: "el 2 de ayer" sigue pidiendo aclaración); revisa la exclusión de alcance de BE-22. Orden con autorización del propietario: CI de la PR en verde (un test Deno de `routing_test.ts` fijaba la exclusión anterior y se ajustó a "el 3 de ayer") → merge → CI de `main` en verde → deploy → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** redeploy desde faefbba (v85). **Pendiente:** repetir "el 1 categoria salud y el 2 de 300" en WhatsApp. **Observación sin cambios:** "no" es un comando de cancelar (`local-commands.ts`) y en la prueba descartó la lista al usarse como respuesta; el propietario decidió conservarlo como cancelar (04/12/2026).
+
+## Registro histórico — 04/12/2026 (resumen, tipo gasto/ingreso y actualización automática)
 
 PWA **faefbba594b2f94dc39ec7292269284daff2b61d** (PR #151), SQL **001–060** sin cambios, webhook **v85 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #151 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = faefbba → deploy del webhook desde faefbba (v85) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401. **Discrepancia:** el último registro era v82 y este deploy quedó como v85; no hay registro de qué fueron v83 y v84. Sin cambios de esquema: el cambio de tipo usa `kind` de `edit_pending_draft_item` (037). **Rollback:** redeplegar el webhook desde c453882 (mismo código del bot que v82); la PWA anterior c453882 es compatible. **Pendiente:** prueba del propietario en WhatsApp ("el 2 es ingreso", "el 1 categoría Salud y el 2 fue de 300", "es un ingreso" con un solo pendiente) y comprobar en el celular que la PWA instalada se actualice sola.
 

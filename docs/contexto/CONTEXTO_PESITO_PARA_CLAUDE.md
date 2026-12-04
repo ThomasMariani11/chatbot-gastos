@@ -1232,6 +1232,8 @@ Leer cada bloque completo y evidencia reciente; no tomar el encabezado históric
 
 ### 16.7. Ajustes de resumen, bot y actualizaciones — publicado 04/12/2026
 
+**Seguimiento 04/12/2026:** en la prueba del propietario funcionaron "el 2 es ingreso" y "es un ingreso"; "el 2 de 300" pedía aclaración. Corregido en PR #153 (webhook **v86**, b3abf0c): el monto también se acepta con "de", "son", "sale" o "salió". "no" sigue siendo un comando de cancelar por decisión del propietario.
+
 **Publicado:** PR #151 en `main` (`faefbba`), PWA en GitHub Pages (`version.json` = faefbba), webhook **v85 ACTIVE** con smoke 401 en `/`, `worker` y `client-push`; SQL 001–060 sin cambios. Pendiente la prueba del propietario en WhatsApp y en la PWA instalada. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
 
 - **Resumen (PWA):** se quitaron los textos de detalle bajo Balance, Presupuesto mensual, Gastos por categoría y Últimos movimientos.
