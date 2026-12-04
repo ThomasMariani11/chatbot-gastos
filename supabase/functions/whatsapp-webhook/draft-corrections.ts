@@ -21,7 +21,7 @@ type Correction = {
 } | { kind: "reply"; text: string };
 export function parseDraftCorrection(text: string): Correction | null {
   const match = normalize(text).match(
-    /^(?:el\s+(?:movimiento\s+)?(\d+)\s+(?:fue|era|es)(?:\s+de)?|(?:cambia|corregi|modifica)\s+(?:el\s+)?(?:movimiento\s+)?(\d+)\s+(?:a|por))\s+(.+)$/,
+    /^(?:el\s+(?:movimiento\s+)?(\d+)\s+(?:(?:fue|era|es|son|sale|salio)(?:\s+de)?|de)|(?:cambia|corregi|modifica)\s+(?:el\s+)?(?:movimiento\s+)?(\d+)\s+(?:a|por))\s+(.+)$/,
   );
   if (!match && !looksLikeDraftCorrection(text)) return null;
   const clarify: Correction = {

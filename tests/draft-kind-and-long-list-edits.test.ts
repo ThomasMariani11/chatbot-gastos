@@ -47,6 +47,14 @@ describe('listas largas: corregir cualquier ítem, uno o varios por mensaje', ()
       kind: 'edit', edits: [{ position: 15, patch: { category: 'Salud' } }, { position: 16, patch: { kind: 'income' } }, { position: 17, patch: { amount: 300 } }],
     });
   });
+  it('acepta el monto sin verbo ("el 2 de 300"), como en la prueba del 04/12/2026', () => {
+    expect(parsePendingEdit('el 2 de 300', long)).toEqual(edit(2, { amount: 300 }));
+    expect(parsePendingEdit('el 2 salió 1.500', long)).toEqual(edit(2, { amount: 1500 }));
+    expect(parsePendingEdit('el 1 categoria salud y el 2 de 300', long)).toMatchObject({
+      kind: 'edit', edits: [{ position: 1, patch: { category: 'salud' } }, { position: 2, patch: { amount: 300 } }],
+    });
+    expect(parsePendingEdit('el 2 de ayer', long)?.kind).toBe('reply');
+  });
   it('una cláusula inválida o repetida invalida todo el mensaje', () => {
     expect(parsePendingEdit('el 15 categoría Salud y el 16 cualquier cosa', long)?.kind).toBe('reply');
     expect(parsePendingEdit('el 15 es ingreso y el 15 fue de 300', long)?.kind).toBe('reply');
