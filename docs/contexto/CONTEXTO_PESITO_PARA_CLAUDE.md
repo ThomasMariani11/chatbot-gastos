@@ -1232,7 +1232,7 @@ Leer cada bloque completo y evidencia reciente; no tomar el encabezado históric
 
 ### 16.8. Pendientes chicos del bot (061) — publicado 04/12/2026
 
-**Publicado:** PR #155 en `main` (`8f34f32`), Pages en 8f34f32, SQL **001–061** aplicado y verificado, webhook **v87 ACTIVE** con smoke 401. Pendiente la prueba del propietario en WhatsApp. Migración **061**: las correcciones múltiples se aplican enteras o no se aplican (antes, con una categoría o número inexistente se aplicaba el resto). Webhook: "el número/nro/n°/# 15" vale como "el 15" (antes "el número 15 fue de 300" podía cargarse como movimiento nuevo). Contrato de release: mínimo 061, rollback f3cc588 (mínimo 060). Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 061". Las versiones v83 y v84 del webhook siguen sin registro (no se pueden reconstruir desde el repo).
+**Publicado:** PR #155 en `main` (`8f34f32`), Pages en 8f34f32, SQL **001–061** aplicado y verificado, webhook **v87 ACTIVE** con smoke 401. Aceptado por el propietario en WhatsApp el 04/12/2026. Migración **061**: las correcciones múltiples se aplican enteras o no se aplican (antes, con una categoría o número inexistente se aplicaba el resto). Webhook: "el número/nro/n°/# 15" vale como "el 15" (antes "el número 15 fue de 300" podía cargarse como movimiento nuevo). Contrato de release: mínimo 061, rollback f3cc588 (mínimo 060). Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 061". Las versiones v83 y v84 del webhook siguen sin registro (no se pueden reconstruir desde el repo).
 
 ### 16.7. Ajustes de resumen, bot y actualizaciones — publicado 04/12/2026
 
