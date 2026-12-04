@@ -226,7 +226,8 @@ Deno.test("dos correcciones juntas piden aclarar y conservan la lista", async ()
   const { db } = database();
   const result = await prepareMessage(
     db,
-    job("El 2 fue de 250 y el 3 de 500"),
+    // "el 3 de 500" se acepta desde el 04/12/2026; "el 3 de ayer" sigue siendo ambiguo.
+    job("El 2 fue de 250 y el 3 de ayer"),
     () => Promise.resolve(),
   );
   assert(
