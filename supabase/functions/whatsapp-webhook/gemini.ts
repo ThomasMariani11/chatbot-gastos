@@ -55,12 +55,14 @@ export type GeminiParsedOutput = {
     amount?: number | null;
     description?: string | null;
     category?: string | null;
+    kind?: "expense" | "income" | null;
   } | null;
   edits?: Array<{
     targetPosition: number;
     amount?: number | null;
     description?: string | null;
     category?: string | null;
+    kind?: "expense" | "income" | null;
   }> | null;
   removePosition?: number | null;
   removePositions?: number[] | null;
@@ -134,6 +136,7 @@ export const multiResponseJsonSchema = {
         amount: { type: ["number", "null"] },
         description: { type: ["string", "null"] },
         category: { type: ["string", "null"] },
+        kind: { type: ["string", "null"] },
       },
     },
     edits: {
@@ -145,6 +148,7 @@ export const multiResponseJsonSchema = {
           amount: { type: ["number", "null"] },
           description: { type: ["string", "null"] },
           category: { type: ["string", "null"] },
+          kind: { type: ["string", "null"] },
         },
         required: ["targetPosition"],
       },
@@ -190,7 +194,7 @@ ${input.activeDraftContext || "Sin movimientos pendientes actualmente."}
 
 INTENCIONES POSIBLES ("intent"):
 1. "add_movements": El usuario menciona uno o más gastos o ingresos nuevos (ej: "gasté 15000 en el súper y 4000 de nafta", "me entraron 80k de diseño"). Extraé cada uno como un elemento del array "movements".
-2. "edit_item": El usuario pide corregir o cambiar uno o varios movimientos existentes del borrador (ej: "el 2 fue de 5000", "el 1 no es súper es farmacia", "cambiá el 3 a 12000", o en varias líneas como: "El 1: es comida\nEl 2: gaseosa"). Indicá en "edits" la lista de modificaciones con su targetPosition y campos cambiados, o en "edit" si es una sola.
+2. "edit_item": El usuario pide corregir o cambiar uno o varios movimientos existentes del borrador (ej: "el 2 fue de 5000", "el 1 no es súper es farmacia", "cambiá el 3 a 12000", "el 2 era un ingreso", o en varias líneas como: "El 1: es comida\nEl 2: gaseosa"). Indicá en "edits" la lista de modificaciones con su targetPosition y campos cambiados, o en "edit" si es una sola. Si cambia entre gasto e ingreso, usá "kind" ("expense" o "income").
 3. "remove_item": El usuario pide quitar o borrar uno o más movimientos específicos del borrador (ej: "quitá el 2", "sacá la nafta", "cancela el 5 y el 6"). Indicá en "removePositions" las posiciones a eliminar, o en "removePosition" si es una sola.
 4. "confirm": El usuario pide confirmar o guardar (ej: "confirmar", "dale guardá", "listo", "de una").
 5. "cancel": El usuario pide cancelar o descartar todo el borrador (ej: "cancelar", "borrá todo", "descartar").

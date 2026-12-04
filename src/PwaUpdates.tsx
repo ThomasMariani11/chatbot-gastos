@@ -16,7 +16,7 @@ export function PwaUpdates({ updater, children }: { updater: PwaUpdater; childre
   useEffect(() => { updater.start(); return () => updater.stop(); }, [updater]);
   return <UpdateContext.Provider value={updater}>
     {children}
-    {state.available && <aside className="pwa-update-notice" aria-label="Actualización de Pesito">
+    {state.prompt && <aside className="pwa-update-notice" aria-label="Actualización de Pesito">
       <div role="status" aria-live="polite">
         <strong>Hay una nueva versión de Pesito</strong>
         <p>{state.reason || 'Actualizá cuando quieras. La pantalla se va a recargar.'}</p>

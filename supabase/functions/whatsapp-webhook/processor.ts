@@ -314,6 +314,9 @@ export async function prepareMessage(
             ...(e?.amount != null ? { amount: e.amount } : {}),
             ...(e?.description != null ? { description: e.description } : {}),
             ...(e?.category != null ? { category: e.category } : {}),
+            ...(e?.kind === "expense" || e?.kind === "income"
+              ? { kind: e.kind }
+              : {}),
           };
           const action = buildPendingEdit(
             e.targetPosition ?? 0,

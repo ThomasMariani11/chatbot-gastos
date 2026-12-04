@@ -4,7 +4,8 @@ import { PwaUpdater } from '../src/pwaUpdateCoordinator';
 const instances: PwaUpdater[] = [];
 afterEach(() => { instances.splice(0).forEach(updater => updater.stop()); document.body.innerHTML = ''; vi.useRealTimers(); });
 async function flush() { for (let i = 0; i < 10; i++) await Promise.resolve(); }
-function setup() {
+async function settle() { for (let i = 0; i < 5; i++) { await new Promise(resolve => setTimeout(resolve, 0)); await flush(); } }
+function setup(extra: Partial<ConstructorParameters<typeof PwaUpdater>[0]> = {}) {
   const response = (body: unknown, type = 'application/json') => new Response(typeof body === 'string' ? body : JSON.stringify(body), { headers: { 'content-type': type } });
   const fetcher = vi.fn(async (url: string | URL | Request) => String(url).includes('version.json') ? response({ version: 'bbbbbbb' }) : response('<html>Pesito</html>', 'text/html'));
   const reload = vi.fn(), sw = new EventTarget() as ServiceWorkerContainer;
@@ -15,7 +16,7 @@ function setup() {
   Object.assign(registration, { update: vi.fn(async () => undefined), waiting: worker, installing: null });
   Object.assign(sw, { register: vi.fn(async () => registration), controller: {} });
   Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
-  const updater = new PwaUpdater({ window, document, serviceWorker: sw, fetch: fetcher as typeof fetch, base: '/chatbot-gastos/', version: 'aaaaaaa', reload, timeoutMs: 50 });
+  const updater = new PwaUpdater({ window, document, serviceWorker: sw, fetch: fetcher as typeof fetch, base: '/chatbot-gastos/', version: 'aaaaaaa', reload, timeoutMs: 50, ...extra });
   instances.push(updater); return { updater, sw, worker, registration, postMessage, fetcher, reload, response };
 }
 describe('actualizaciones explícitas sin perder formularios', () => {
@@ -77,5 +78,41 @@ describe('actualizaciones explícitas sin perder formularios', () => {
   });
   it('doble clic aplica y recarga una sola vez', async () => {
     const s = setup(); s.updater.start(); await flush(); const first = s.updater.apply(); expect(await s.updater.apply()).toBe(false); expect(await first).toBe(true); expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('actualización automática sin interrumpir', () => {
+  const auto = { idleMs: 60_000, promptAfterMs: 30 * 60_000, resumeWindowMs: 10_000, tickMs: 1_000, retryMs: 120_000 };
+  function setupAuto() { let clock = 1_000_000; const s = setup({ autoApply: auto, now: () => clock }); return { ...s, advance: (ms: number) => { clock += ms; } }; }
+
+  it('al abrir la app con versión nueva la aplica sola, sin mostrar el aviso', async () => {
+    const s = setupAuto(); s.updater.start(); await settle();
+    expect(s.reload).toHaveBeenCalledTimes(1); expect(s.updater.snapshot().prompt).toBe(false);
+  });
+  it('si el usuario está usando la app espera a que deje de tocarla', async () => {
+    const s = setupAuto(); s.fetcher.mockImplementation(async (url: string | URL | Request) => String(url).includes('version.json') ? s.response({ version: 'aaaaaaa' }) : s.response('<html></html>', 'text/html'));
+    Object.assign(s.registration, { waiting: null }); s.updater.start(); await flush(); s.advance(20_000); window.dispatchEvent(new Event('pointerdown'));
+    s.fetcher.mockImplementation(async (url: string | URL | Request) => String(url).includes('version.json') ? s.response({ version: 'bbbbbbb' }) : s.response('<html></html>', 'text/html'));
+    window.dispatchEvent(new Event('focus')); await settle();
+    expect(s.updater.snapshot().available).toBe(true); expect(s.updater.snapshot().prompt).toBe(false); expect(s.reload).not.toHaveBeenCalled();
+    s.advance(61_000); window.dispatchEvent(new Event('focus')); await settle();
+    expect(s.reload).toHaveBeenCalledTimes(1);
+  });
+  it('con un formulario abierto no recarga; el aviso aparece recién después del plazo', async () => {
+    const s = setupAuto(); const owner = Symbol(); s.updater.block(owner, 'Formulario abierto'); s.updater.start(); await settle();
+    expect(s.reload).not.toHaveBeenCalled(); expect(s.updater.snapshot().prompt).toBe(false);
+    s.advance(31 * 60_000); window.dispatchEvent(new Event('focus')); await settle();
+    expect(s.updater.snapshot().prompt).toBe(true); expect(s.reload).not.toHaveBeenCalled(); expect(s.updater.snapshot().error).toBe('');
+  });
+  it('con foco en un campo o un diálogo abierto no recarga', async () => {
+    const s = setupAuto(); document.body.innerHTML = '<input id="campo">'; (document.getElementById('campo') as HTMLInputElement).focus();
+    s.updater.start(); await settle(); expect(s.reload).not.toHaveBeenCalled();
+    document.body.innerHTML = '<div role="dialog"></div>'; s.advance(61_000); window.dispatchEvent(new Event('focus')); await settle();
+    expect(s.reload).not.toHaveBeenCalled();
+  });
+  it('un fallo silencioso no muestra error y espera antes de reintentar', async () => {
+    const s = setupAuto(); s.fetcher.mockImplementation(async (url: string | URL | Request) => String(url).includes('version.json') ? s.response({ version: 'bbbbbbb' }) : s.response('mal'));
+    s.updater.start(); await settle(); await flush();
+    expect(s.reload).not.toHaveBeenCalled(); expect(s.updater.snapshot().error).toBe('');
   });
 });

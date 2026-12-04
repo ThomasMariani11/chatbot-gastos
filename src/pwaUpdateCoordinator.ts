@@ -1,8 +1,13 @@
-export type UpdateState = Readonly<{ available: boolean; applying: boolean; reason: string; error: string }>;
-type Options = { window: Window; document: Document; serviceWorker?: ServiceWorkerContainer; fetch: typeof fetch; base: string; version: string; reload: () => void; timeoutMs?: number };
-const initial: UpdateState = { available: false, applying: false, reason: '', error: '' };
+// `prompt` decide si se muestra el aviso con botón. Sin actualización automática coincide con `available`.
+export type UpdateState = Readonly<{ available: boolean; prompt: boolean; applying: boolean; reason: string; error: string }>;
+// Actualización automática: se aplica sola al abrir o volver a la app antes de tocarla, o tras
+// `idleMs` sin interacción, y solo sin formularios, diálogos ni foco en un campo. El aviso manual
+// aparece únicamente si la versión nueva sigue pendiente después de `promptAfterMs`.
+export type AutoApplyOptions = { idleMs: number; promptAfterMs: number; resumeWindowMs?: number; tickMs?: number; retryMs?: number };
+type Options = { window: Window; document: Document; serviceWorker?: ServiceWorkerContainer; fetch: typeof fetch; base: string; version: string; reload: () => void; timeoutMs?: number; checkIntervalMs?: number; autoApply?: AutoApplyOptions; now?: () => number };
+const initial: UpdateState = { available: false, prompt: false, applying: false, reason: '', error: '' };
 
-// Los eventos anuncian; únicamente apply(), por decisión del usuario, puede recargar.
+// Los eventos anuncian; solo apply() recarga: por clic del usuario o, con autoApply, cuando es seguro.
 export class PwaUpdater {
   private state = initial;
   private listeners = new Set<() => void>();
@@ -15,6 +20,11 @@ export class PwaUpdater {
   private reloaded = false;
   private lifecycle = new AbortController();
   private timer?: number;
+  private autoTimer?: number;
+  private availableSince = 0;
+  private lastInteraction = 0;
+  private resumedAt = 0;
+  private autoRetryAt = 0;
   readonly subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   readonly snapshot = () => this.state;
   constructor(private options: Options) {}
@@ -32,7 +42,32 @@ export class PwaUpdater {
     target.addEventListener(type, handler);
     this.cleanups.push(() => target.removeEventListener(type, handler));
   }
-  private announce() { this.publish({ available: true }); }
+  private now() { return this.options.now ? this.options.now() : Date.now(); }
+  private announce() {
+    if (!this.state.available) this.availableSince = this.now();
+    this.publish({ available: true, prompt: this.state.prompt || !this.options.autoApply });
+    this.maybeAutoApply();
+  }
+  private fieldFocused() {
+    const active = this.options.document.activeElement as HTMLElement | null;
+    return Boolean(active && (active.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)));
+  }
+  // Recarga silenciosa solo cuando no interrumpe: recién abierta o vuelta a primer plano sin
+  // interacción todavía, o tras un rato sin tocarla. Nunca con algo abierto o en edición.
+  private maybeAutoApply() {
+    const auto = this.options.autoApply;
+    if (!auto || !this.running || !this.state.available || this.state.applying || this.reloaded) return;
+    const now = this.now();
+    if (now - this.availableSince >= auto.promptAfterMs) this.publish({ prompt: true });
+    if (this.options.document.visibilityState === 'hidden' || now < this.autoRetryAt) return;
+    const justResumed = this.resumedAt >= this.lastInteraction && now - this.resumedAt <= (auto.resumeWindowMs ?? 10000);
+    if (!justResumed && now - this.lastInteraction < auto.idleMs) return;
+    if (this.fieldFocused()) return;
+    try { this.assertSafe(); } catch { return; }
+    void this.apply({ silent: true }).then(applied => {
+      if (!applied && !this.reloaded) this.autoRetryAt = this.now() + (auto.retryMs ?? 120000);
+    });
+  }
   start() {
     if (this.running) return;
     this.running = true;
@@ -72,10 +107,21 @@ export class PwaUpdater {
       else this.listen(win, 'load', () => { void register(); });
     }
     const check = () => { if (doc.visibilityState !== 'hidden') void this.check(); };
-    this.timer = win.setInterval(check, 15000);
+    this.timer = win.setInterval(check, this.options.checkIntervalMs ?? 15000);
     this.listen(win, 'focus', check);
     this.listen(win, 'online', check);
-    this.listen(doc, 'visibilitychange', check);
+    this.listen(doc, 'visibilitychange', () => {
+      if (doc.visibilityState !== 'hidden') { this.resumedAt = this.now(); this.maybeAutoApply(); }
+      check();
+    });
+    if (this.options.autoApply) {
+      const interacted = () => { this.lastInteraction = this.now(); };
+      for (const type of ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll']) this.listen(win, type, interacted);
+      // Abrir la app cuenta como "recién vuelta": una versión nueva se aplica antes de usarla.
+      this.lastInteraction = 0;
+      this.resumedAt = this.now();
+      this.autoTimer = win.setInterval(() => this.maybeAutoApply(), this.options.autoApply.tickMs ?? 15000);
+    }
     check();
   }
   stop() {
@@ -84,6 +130,7 @@ export class PwaUpdater {
     this.lifecycle.abort();
     this.cleanups.splice(0).forEach(cleanup => cleanup());
     if (this.timer !== undefined) this.options.window.clearInterval(this.timer);
+    if (this.autoTimer !== undefined) this.options.window.clearInterval(this.autoTimer);
     this.registration = null;
     this.publish({ applying: false });
   }
@@ -150,11 +197,11 @@ export class PwaUpdater {
       catch (error) { clean(); reject(error); }
     }));
   }
-  async apply(): Promise<boolean> {
+  async apply({ silent = false }: { silent?: boolean } = {}): Promise<boolean> {
     if (!this.running || !this.state.available || this.state.applying || this.reloaded) return false;
     const generation = this.generation;
     try { this.assertSafe(); }
-    catch { this.publish({ error: 'Guardá o cerrá lo que estás editando y comprobá tu conexión antes de actualizar.' }); return false; }
+    catch { if (!silent) this.publish({ error: 'Guardá o cerrá lo que estás editando y comprobá tu conexión antes de actualizar.' }); return false; }
     this.publish({ applying: true, error: '' });
     try {
       await this.remoteVersion();
@@ -177,7 +224,7 @@ export class PwaUpdater {
       this.options.reload();
       return true;
     } catch {
-      if (this.running && generation === this.generation) this.publish({ applying: false, error: 'No pudimos actualizar. Tus cambios siguen acá. Comprobá tu conexión y volvé a intentar.' });
+      if (this.running && generation === this.generation) this.publish(silent ? { applying: false } : { applying: false, error: 'No pudimos actualizar. Tus cambios siguen acá. Comprobá tu conexión y volvé a intentar.' });
       return false;
     }
   }

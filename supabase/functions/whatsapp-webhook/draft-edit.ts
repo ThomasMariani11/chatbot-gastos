@@ -2,6 +2,7 @@ import { BOT_MESSAGES } from "./bot-messages.ts";
 import {
   looksLikeDraftCorrection,
   parseDraftCorrection,
+  UNNUMBERED_KIND_CHANGE,
 } from "./draft-corrections.ts";
 import { validDraftDate } from "./draft-normalization.ts";
 import type { DraftListItem } from "./draft-summary.ts";
@@ -148,7 +149,7 @@ function field(raw: string): DraftPatch | null {
     ...(month ? { first_installment_month: month } : {}),
   };
 }
-function parseMultipleAmountEdits(
+function parseMultipleEdits(
   raw: string,
   context: EditContext,
 ): ReturnType<typeof buildPendingEdit> | null {
@@ -162,18 +163,12 @@ function parseMultipleAmountEdits(
   const positions = new Set<number>();
   let first: PendingEdit | undefined;
   for (const part of parts) {
-    const correction = parseDraftCorrection(part);
-    // Only complete, explicit amount corrections are deterministic here.
+    // Each clause must be a complete, explicit numbered edit (monto, tipo o campo).
     // Unsupported clauses invalidate the whole message, never a partial edit.
-    if (correction?.kind !== "edit" || positions.has(correction.position)) {
-      return clarify();
-    }
-    const action = buildPendingEdit(
-      correction.position,
-      { amount: correction.amount },
-      context,
-    );
+    if (/[\r\n]/.test(part.trim())) return clarify();
+    const action = parseSingleEdit(part, context, false);
     if (action.kind !== "edit") return action;
+    if (positions.has(action.position)) return clarify();
     first ??= action;
     positions.add(action.position);
     edits.push({ position: action.position, patch: action.patch });
@@ -181,17 +176,39 @@ function parseMultipleAmountEdits(
   return first ? { ...first, edits } : clarify();
 }
 
-export function parsePendingEdit(
+const kindOf = (word: string): "expense" | "income" =>
+  word === "ingreso" ? "income" : "expense";
+
+// "el 2 es ingreso", "el 2 era un gasto", "cambiá el 2 a ingreso", "pasá el 2 a gasto",
+// "el 2: ingreso" y, con un único pendiente, "es un ingreso" o "pasalo a gasto".
+function parseKindChange(
   raw: string,
   context: EditContext,
+  allowUnnumbered: boolean,
 ): ReturnType<typeof buildPendingEdit> | null {
-  if (!looksLikeDraftCorrection(raw)) return null;
-  const multiple = parseMultipleAmountEdits(raw, context);
-  if (multiple) return multiple;
-  if (/[\r\n]/.test(raw)) return null;
-  if (/\b(?:y|,)\s*(?:el|la)\s+\d+\b/i.test(raw)) {
-    return clarify();
+  const text = norm(raw).trim();
+  const numbered = text.match(
+    /^(?:(?:cambia|pasa|pone|corregi|corrige|modifica|edita)\s+)?(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?(\d+)\s*(?::\s*|\s+)(?:(?:es|era|fue|a|como|por)\s+)?(?:un\s+)?(ingreso|gasto|egreso)\s*[.!]?$/,
+  );
+  if (numbered) {
+    return buildPendingEdit(Number(numbered[1]), { kind: kindOf(numbered[2]) }, context);
   }
+  const single = allowUnnumbered ? text.match(UNNUMBERED_KIND_CHANGE) : null;
+  if (!single) return null;
+  const pending = (context.items ?? []).filter((i) => i.status === "pending");
+  if (pending.length > 1) {
+    return { kind: "reply", text: BOT_MESSAGES.kindWithoutNumber };
+  }
+  return buildPendingEdit(pending[0]?.position ?? 0, { kind: kindOf(single[1]) }, context);
+}
+
+function parseSingleEdit(
+  raw: string,
+  context: EditContext,
+  allowUnnumbered: boolean,
+): ReturnType<typeof buildPendingEdit> {
+  const kindChange = parseKindChange(raw, context, allowUnnumbered);
+  if (kindChange) return kindChange;
   const amount = parseDraftCorrection(raw);
   if (amount?.kind === "edit") {
     return buildPendingEdit(
@@ -214,4 +231,18 @@ export function parsePendingEdit(
   }
   if (!Object.keys(patch).length) return clarify();
   return buildPendingEdit(Number(m[1]), patch, context);
+}
+
+export function parsePendingEdit(
+  raw: string,
+  context: EditContext,
+): ReturnType<typeof buildPendingEdit> | null {
+  if (!looksLikeDraftCorrection(raw)) return null;
+  const multiple = parseMultipleEdits(raw, context);
+  if (multiple) return multiple;
+  if (/[\r\n]/.test(raw)) return null;
+  if (/\b(?:y|,)\s*(?:el|la)\s+\d+\b/i.test(raw)) {
+    return clarify();
+  }
+  return parseSingleEdit(raw, context, true);
 }

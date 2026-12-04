@@ -16,6 +16,7 @@ export const BOT_MESSAGES = {
   // También en SQL.
   itemNotFound: "No encontré ese número en tu lista 🤔\nEscribí RESUMEN para verla.",
   removeWithoutNumber: '¿Cuál querés sacar? Decime el número:\n👉 "quitá el 2"',
+  kindWithoutNumber: '¿Cuál querés cambiar? Decime el número:\n👉 "el 2 es ingreso"\n👉 "el 2 es gasto"',
   // También en SQL.
   listChanged: "Tu lista cambió mientras tanto.\nMirala con RESUMEN y repetí el cambio.",
   // También en SQL.
@@ -61,7 +62,7 @@ Mañana se renueva.`,
   linkChanged:
     "El vínculo de tu cuenta cambió y no registré este mensaje.\nRevisá la cuenta vinculada en la app y mandalo de nuevo.",
   help:
-    'Así me podés usar 👇\n\n📝 Mandame gastos e ingresos:\n👉 "Gasté 1500 en súper y cobré 10000 por diseño"\n\n✅ *CONFIRMAR* para guardarlos\n📋 *RESUMEN* para ver la lista\n✏️ "el 2 fue de 250" para corregir\n🗑️ "quitá el 2" para sacar uno\n❌ *CANCELAR* para descartar todo',
+    'Así me podés usar 👇\n\n📝 Mandame gastos e ingresos:\n👉 "Gasté 1500 en súper y cobré 10000 por diseño"\n\n✅ *CONFIRMAR* para guardarlos\n📋 *RESUMEN* para ver la lista\n✏️ "el 2 fue de 250" para corregir\n🔁 "el 2 es ingreso" para cambiar el tipo\n🗑️ "quitá el 2" para sacar uno\n❌ *CANCELAR* para descartar todo',
   thanks: "¡De nada! 🙌\nCuando quieras, seguí cargando tus movimientos.",
 } as const;
 
