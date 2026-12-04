@@ -55,6 +55,12 @@ export function parseDraftCompletion(
     /^(?:importe|monto|concepto|descripci[oó]n|categor[ií]a|moneda|fecha|cuotas|tipo)\s/i
       .test(full[2])
   ) return null;
+  // "el 2: ingreso" cambia el tipo (draft-edit); no es un movimiento para completar.
+  if (
+    full &&
+    /^(?:(?:es|era|fue|a|como)\s+)?(?:un\s+)?(?:ingreso|gasto|egreso)\s*[.!]?$/i
+      .test(full[2].trim())
+  ) return null;
   if (
     explicit &&
     items.some((i) =>

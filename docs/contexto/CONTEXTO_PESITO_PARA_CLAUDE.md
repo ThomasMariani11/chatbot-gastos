@@ -1230,6 +1230,17 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 
 Leer cada bloque completo y evidencia reciente; no tomar el encabezado histórico del plan como única fuente de estado.
 
+### 16.7. Ajustes de resumen, bot y actualizaciones — en rama 04/12/2026 (sin publicar)
+
+**Estado:** rama `feat/resumen-bot-tipo-y-auto-actualizacion` con PR abierto; no integrada en `main`, PWA no publicada y webhook no desplegado. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
+
+- **Resumen (PWA):** se quitaron los textos de detalle bajo Balance, Presupuesto mensual, Gastos por categoría y Últimos movimientos.
+- **Resumen del mes (`MonthCloseCard` + `summary.css`):** encabezado con subtítulo, una tarjeta por moneda con 3 columnas fijas (Gastos/Ingresos/Balance), colores por signo, variación del gasto en rojo si sube y verde si baja, presupuesto como etiqueta; en escritorio, monedas lado a lado y acciones a la derecha. Revisado en navegador local con datos ficticios a 375, 768 y 1280 px.
+- **Bot — tipo gasto ↔ ingreso:** el parser determinístico entiende "el 2 es ingreso", "el 2 era un gasto", "cambiá/pasá el 2 a ingreso", "el 2: ingreso" y, con un único pendiente, "es un ingreso" / "pasalo a gasto" (con varios pendientes pide el número: `kindWithoutNumber`). La IA puede devolver `kind` en `edit`/`edits`; Groq ya no rechaza ediciones solo de tipo. Ayuda del bot con la línea del tipo.
+- **Bot — listas largas:** ya se podía corregir cualquier posición (hasta 20). Ahora un mismo mensaje admite varias correcciones de distinto campo ("el 15 categoría Salud y el 16 es ingreso"); una cláusula inválida o repetida invalida todo el mensaje. Observación: en SQL (042) las ediciones múltiples cuentan éxito si se aplica al menos una (comportamiento previo, sin cambios).
+- **PWA — actualización automática (`pwaUpdateCoordinator`):** consulta `version.json` cada 2 min y al volver a la app; aplica la versión nueva sola al abrir/volver antes de interactuar o tras 1 min sin tocarla, nunca con formularios, diálogos, foco en un campo o sin conexión. El aviso con botón aparece solo si en 30 min no hubo un momento seguro. Fallos silenciosos reintentan a los 2 min.
+- **Verificado:** `npm run lint`, `npm test` (109 archivos, 1759 pruebas) y `npm run build`. **Sin verificar:** chequeo de tipos con Deno del webhook (Deno no instalado localmente), prueba con Supabase local (Docker apagado), comportamiento real en iOS/Android instalada.
+
 ### 16.6. Resumen de fin de mes (NOTIF-02) — publicado 10/11/2026
 
 **Publicado:** PR #97 en `main` (`6a768f9`), PWA en GitHub Pages, SQL **001–051** aplicado, webhook **v75 ACTIVE**. Probado antes en Supabase local con datos ficticios y fecha simulada (tarjeta, "Ver noviembre", interruptor, 360 px). Prueba del push en el iPhone del propietario (10/11/2026, autorizada, solo su cuenta): avisos `monthly_summary` de octubre y septiembre y un recordatorio de control, recibidos; el primero (16:54) lo entregó Apple recién a las 17:00 junto con los otros (urgencia "normal", entrega diferida esperable). La tarjeta se acepta el 01/12/2026. Primer envío real el 01/12/2026 a las 10 h ART.

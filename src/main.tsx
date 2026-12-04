@@ -24,6 +24,11 @@ const updater = new PwaUpdater({
   fetch: window.fetch.bind(window), base: import.meta.env.BASE_URL,
   version: typeof __BUILD_HASH__ !== 'undefined' ? __BUILD_HASH__ : 'dev',
   reload: () => window.location.reload(),
+  // Busca versión nueva cada 2 minutos (y al volver a la app) y la aplica sola sin interrumpir:
+  // al abrirla o volver a ella, o tras 1 minuto sin tocarla. El aviso con botón queda como
+  // respaldo si en 30 minutos no hubo un momento seguro.
+  checkIntervalMs: 120_000,
+  autoApply: { idleMs: 60_000, promptAfterMs: 30 * 60_000 },
 });
 createRoot(document.getElementById('root')!).render(
   <StrictMode><PwaUpdates updater={updater}><App /></PwaUpdates></StrictMode>,

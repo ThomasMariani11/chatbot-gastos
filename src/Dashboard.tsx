@@ -1402,7 +1402,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             <small>BALANCE {activeCurrency}</small>
           </div>
           <strong>{formatMoney(income - expenses, activeCurrency)}</strong>
-          <p>Ingresos menos gastos</p>
         </article>
         <article className="summary-card expense">
           <div className="card-heading">
@@ -1427,7 +1426,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             <div className="panel-title">
               <div>
                 <h2>Presupuesto mensual</h2>
-                <p>Tu límite de gastos para {labelForMonth(month).toLowerCase()}</p>
               </div>
               {budget > 0 && <button type="button" className="text-button" onClick={openBudgetModal}>Editar</button>}
             </div>
@@ -1453,7 +1451,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
           <div className="panel-title">
             <div>
               <h2>Gastos por categoría {activeCurrency === 'USD' ? '(USD)' : ''}</h2>
-              <p>Distribución del mes</p>
             </div>
             {chartData.length > 0 && (
               <button
@@ -1561,7 +1558,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
           <div className="panel-title">
             <div>
               <h2>Últimos movimientos ({activeCurrency})</h2>
-              <p>Tus últimas 5 operaciones del mes</p>
             </div>
             <a className="text-button summary-view-all" href="#movimientos">Ver todos<Icon name="chevronRight" size={16} /></a>
           </div>

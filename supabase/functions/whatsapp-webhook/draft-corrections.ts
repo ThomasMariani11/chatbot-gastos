@@ -3,9 +3,14 @@ const normalize = (text: string) =>
   text.normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 
+// Cambio de tipo sin número ("es un ingreso", "pasalo a gasto"): solo vale si la lista tiene un único pendiente.
+export const UNNUMBERED_KIND_CHANGE =
+  /^(?:(?:es|era|fue)\s+(?:un\s+)?|(?:cambia|pasa|pone)l[oa]\s+(?:a|como)\s+(?:un\s+)?)(ingreso|gasto|egreso)\s*[.!]?$/;
+
 export function looksLikeDraftCorrection(text: string): boolean {
-  return /^(?:(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?\d+\b|(?:cambia|corregi|corrige|modifica|edita)\b)/
-    .test(normalize(text));
+  const normalized = normalize(text);
+  return /^(?:(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?\d+\b|(?:cambia|corregi|corrige|modifica|edita)\b|(?:pasa|pone)\s+(?:el|la)\s+(?:(?:movimiento|operacion|gasto|ingreso)\s+)?\d+\b)/
+    .test(normalized) || UNNUMBERED_KIND_CHANGE.test(normalized);
 }
 
 type Correction = {
