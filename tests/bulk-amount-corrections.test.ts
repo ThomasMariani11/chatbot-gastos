@@ -34,7 +34,8 @@ describe('BE-22: regresión de correcciones dobles de importes', () => {
     'El 1 fue de 150 y el 2 fue de 1000000000000',
     'El 1 fue de 150 y el 99 fue de 250',
     'El 1 fue de 150 y el 1 fue de 250',
-    'El 1 fue de 150 y el 2 de 250',
+    // "el 2 de 250" se acepta desde el 04/12/2026 (prueba del propietario); ver draft-kind-and-long-list-edits.
+    'El 1 fue de 150 y el 2 de ayer',
     'El 1 fue de 150 y el 2 fue de 250 y confirmá',
     'El 1 fue de 150 y el 2 moneda EUR',
   ])('rechaza el mensaje completo sin editar parcialmente: %s', raw => {
