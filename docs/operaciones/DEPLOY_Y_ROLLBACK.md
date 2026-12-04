@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 04/12/2026 (monto sin verbo: "el 2 de 300")
+## Última publicación observada — 04/12/2026 (061: correcciones múltiples todo o nada y "el número N")
+
+PWA **8f34f32f7ac5639b00d99872d6570e03ba87307a** (PR #155; sin cambios funcionales), SQL **001–061**, webhook **v87 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #155 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = 8f34f32 → `db push --linked --dry-run` (solo 061) → `db push --linked` → verificación de solo lectura por `db query --linked`: última migración 061; una sola `apply_whatsapp_job`, SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE solo para service_role (no anon ni authenticated), con `pesito_bulk_edit_rejected`; cola habilitada → deploy del webhook desde 8f34f32 (v87) → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** conservar la 061; webhook a v86 (b3abf0c); PWA f3cc588. Nunca hacer un down. **Pendiente:** prueba del propietario en WhatsApp ("el número 2 fue de 300"; "el 1 categoría Inventada y el 2 fue de 300" no debe cambiar nada).
+
+## Registro histórico — 04/12/2026 (monto sin verbo: "el 2 de 300")
 
 Webhook **v86 ACTIVE** (verify_jwt=false) desplegado desde **b3abf0c** (PR #153); PWA sin cambios funcionales (Pages publica b3abf0c), SQL **001–060** sin cambios. Motivo: en la prueba del propietario sobre v85, "el 1 categoria salud y el 2 de 300" pidió aclaración porque el parser exigía "fue/era/es". Ahora acepta también "de", "son", "sale" y "salió" (el importe tiene que ser todo el resto: "el 2 de ayer" sigue pidiendo aclaración); revisa la exclusión de alcance de BE-22. Orden con autorización del propietario: CI de la PR en verde (un test Deno de `routing_test.ts` fijaba la exclusión anterior y se ajustó a "el 3 de ayer") → merge → CI de `main` en verde → deploy → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** redeploy desde faefbba (v85). **Pendiente:** repetir "el 1 categoria salud y el 2 de 300" en WhatsApp. **Observación sin cambios:** "no" es un comando de cancelar (`local-commands.ts`) y en la prueba descartó la lista al usarse como respuesta; el propietario decidió conservarlo como cancelar (04/12/2026).
 
@@ -116,7 +120,7 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 061 (correcciones múltiples todo o nada y "el número N") — sin publicar
+## Contrato 061 (correcciones múltiples todo o nada y "el número N") — publicado el 04/12/2026 (webhook v87)
 
 Rama `fix/bot-pendientes-chicos`: mínimo **061**, rollback fijado en **f3cc58810f4a5a77680340aad1755f806b29905d** (PWA publicada el 04/12/2026; mínimo **060**).
 
