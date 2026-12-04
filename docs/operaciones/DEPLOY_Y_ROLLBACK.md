@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 30/11/2026 (menores de SEC-07 y SEC-18, 060)
+## Última publicación observada — 04/12/2026 (resumen, tipo gasto/ingreso y actualización automática)
+
+PWA **faefbba594b2f94dc39ec7292269284daff2b61d** (PR #151), SQL **001–060** sin cambios, webhook **v85 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #151 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = faefbba → deploy del webhook desde faefbba (v85) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401. **Discrepancia:** el último registro era v82 y este deploy quedó como v85; no hay registro de qué fueron v83 y v84. Sin cambios de esquema: el cambio de tipo usa `kind` de `edit_pending_draft_item` (037). **Rollback:** redeplegar el webhook desde c453882 (mismo código del bot que v82); la PWA anterior c453882 es compatible. **Pendiente:** prueba del propietario en WhatsApp ("el 2 es ingreso", "el 1 categoría Salud y el 2 fue de 300", "es un ingreso" con un solo pendiente) y comprobar en el celular que la PWA instalada se actualice sola.
+
+## Registro histórico — 30/11/2026 (menores de SEC-07 y SEC-18, 060)
 
 PWA **39ba618** (PR #145 + corrección #146), SQL **001–060**, webhook **v82** sin cambios. El CI de `main` en d86ba3d (#145) falló por un interbloqueo en el ensayo de concurrencia de la 060 (el `for share` sobre la fila del otro admin); Pages no publicó y la 060 no se aplicó. La PR #146 quitó el `for share` y forzó el cruce en el ensayo (primero reprodujo el interbloqueo, después pasó). Orden ejecutado con autorización del propietario: merge de la #146 → CI de `main` en verde (incluidos PostgreSQL y el ensayo de release) y Pages desplegado desde 39ba618 → `db push --linked --dry-run` (solo 060) → `db push --linked` → verificación de solo lectura: historial 060; `protect_last_admin` con el bloqueo consultivo y sin `for share`; `audit_admin_change` con la retención de 1 año; ambas SECURITY DEFINER con `search_path=pg_catalog, public` y sin EXECUTE para anon, authenticated ni service_role; los 4 triggers activos; 1 admin; 0 filas en `admin_audit_log`; 4 crons activos. **Rollback:** conservar la 060; la PWA anterior (e6fcbc7) es compatible. Nunca hacer un down.
 
