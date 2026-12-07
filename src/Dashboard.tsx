@@ -979,16 +979,14 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
         <MonthCloseCard userId={userId} onViewMonth={(m) => setMonth(m)} />
       )}
 
-      {/* FE-25: avisos de vencimiento y recordatorio de registro (solo en el resumen) */}
+      {/* FE-25: aviso de vencimiento de la membresía (solo en el resumen) */}
       {activeSection !== '#movimientos' && activeSection !== '#cuotas' && (
         <ClientNotices
           userId={userId}
           profile={userProfile}
           botPhone={waBotNumber}
           botLinked={botState === 'active'}
-          refreshKey={movements.length}
           onOpenSettings={onOpenSettings}
-          onAddMovement={openAddForm}
         />
       )}
 
