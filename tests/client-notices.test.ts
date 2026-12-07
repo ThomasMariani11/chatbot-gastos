@@ -130,16 +130,13 @@ describe('FE-25 · componente en el resumen', () => {
   });
 
   async function render(props: Partial<Parameters<typeof ClientNotices>[0]> = {}) {
-    const api = fakeClient({ data: { client_reminders_enabled: true }, error: null }, { data: [{ created_at: iso(NOW - 5 * DAY) }], error: null });
-    const handlers = { onOpenSettings: vi.fn(), onAddMovement: vi.fn() };
+    const handlers = { onOpenSettings: vi.fn() };
     await act(async () => {
       root.render(h(ClientNotices, {
         userId: 'u1',
         profile: client(iso(NOW + 3 * DAY)),
         botPhone: '+54 9 11 0000-0000',
         botLinked: true,
-        refreshKey: 0,
-        client: api,
         now: () => NOW,
         ...handlers,
         ...props,
@@ -148,15 +145,13 @@ describe('FE-25 · componente en el resumen', () => {
     return handlers;
   }
 
-  it('muestra vencimiento con RENOVAR al bot y el recordatorio de registro', async () => {
-    const handlers = await render();
+  it('muestra vencimiento con RENOVAR al bot y ya no muestra días sin registrar', async () => {
+    await render();
     expect(node.textContent).toContain('Tu membresía vence en 3 días');
     const renew = node.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]');
     expect(renew?.href).toBe('https://wa.me/5491100000000?text=RENOVAR');
-    expect(node.textContent).toContain('Hace 5 días que no registrás movimientos');
-    const add = [...node.querySelectorAll('button')].find((b) => b.textContent === 'Cargar movimiento');
-    await act(async () => add!.click());
-    expect(handlers.onAddMovement).toHaveBeenCalledTimes(1);
+    expect(node.textContent).not.toContain('no registrás movimientos');
+    expect(node.textContent).not.toContain('Cargar movimiento');
   });
 
   it('sin bot vinculado lleva a Ajustes en lugar de abrir WhatsApp', async () => {
@@ -177,9 +172,10 @@ describe('FE-25 · componente en el resumen', () => {
     expect(isNoticeDismissed('u1', 'subscription-1', NOW)).toBe(true);
   });
 
-  it('no renderiza nada para admin sin recordatorio pendiente', async () => {
-    const api = fakeClient({ data: { client_reminders_enabled: false }, error: null }, { data: [], error: null });
-    await render({ profile: client(iso(NOW + DAY), { role: 'admin' }), client: api });
+  it('no renderiza nada para admin ni sin vencimiento cercano', async () => {
+    await render({ profile: client(iso(NOW + DAY), { role: 'admin' }) });
+    expect(node.querySelector('.client-notices')).toBeNull();
+    await render({ profile: client(iso(NOW + 30 * DAY)) });
     expect(node.querySelector('.client-notices')).toBeNull();
   });
 });

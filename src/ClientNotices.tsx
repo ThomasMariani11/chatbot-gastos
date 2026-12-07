@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Icon } from './Icons';
-import { supabase } from './supabase';
 import {
   dismissNotice,
   formatNoticeDate,
   isNoticeDismissed,
-  loadReminderState,
-  registrationReminder,
   subscriptionNotice,
-  type ReminderState,
 } from './clientNoticeRules';
 
 type Profile = { role: string; subscription_status: string; subscription_until: string | null };
@@ -19,33 +15,18 @@ type Props = {
   /** Número del bot: el aviso de vencimiento abre WhatsApp con RENOVAR (flujo BE-19). */
   botPhone: string;
   botLinked: boolean;
-  /** Cambia cuando cambian los movimientos cargados, para releer el último registro. */
-  refreshKey: number;
   onOpenSettings: () => void;
-  onAddMovement: () => void;
   /** Inyectable para pruebas. */
-  client?: Parameters<typeof loadReminderState>[0];
   now?: () => number;
 };
 
-export function ClientNotices({ userId, profile, botPhone, botLinked, refreshKey, onOpenSettings, onAddMovement, client, now = Date.now }: Props) {
-  const [reminder, setReminder] = useState<ReminderState>({ enabled: null, lastMovementAt: undefined });
+// En el Resumen solo queda el aviso de vencimiento de la membresía. El de días sin registrar
+// movimientos se quitó a pedido del propietario; los recordatorios por notificación push siguen.
+export function ClientNotices({ userId, profile, botPhone, botLinked, onOpenSettings, now = Date.now }: Props) {
   const [dismissed, setDismissed] = useState<Record<string, boolean>>({});
-  const reader = client ?? (supabase as unknown as Parameters<typeof loadReminderState>[0]);
-
-  useEffect(() => {
-    let active = true;
-    void loadReminderState(reader, userId).then((state) => {
-      if (active) setReminder(state);
-    });
-    return () => {
-      active = false;
-    };
-    // `reader` es estable: el cliente de producción o el inyectado por las pruebas.
-  }, [userId, refreshKey]);
 
   const at = now();
-  const notices = [subscriptionNotice(profile, at), registrationReminder(reminder.enabled, reminder.lastMovementAt, at)]
+  const notices = [subscriptionNotice(profile, at)]
     .filter((notice) => notice !== null)
     .filter((notice) => !dismissed[notice.id] && !isNoticeDismissed(userId, notice.id, at));
 
@@ -62,21 +43,6 @@ export function ClientNotices({ userId, profile, botPhone, botLinked, refreshKey
   return (
     <div className="client-notices">
       {notices.map((notice) => {
-        if (notice.id === 'registration') {
-          return (
-            <section key={notice.id} className="client-notice client-notice-info" role="status" aria-label="Recordatorio de registro">
-              <span className="client-notice-icon" aria-hidden="true"><Icon name="message" size={18} /></span>
-              <div className="client-notice-copy">
-                <strong>{notice.kind === 'never' ? 'Todavía no registraste movimientos' : `Hace ${notice.days} días que no registrás movimientos`}</strong>
-                <small>Anotá tus gastos e ingresos para que el resumen refleje tu mes.</small>
-              </div>
-              <div className="client-notice-actions">
-                <button type="button" className="button-secondary" onClick={onAddMovement}>Cargar movimiento</button>
-                <button type="button" className="text-button" onClick={() => hide(notice.id)}>Ocultar por hoy</button>
-              </div>
-            </section>
-          );
-        }
         const when = notice.daysLeft <= 1 ? 'Tu membresía vence en menos de 24 horas' : `Tu membresía vence en ${notice.daysLeft} días`;
         return (
           <section
