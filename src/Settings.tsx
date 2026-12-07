@@ -320,6 +320,17 @@ export function Settings({
         </nav>
       )}
 
+      {/* ACCESO EXCLUSIVO ADMIN: en la lista principal, arriba de cerrar sesión */}
+      {!tab && isAdmin && onOpenAdmin && (
+        <nav className="settings-menu" aria-label="Administración">
+          <button type="button" className="settings-menu-row" onClick={onOpenAdmin}>
+            <span className="settings-menu-icon"><Icon name="key" size={18} /></span>
+            <span className="settings-menu-label">Panel de Control</span>
+            <svg className="settings-menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+        </nav>
+      )}
+
       {/* SESIÓN: en la lista principal, como en Ajustes de iOS */}
       {!tab && onSignOut && (
         <div className="settings-signout">
@@ -497,22 +508,6 @@ export function Settings({
               <Icon name="smartphone" /> Instalar en este dispositivo
             </button>
           </article>
-        )}
-        {/* ACCESO EXCLUSIVO ADMIN */}
-        {isAdmin && onOpenAdmin && (
-          <section className="settings-panel admin-highlight-box settings-admin-row" aria-label="Panel de Control">
-            <div className="settings-compact-copy">
-              <h3>Panel de Control</h3>
-              <p>Gestioná licencias, códigos y clientes.</p>
-            </div>
-            <button
-              type="button"
-              className="button-secondary"
-              onClick={onOpenAdmin}
-            >
-              <Icon name="shield" /> Abrir Panel Admin
-            </button>
-          </section>
         )}
       </section>
 
