@@ -586,7 +586,7 @@ export function Settings({
               <div className="settings-bot-switch-row">
                 <div className="settings-bot-switch-copy">
                   <strong>Recordatorios para registrar movimientos</strong>
-                  <small>Si activaste las notificaciones, te recordamos al mediodía y a la noche cuando ese día no registraste movimientos. Los avisos de vencimiento de tu membresía se envían siempre.</small>
+                  <small>Si activaste las notificaciones, te recordamos al mediodía y a la noche cuando ese día no registraste movimientos. En el resumen te avisamos si pasan 3 días sin registrar. Los avisos de vencimiento de tu membresía se envían siempre.</small>
                 </div>
                 <button
                   type="button"
