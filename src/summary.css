@@ -572,6 +572,92 @@
   margin-bottom: 24px;
 }
 
+.settings-group[hidden] {
+  display: none;
+}
+
+/* Ajustes estilo iOS: lista de secciones */
+.settings-menu {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #eef2ef;
+  border-radius: 14px;
+  overflow: hidden;
+  margin: 4px 0 20px;
+}
+
+.settings-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 16px;
+  border: none;
+  border-bottom: 1px solid #f0f3f1;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.settings-menu-row:last-child {
+  border-bottom: none;
+}
+
+.settings-menu-row:active {
+  background: #f3f7f5;
+}
+
+.settings-menu-row:focus-visible {
+  outline: 2px solid var(--mint-dark);
+  outline-offset: -2px;
+}
+
+.settings-menu-icon {
+  display: flex;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.settings-menu-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-signout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.settings-signout-button {
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #eef2ef;
+  border-radius: 14px;
+  color: #b42318;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-signout small {
+  text-align: center;
+  font-size: 12.5px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.settings-menu-chevron {
+  color: #a3b1ab;
+  flex-shrink: 0;
+}
+
 .settings-group-title {
   margin: 0 0 2px 4px;
   font-size: 13px;
