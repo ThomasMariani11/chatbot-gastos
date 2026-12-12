@@ -1,11 +1,13 @@
 import { BOT_MESSAGES } from "./bot-messages.ts";
+import { normalizeItemReferences } from "./draft-corrections.ts";
 type LocalCommand =
   | { kind: "confirm" | "cancel" | "summary" | "resume" | "discard" }
   | { kind: "remove"; position: number; positions?: number[] }
   | { kind: "reply"; text: string };
 
 export function parseLocalCommand(raw: string): LocalCommand | null {
-  const text = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  // "quitá el número 2" se trata como "quitá el 2".
+  const text = normalizeItemReferences(raw).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().trim().replace(/^[¡!]+|[.!]+$/g, "").trim().replace(
       /\s+/g,
       " ",

@@ -1,5 +1,8 @@
 import { BOT_MESSAGES } from "./bot-messages.ts";
-import { parseDraftCorrection } from "./draft-corrections.ts";
+import {
+  normalizeItemReferences,
+  parseDraftCorrection,
+} from "./draft-corrections.ts";
 import { parseDeterministicMovements } from "./local-movements.ts";
 import {
   normalizeDraftMovements,
@@ -34,6 +37,7 @@ export function parseDraftCompletion(
   context: CompletionContext,
   today: string,
 ): CompletionAction | { kind: "reply"; text: string } | null {
+  raw = normalizeItemReferences(raw);
   const items = (context.items ?? []).filter((i) => i.status === "pending");
   const incomplete = items.filter((i) =>
     (i.missing_fields?.length ?? 0) > 0 || i.amount === null ||
@@ -54,6 +58,12 @@ export function parseDraftCompletion(
     full &&
     /^(?:importe|monto|concepto|descripci[oó]n|categor[ií]a|moneda|fecha|cuotas|tipo)\s/i
       .test(full[2])
+  ) return null;
+  // "el 2: ingreso" cambia el tipo (draft-edit); no es un movimiento para completar.
+  if (
+    full &&
+    /^(?:(?:es|era|fue|a|como)\s+)?(?:un\s+)?(?:ingreso|gasto|egreso)\s*[.!]?$/i
+      .test(full[2].trim())
   ) return null;
   if (
     explicit &&

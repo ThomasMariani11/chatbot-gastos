@@ -555,7 +555,8 @@ export async function extractWithGroq(input: {
           normalized.edit.targetPosition < 1 ||
           (normalized.edit.amount === null &&
             normalized.edit.description === null &&
-            normalized.edit.category === null)))
+            normalized.edit.category === null &&
+            normalized.edit.kind == null)))
     ) {
       throw new OperationalFailure("invalid_response", "groq");
     }

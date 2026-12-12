@@ -18,6 +18,44 @@
 - **Tiempo mínimo (pedido del propietario):** `src/useSplashHold.ts` mantiene la pantalla arriba al menos `SPLASH_MIN_MS` = 2000 ms desde que se abrió la página, mientras la app carga por detrás; al terminar, la barra se completa y se desvanece (`SPLASH_LEAVE_MS` = 450 ms). La barra llega a ~92 % en 3 s.
 - **Pruebas:** `tests/splash.test.ts` (marcado, sin scripts en línea, movimiento reducido), `tests/splash-component.test.ts` (accesibilidad, continuidad de la barra, salida, mismo marcado que `index.html`) y `tests/splash-hold.test.ts` (tiempo mínimo).
 
+## Menores de SEC-07 y SEC-18 (060) — publicado el 30/11/2026
+
+**Estado:** **publicado.** PR #145 y corrección #146 (sin `for share`, que causaba un interbloqueo), PWA **39ba618**, SQL **001–060** (`db push` del 30/11/2026). Sin webhook.
+
+- **PWA:** `signOutDevice` (`src/pushNotifications.ts`) espera el cierre como máximo 5 s; si se cuelga, lanza o devuelve un error, `forceLocalSignOut` borra la sesión guardada, avisa a las otras pestañas y recarga.
+- **SQL (060):** `protect_last_admin` bajo bloqueo único; `admin_audit_log` conservado 1 año (se limpia al registrar).
+- SEC-07 punto 5 aceptado sin cambios.
+- **Pruebas:** `tests/sign-out-timeout.test.ts`, `tests/admin-guard-sql.test.ts` (PGlite) y el bloque SEC-18 de `tests/durable-queue-concurrency.mjs`.
+
+## Fase 4, grupo del bot — publicado el 30/11/2026
+
+**Estado:** **publicado.** PR #139, webhook **v82** con smoke 401/403; probado por el propietario con foto, audio y texto. Solo webhook. Diseño en `docs/superpowers/specs/2026-11-28-fase4-bot-design.md`.
+
+- `secrets.ts` (`sameSecret`, tiempo constante) para `x-worker-secret`, verify token y envío administrativo.
+- `meta-client.ts`: `mediaId` numérico, descarga solo de dominios de Meta, firma JPEG/PNG, reintento solo 549 → 54.
+- `queue.ts`: `readMessages(payload, WHATSAPP_PHONE_NUMBER_ID)` descarta mensajes de otro número.
+- SEC-27 sin cambios (decisión del propietario: política de privacidad).
+- **Pruebas:** `tests/fase4-bot.test.ts`.
+
+## Fase 4, grupo de la app (059) — publicado el 30/11/2026
+
+**Estado:** **publicado.** PR #141, PWA **79c6796**, SQL **001–059** (`db push` del 30/11/2026). Con esto queda completa la Fase 4 (salvo SEC-17, para staging, y el zoom, bloqueado por decisión del propietario). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
+
+- **OPS-06:** `client_error_reports` + `report_client_error` + `client_error_summary` (059); `src/errorReporting.ts` (errores no atrapados y de `ScreenErrorBoundary`, limpieza, sin repetidos, 5 por sesión); `src/ClientErrorsSummary.tsx` en el panel del bot.
+- **SEC-26:** `win.opener = null` en las ventanas de WhatsApp de escritorio (`Dashboard.tsx`, `Settings.tsx`).
+- **ACC-01 / FE-14:** zoom bloqueado por decisión del propietario (app nativa); `disableZoom.ts` y el viewport quedan como están.
+- **Pruebas:** `tests/client-errors-sql.test.ts` (PGlite) y `tests/error-reporting.test.ts`.
+
+## Fase 4, grupo de base de datos (058) — publicado el 28/11/2026
+
+**Estado:** **publicado.** PR #137, SQL **001–058** (`db push` del 28/11/2026). Detalle y verificación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md`. Diseño en `docs/superpowers/specs/2026-11-28-fase4-sql-design.md`. Decisiones del propietario: no publicar borrados en tiempo real; SEC-17 para staging.
+
+- Privilegios por columna: perfil (nombre y apellido; `subscription_status` para que el panel pause y reactive, solo admin por el trigger de 031), movimientos (sin alta directa; solo concepto, monto, moneda, tipo, categoría y fecha), ajustes (tres interruptores), categorías sin escritura.
+- `system_config` solo con sesión; tiempo real sin borrados; funciones sin EXECUTE innecesario para `anon` (`is_admin` lo conserva porque la usan políticas RLS `to public`; `has_active_subscription` también, sin riesgo).
+- `admin_audit_log` y protección del último administrador; push sin reasignación y solo de servicios conocidos; pendientes del borrado de cuenta.
+- Deriva: `next_gemini_model_slot()` existe en producción sin migración en el repo.
+- **Pruebas:** `tests/fase4-sql.test.ts` (PGlite con los privilegios por defecto de Supabase emulados).
+
 ## 3.2 (LEG-01): borrado de cuenta y exportación de datos — publicado el 26/11/2026
 
 **Estado:** **publicado.** PR #134, PWA **edf1cda**, SQL **001–057** (`db push` del 26/11/2026). Detalle y verificación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md`. Diseño en `docs/superpowers/specs/2026-11-26-leg-01-borrado-y-exportacion-design.md`.
@@ -80,7 +118,7 @@ Decisión del propietario: **90 días**. `whatsapp_ops_config.retention_enabled=
 - **Webhook:** `ai-quota.ts`, `processor.ts`, `bot-messages.ts` (mensaje por carril) y `gemini.ts` (motivos `user_quota_audio` / `user_quota_text`).
 - **PWA:** `src/AiQuotaUsage.tsx` muestra y edita los límites por cliente y el top 5.
 - **Contrato:** mínimo 055, rollback 2a4fe60 (mínimo 054). Orden: merge/PWA, webhook con smoke 401, `db push`. No volver el webhook a una versión anterior a v79 con la 055 aplicada sin antes igualar el límite por cliente al límite global en ambos carriles desde el panel (así el global se agota antes y nunca se devuelve `user_exhausted`) (detalle en `docs/operaciones/DEPLOY_Y_ROLLBACK.md`).
-- **Pruebas:** `tests/ai-quota-per-user-sql.test.ts`, `tests/ai-quota.test.ts`, `tests/ai-quota-ui.test.ts`. Pendiente: concurrencia real con `npm run test:concurrency` (Docker).
+- **Pruebas:** `tests/ai-quota-per-user-sql.test.ts`, `tests/ai-quota.test.ts`, `tests/ai-quota-ui.test.ts`. Concurrencia real: `tests/durable-queue-concurrency.mjs` (dos mensajes del mismo cliente en su último lugar; job PostgreSQL del CI).
 
 ## SEC-01: vinculación de WhatsApp robusta — publicado el 18/11/2026
 
@@ -1157,7 +1195,7 @@ No afirmar que ya hay:
 | FE-10 | Límite 2–60 y errores visibles coherentes. |
 | FE-20 | Cancelación de timers y corrección del gesto de volver. |
 | FE-16 / FE-22 | Contraste y pestañas de acceso. |
-| FE-08 | Dependencias de pruebas actualizadas por auditoría. Seguimiento 10/11/2026: override de `minimatch` 11.0.5 para `typescript-eslint` (aviso moderado de desarrollo); retirarlo cuando `typescript-eslint` acepte minimatch 11. |
+| FE-08 | Dependencias de pruebas actualizadas por auditoría. Seguimiento 10/11/2026: override de `minimatch` 11.0.5 para `typescript-eslint` (aviso moderado de desarrollo); retirarlo cuando `typescript-eslint` acepte minimatch 11. Seguimiento 03/12/2026: override subido a 11.0.10 y `cross-spawn` a 7.1.2 por avisos alto y crítico que bloqueaban el gate de auditoría (ver `docs/planes/VALIDACION_FE_08.md` §4). |
 | FE-15 | Diálogos reutilizables, foco/teclado/roles y labels. |
 | FE-18 | Cachés, consultas reducidas y paginación. |
 | BE-18 | Modularización y contexto paralelo del webhook. |
@@ -1191,6 +1229,23 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 **Seguimiento BE-02 cerrado — 29/10/2026:** el propietario identificó como prueba el único código consumido sin usuario y aprobó explícitamente su borrado por UUID. Se eliminó exactamente ese registro en producción mediante una transacción con controles de referencias y filas afectadas. Un SELECT independiente confirmó ausencia y cero códigos consumidos sin usuario; perfiles, vencimientos, movimientos y recibos conservaron sus huellas. No hubo reasignación, corrección de vencimientos, migración ni despliegue. Ver `docs/planes/VALIDACION_FE_06_BE_02.md` y `docs/planes/evidencias/INVITACION_PRUEBA_ELIMINADA_2026-10-29.json`. Los estados abiertos en antecedentes fechados son históricos.
 
 Leer cada bloque completo y evidencia reciente; no tomar el encabezado histórico del plan como única fuente de estado.
+
+### 16.8. Pendientes chicos del bot (061) — publicado 04/12/2026
+
+**Publicado:** PR #155 en `main` (`8f34f32`), Pages en 8f34f32, SQL **001–061** aplicado y verificado, webhook **v87 ACTIVE** con smoke 401. Aceptado por el propietario en WhatsApp el 04/12/2026. Migración **061**: las correcciones múltiples se aplican enteras o no se aplican (antes, con una categoría o número inexistente se aplicaba el resto). Webhook: "el número/nro/n°/# 15" vale como "el 15" (antes "el número 15 fue de 300" podía cargarse como movimiento nuevo). Contrato de release: mínimo 061, rollback f3cc588 (mínimo 060). Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 061". Las versiones v83 y v84 del webhook siguen sin registro (no se pueden reconstruir desde el repo).
+
+### 16.7. Ajustes de resumen, bot y actualizaciones — publicado 04/12/2026
+
+**Seguimiento 04/12/2026:** en la prueba del propietario funcionaron "el 2 es ingreso" y "es un ingreso"; "el 2 de 300" pedía aclaración. Corregido en PR #153 (webhook **v86**, b3abf0c): el monto también se acepta con "de", "son", "sale" o "salió". "no" sigue siendo un comando de cancelar por decisión del propietario.
+
+**Publicado:** PR #151 en `main` (`faefbba`), PWA en GitHub Pages (`version.json` = faefbba), webhook **v85 ACTIVE** con smoke 401 en `/`, `worker` y `client-push`; SQL 001–060 sin cambios. Pendiente la prueba del propietario en WhatsApp y en la PWA instalada. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
+
+- **Resumen (PWA):** se quitaron los textos de detalle bajo Balance, Presupuesto mensual, Gastos por categoría y Últimos movimientos.
+- **Resumen del mes (`MonthCloseCard` + `summary.css`):** encabezado con subtítulo, una tarjeta por moneda con 3 columnas fijas (Gastos/Ingresos/Balance), colores por signo, variación del gasto en rojo si sube y verde si baja, presupuesto como etiqueta; en escritorio, monedas lado a lado y acciones a la derecha. Revisado en navegador local con datos ficticios a 375, 768 y 1280 px.
+- **Bot — tipo gasto ↔ ingreso:** el parser determinístico entiende "el 2 es ingreso", "el 2 era un gasto", "cambiá/pasá el 2 a ingreso", "el 2: ingreso" y, con un único pendiente, "es un ingreso" / "pasalo a gasto" (con varios pendientes pide el número: `kindWithoutNumber`). La IA puede devolver `kind` en `edit`/`edits`; Groq ya no rechaza ediciones solo de tipo. Ayuda del bot con la línea del tipo.
+- **Bot — listas largas:** ya se podía corregir cualquier posición (hasta 20). Ahora un mismo mensaje admite varias correcciones de distinto campo ("el 15 categoría Salud y el 16 es ingreso"); una cláusula inválida o repetida invalida todo el mensaje. Observación: en SQL (042) las ediciones múltiples cuentan éxito si se aplica al menos una (comportamiento previo, sin cambios).
+- **PWA — actualización automática (`pwaUpdateCoordinator`):** consulta `version.json` cada 2 min y al volver a la app; aplica la versión nueva sola al abrir/volver antes de interactuar o tras 1 min sin tocarla, nunca con formularios, diálogos, foco en un campo o sin conexión. El aviso con botón aparece solo si en 30 min no hubo un momento seguro. Fallos silenciosos reintentan a los 2 min.
+- **Verificado:** `npm run lint`, `npm test` (109 archivos, 1759 pruebas) y `npm run build`. **Sin verificar:** chequeo de tipos con Deno del webhook (Deno no instalado localmente), prueba con Supabase local (Docker apagado), comportamiento real en iOS/Android instalada.
 
 ### 16.6. Resumen de fin de mes (NOTIF-02) — publicado 10/11/2026
 
@@ -1297,7 +1352,9 @@ Otras rutas:
 | `docs/planes/PLAN_MEJORAS_VISUALES.md` | Plan visual dado por cerrado en sus bloques, con límites de aceptación. |
 | `docs/planes/VALIDACION_*.md`, `docs/planes/evidencias/` | Qué se probó/publicó, cómo y cuándo. |
 | `docs/operaciones/DEPLOY_Y_ROLLBACK.md` | Publicación y recuperación compatible. |
-| `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. |
+| `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. Desde el 30/11/2026 incluye el cobro de Meta por mensajes de servicio (desde el 01/10/2026, con 1.000 gratuitos por mes por número) y las comisiones de Mercado Pago. |
+| `docs/operaciones/PLANES_Y_PRECIOS.md` | Planes Personal y Emprendedor acordados el 02/12/2026 (topes de cargas por WhatsApp, precios y cálculo de costos) y la decisión de guardado directo para cargas simples. **Sin implementar:** hasta que se diseñe e implemente, sigue vigente la confirmación explícita para todo. |
+| `docs/operaciones/INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md` | Incidente del 02/12/2026: Meta eliminó el número de prueba sin aviso; el 03/12/2026 se reemplazó por otro número de prueba (registro, suscripción de la app y secreto `WHATSAPP_PHONE_NUMBER_ID`). Sin cambios de código. El procedimiento quedó en `INCIDENTES.md`. |
 | `docs/operaciones/LIMITES_MULTIMEDIA.md` | Tamaños, MIME, tiempos y recuperación. |
 | `docs/operaciones/MONITOREO_Y_RETENCION.md` | Operación, alertas y retención. |
 | `docs/operaciones/SEGURIDAD_NAVEGADOR.md` | CSP y límites del hosting. |

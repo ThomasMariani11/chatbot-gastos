@@ -142,8 +142,82 @@ export async function unsubscribeBrowserPush(env: PushEnvironment = defaultEnvir
   }
 }
 
-/** Cierra la sesión después de dar de baja las notificaciones de este dispositivo. */
-export async function signOutDevice(signOut: () => PromiseLike<unknown>, env?: PushEnvironment, timeoutMs?: number): Promise<void> {
+type LocalSignOutEnvironment = {
+  storage: () => Pick<Storage, 'length' | 'key' | 'removeItem'>;
+  reload: () => void;
+  /** Avisa a las otras pestañas, por el canal de Supabase de esa clave, que la sesión se cerró. */
+  notify: (storageKey: string) => void;
+};
+
+const browserLocalSignOut: LocalSignOutEnvironment = {
+  storage: () => window.localStorage,
+  reload: () => window.location.reload(),
+  notify: (storageKey) => {
+    const channel = new BroadcastChannel(storageKey);
+    channel.postMessage({ event: 'SIGNED_OUT', session: null });
+    channel.close();
+  },
+};
+
+/**
+ * SEC-07, punto 2: sale en este dispositivo sin depender del servidor. Borra la
+ * sesión que Supabase guarda (`sb-…-auth-token` y su verificador), avisa a las otras
+ * pestañas y recarga la app, que arranca sin sesión. No se llama a la librería porque
+ * el cierre colgado retiene su candado. Nunca lanza y siempre intenta recargar.
+ */
+export function forceLocalSignOut(env: LocalSignOutEnvironment = browserLocalSignOut): void {
+  try {
+    const storage = env.storage();
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key && /^sb-.+-auth-token(-code-verifier)?$/.test(key)) keys.push(key);
+    }
+    for (const key of keys) storage.removeItem(key);
+    for (const key of keys) {
+      if (key.endsWith('-auth-token')) {
+        try { env.notify(key); } catch { /* Sin BroadcastChannel: las otras pestañas lo ven al recargar. */ }
+      }
+    }
+  } catch {
+    // Almacenamiento bloqueado: la sesión vive en memoria y la recarga la borra.
+  }
+  try {
+    env.reload();
+  } catch {
+    // Sin ventana (entorno raro): no hay nada más que hacer.
+  }
+}
+
+/** Un cierre de Supabase que no lanzó pero devolvió `{ error }` (por ejemplo, sin conexión). */
+function returnedError(outcome: unknown): boolean {
+  return typeof outcome === 'object' && outcome !== null && 'error' in outcome
+    && (outcome as { error: unknown }).error != null;
+}
+
+/**
+ * Cierra la sesión después de dar de baja las notificaciones de este dispositivo.
+ * Si el servidor no contesta en `limitMs`, o el cierre lanza o devuelve un error,
+ * sale igual en el dispositivo. El token de renovación puede seguir válido en el
+ * servidor hasta que se use o se revoque, pero ya no queda en este dispositivo.
+ */
+export async function signOutDevice(
+  signOut: () => PromiseLike<unknown>,
+  env?: PushEnvironment,
+  timeoutMs?: number,
+  options: { limitMs?: number; forceLocal?: () => void } = {},
+): Promise<void> {
   await releasePushOnSignOut(env, timeoutMs);
-  await signOut();
+  const { limitMs = 5000, forceLocal = forceLocalSignOut } = options;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<'timeout'>((resolve) => { timer = setTimeout(() => resolve('timeout'), limitMs); });
+  let outcome: unknown;
+  try {
+    outcome = await Promise.race([Promise.resolve().then(signOut), limit]);
+  } catch {
+    outcome = 'failed';
+  } finally {
+    clearTimeout(timer);
+  }
+  if (outcome === 'timeout' || outcome === 'failed' || returnedError(outcome)) forceLocal();
 }

@@ -29,6 +29,11 @@ function changeText(change: number, previousMonth: string): string {
   return `${arrow} ${Math.abs(change)}% vs ${shortMonthLabel(previousMonth)}`;
 }
 
+// Más gasto que el mes anterior se marca como alerta; menos gasto, como mejora.
+function changeTone(change: number): string {
+  return change > 0 ? 'is-up' : change < 0 ? 'is-down' : 'is-same';
+}
+
 export function MonthCloseCard({ userId, onViewMonth, client, now }: Props) {
   // Se guarda la cuenta junto al resultado para no mostrar el cierre de otra cuenta al cambiar de usuario.
   const [loaded, setLoaded] = useState<{ userId: string; close: MonthClose | null } | null>(null);
@@ -77,32 +82,35 @@ export function MonthCloseCard({ userId, onViewMonth, client, now }: Props) {
       <span className="client-notice-icon" aria-hidden="true">📊</span>
       <div className="client-notice-copy">
         <strong>Cerraste {label}</strong>
+        <small>Así terminó tu mes</small>
+      </div>
+      <div className="month-close-body">
         {close.currencies.map((item) => (
           <div key={item.currency} className="month-close-currency">
             <span className="month-close-currency-name">{CURRENCY_NAMES[item.currency]}</span>
             <dl className="month-close-grid">
               <div>
-                <dt><span aria-hidden="true">💸 </span>Gastos</dt>
-                <dd>
+                <dt>Gastos</dt>
+                <dd className="month-close-expense">
                   {formatMoney(item.expenses, item.currency)}
                   {item.expenseChange !== null && (
-                    <small className="month-close-change">{changeText(item.expenseChange, close.previousMonth)}</small>
+                    <small className={`month-close-change ${changeTone(item.expenseChange)}`}>{changeText(item.expenseChange, close.previousMonth)}</small>
                   )}
                 </dd>
               </div>
               <div>
-                <dt><span aria-hidden="true">💰 </span>Ingresos</dt>
-                <dd>{formatMoney(item.income, item.currency)}</dd>
+                <dt>Ingresos</dt>
+                <dd className="month-close-income">{formatMoney(item.income, item.currency)}</dd>
               </div>
               <div>
-                <dt><span aria-hidden="true">📈 </span>Balance</dt>
-                <dd>{item.balance < 0 ? '−' : ''}{formatMoney(Math.abs(item.balance), item.currency)}</dd>
+                <dt>Balance</dt>
+                <dd className={item.balance < 0 ? 'month-close-negative' : 'month-close-positive'}>{item.balance < 0 ? '−' : ''}{formatMoney(Math.abs(item.balance), item.currency)}</dd>
               </div>
             </dl>
           </div>
         ))}
         {close.budget && (
-          <p className="month-close-budget">
+          <p className={`month-close-budget ${close.budget.left >= 0 ? 'is-within' : 'is-over'}`}>
             {close.budget.left >= 0
               ? <><span aria-hidden="true">🎯 </span>Te sobraron {formatMoney(close.budget.left, 'ARS')} del presupuesto</>
               : <><span aria-hidden="true">⚠️ </span>Te pasaste {formatMoney(Math.abs(close.budget.left), 'ARS')} del presupuesto</>}

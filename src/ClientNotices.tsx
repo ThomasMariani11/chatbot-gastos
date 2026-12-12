@@ -68,7 +68,6 @@ export function ClientNotices({ userId, profile, botPhone, botLinked, refreshKey
               <span className="client-notice-icon" aria-hidden="true"><Icon name="message" size={18} /></span>
               <div className="client-notice-copy">
                 <strong>{notice.kind === 'never' ? 'Todavía no registraste movimientos' : `Hace ${notice.days} días que no registrás movimientos`}</strong>
-                <small>Anotá tus gastos e ingresos para que el resumen refleje tu mes.</small>
               </div>
               <div className="client-notice-actions">
                 <button type="button" className="button-secondary" onClick={onAddMovement}>Cargar movimiento</button>

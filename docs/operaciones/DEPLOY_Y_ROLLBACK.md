@@ -1,6 +1,34 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 26/11/2026 (3.2: borrado de cuenta y exportación)
+## Última publicación observada — 04/12/2026 (061: correcciones múltiples todo o nada y "el número N")
+
+PWA **8f34f32f7ac5639b00d99872d6570e03ba87307a** (PR #155; sin cambios funcionales), SQL **001–061**, webhook **v87 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #155 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = 8f34f32 → `db push --linked --dry-run` (solo 061) → `db push --linked` → verificación de solo lectura por `db query --linked`: última migración 061; una sola `apply_whatsapp_job`, SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE solo para service_role (no anon ni authenticated), con `pesito_bulk_edit_rejected`; cola habilitada → deploy del webhook desde 8f34f32 (v87) → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** conservar la 061; webhook a v86 (b3abf0c); PWA f3cc588. Nunca hacer un down. **Aceptación del propietario (04/12/2026):** probado en WhatsApp ("el número 2 fue de 300" y la corrección múltiple con categoría inexistente sin cambios), funciona. Las versiones v83 y v84 del webhook quedan como discrepancia sin reconstruir (el propietario no recuerda su origen).
+
+## Registro histórico — 04/12/2026 (monto sin verbo: "el 2 de 300")
+
+Webhook **v86 ACTIVE** (verify_jwt=false) desplegado desde **b3abf0c** (PR #153); PWA sin cambios funcionales (Pages publica b3abf0c), SQL **001–060** sin cambios. Motivo: en la prueba del propietario sobre v85, "el 1 categoria salud y el 2 de 300" pidió aclaración porque el parser exigía "fue/era/es". Ahora acepta también "de", "son", "sale" y "salió" (el importe tiene que ser todo el resto: "el 2 de ayer" sigue pidiendo aclaración); revisa la exclusión de alcance de BE-22. Orden con autorización del propietario: CI de la PR en verde (un test Deno de `routing_test.ts` fijaba la exclusión anterior y se ajustó a "el 3 de ayer") → merge → CI de `main` en verde → deploy → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** redeploy desde faefbba (v85). **Pendiente:** repetir "el 1 categoria salud y el 2 de 300" en WhatsApp. **Observación sin cambios:** "no" es un comando de cancelar (`local-commands.ts`) y en la prueba descartó la lista al usarse como respuesta; el propietario decidió conservarlo como cancelar (04/12/2026).
+
+## Registro histórico — 04/12/2026 (resumen, tipo gasto/ingreso y actualización automática)
+
+PWA **faefbba594b2f94dc39ec7292269284daff2b61d** (PR #151), SQL **001–060** sin cambios, webhook **v85 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #151 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = faefbba → deploy del webhook desde faefbba (v85) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401. **Discrepancia:** el último registro era v82 y este deploy quedó como v85; no hay registro de qué fueron v83 y v84. Sin cambios de esquema: el cambio de tipo usa `kind` de `edit_pending_draft_item` (037). **Rollback:** redeplegar el webhook desde c453882 (mismo código del bot que v82); la PWA anterior c453882 es compatible. **Pendiente:** prueba del propietario en WhatsApp ("el 2 es ingreso", "el 1 categoría Salud y el 2 fue de 300", "es un ingreso" con un solo pendiente) y comprobar en el celular que la PWA instalada se actualice sola.
+
+## Registro histórico — 30/11/2026 (menores de SEC-07 y SEC-18, 060)
+
+PWA **39ba618** (PR #145 + corrección #146), SQL **001–060**, webhook **v82** sin cambios. El CI de `main` en d86ba3d (#145) falló por un interbloqueo en el ensayo de concurrencia de la 060 (el `for share` sobre la fila del otro admin); Pages no publicó y la 060 no se aplicó. La PR #146 quitó el `for share` y forzó el cruce en el ensayo (primero reprodujo el interbloqueo, después pasó). Orden ejecutado con autorización del propietario: merge de la #146 → CI de `main` en verde (incluidos PostgreSQL y el ensayo de release) y Pages desplegado desde 39ba618 → `db push --linked --dry-run` (solo 060) → `db push --linked` → verificación de solo lectura: historial 060; `protect_last_admin` con el bloqueo consultivo y sin `for share`; `audit_admin_change` con la retención de 1 año; ambas SECURITY DEFINER con `search_path=pg_catalog, public` y sin EXECUTE para anon, authenticated ni service_role; los 4 triggers activos; 1 admin; 0 filas en `admin_audit_log`; 4 crons activos. **Rollback:** conservar la 060; la PWA anterior (e6fcbc7) es compatible. Nunca hacer un down.
+
+## Registro histórico — 30/11/2026 (Fase 4, grupo de la app)
+
+PWA **79c6796c2c49a7932ea053b1caac2b546d7b395f** (PR #141), SQL **001–059**, webhook **v82** sin cambios. Orden ejecutado con autorización del propietario: merge de las PR #140 y #141 → CI de `main` en verde (incluido el ensayo de release con la 059) y Pages con `version.json` = 79c6796 → `db push --linked --dry-run` (solo 059) → `db push --linked` → verificación de solo lectura: historial 059; `client_error_reports` con RLS, sin SELECT ni INSERT para `authenticated` ni `anon`, 0 filas, FK en cascada; `report_client_error` SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, con el bloqueo por cuenta, EXECUTE solo para `authenticated`; `client_error_summary` igual; `redact_client_error` sin EXECUTE para `authenticated`; cuatro crons activos. Rollback: conservar la 059; PWA 25bd427 (no reporta). **Pendiente:** el propietario mira "Errores de la app (24 h)" en el panel del bot.
+
+## Registro histórico — 30/11/2026 (Fase 4, grupo del bot)
+
+PWA **25bd427** (PR #139; sin cambios de PWA), SQL **001–058** sin cambios, webhook **v82 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #139 → CI de `main` en verde (incluidas las pruebas Deno del webhook y el ensayo de release) → deploy del webhook desde 25bd427 (v82) → smoke: POST sin secreto a `/`, `worker` y `client-push` → 401; GET de verificación con token incorrecto → 403 → lectura: cron de recuperación `succeeded`; la cola v2 sin pendientes (los 8 pendientes son trabajos v1 de octubre, intocables por regla del proyecto) → **prueba del propietario:** una foto de ticket, un audio y un texto al bot funcionaron (descarga desde dominios de Meta, firma de imagen y worker con su secreto). Rollback: webhook v81.
+
+## Registro histórico — 28/11/2026 (Fase 4, grupo de base de datos)
+
+PWA **91d7ae7c9d429b9246daaf0202bd8fccdaec4b7d** (PR #137; sin cambios de PWA), SQL **001–058**, webhook **v81** sin cambios. Orden ejecutado con autorización del propietario: merge de la PR #137 → CI de `main` en verde (incluido el ensayo de release con la 058) y Pages con `version.json` = 91d7ae7 → lecturas previas: 6 suscripciones push, todas de `web.push.apple.com` y 0 fuera de la lista; `next_gemini_model_slot()` de `postgres`; 1 admin → `db push --linked --dry-run` (solo 058) → `db push --linked` → verificación de solo lectura: historial 058; `profiles` UPDATE solo `first_name`, `last_name`, `subscription_status` y `updated_at`; `transactions` sin INSERT ni UPDATE de `status`, con UPDATE de `amount_ars` y DELETE; `app_settings` solo los tres interruptores y `updated_at`; `categories` sin INSERT; `budgets` sin cambios; `system_config` leída solo por `authenticated`; publicación sin delete; ejecutables por `anon`: solo `check_invitation_code`, `has_active_subscription` e `is_admin`; ninguna función SECURITY DEFINER sin `pg_catalog`; `admin_audit_log` con RLS, sin INSERT para `authenticated` y 0 filas; los cuatro triggers; CHECK de push validado con las 6 filas; 4 cuentas; cuatro crons activos. Rollback: conservar la 058. **Prueba del propietario (28/11/2026):** en la PWA, cambiar el nombre, editar y borrar movimientos, presupuestos, interruptores de Ajustes, activar notificaciones y pausar/reactivar un cliente desde el panel funcionaron con la 058.
+
+## Registro histórico — 26/11/2026 (3.2: borrado de cuenta y exportación)
 
 PWA **edf1cdafd8d466a87f5c06a16d4d57f8bf0ae14c** (PR #134), SQL **001–057**, webhook **v81** sin cambios. Orden ejecutado con autorización del propietario: merge de la PR #134 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release con la 057 y Publicar) y Pages con `version.json` = edf1cda → `db push --linked --dry-run` (solo 057) → `db push --linked` enseguida → verificación de solo lectura por `db query --linked`: historial 057; `delete_my_account` SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE solo para authenticated (no anon ni service_role), con la exigencia de sesión reciente y la limpieza de auditoría; `guard_renewal_code` SECURITY DEFINER con la excepción de borrado y su trigger activo; `payment_archive` con RLS, sin privilegios y 0 filas; 4 cuentas; cuatro crons activos. Rollback: conservar la 057; PWA 388730d (no muestra la tarjeta). **Pendiente:** prueba del propietario con una cuenta de prueba creada para eso.
 
@@ -79,6 +107,68 @@ PWA **800e82101a1d4c5269ae32179e7169ed6bd005c3**, SQL **001–043**, webhook **v
 
 PWA 7dd418e, SQL 001–042, webhook v66 ACTIVE. PR #73 corrigió importes múltiples localmente. [Registro histórico](../planes/VALIDACION_BE_22_IMPORTES_MULTIPLES.md).
 
+## Fase 4, grupo del bot — publicado el 30/11/2026 (webhook v82)
+
+Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no cambia (mínimo 058). Diseño en `docs/superpowers/specs/2026-11-28-fase4-bot-design.md`.
+
+- SEC-20: `x-worker-secret` y el verify token de Meta se comparan en tiempo constante (`secrets.ts`, compartido con el envío administrativo).
+- SEC-21: `mediaId` solo dígitos; la descarga de multimedia solo va a `https` de `fbsbx.com`, `fbcdn.net`, `whatsapp.net` o `facebook.com` (y subdominios). Si Meta usara otro dominio, las fotos y audios pedirían texto y aparecerían incidencias `unsupported_media` en el panel.
+- SEC-22: las imágenes tienen que empezar con la firma JPEG o PNG de su tipo.
+- SEC-23: el reintento solo va de `549…` a `54…`.
+- SEC-24: se descartan los mensajes cuyo `phone_number_id` no es `WHATSAPP_PHONE_NUMBER_ID`, dejando en el log `foreign_number_dropped` con la cantidad (sin identificadores). Si aparece después del deploy con mensajes propios, `WHATSAPP_PHONE_NUMBER_ID` está mal configurado: volver a v81 y corregirlo.
+- SEC-27 (avisos en la pantalla bloqueada): sin cambios por decisión del propietario; se declara en la política de privacidad.
+
+**Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
+
+## Contrato 061 (correcciones múltiples todo o nada y "el número N") — publicado el 04/12/2026 (webhook v87)
+
+Rama `fix/bot-pendientes-chicos`: mínimo **061**, rollback fijado en **f3cc58810f4a5a77680340aad1755f806b29905d** (PWA publicada el 04/12/2026; mínimo **060**).
+
+- **Migración 061:** en `apply_whatsapp_job`, la rama de ediciones múltiples (`p_action->'edits'`) corre en un subbloque; si una edición no se aplica (categoría inexistente, número inexistente, lista cambiada, dato inválido) se lanza `PE061`, se deshacen las anteriores del mismo mensaje y la respuesta usa el motivo de la que falló. Antes (042) contaba éxito con que se aplicara una sola. Mismo reemplazo verificado que la 042 sobre la definición vigente: aborta con `M061_APPLY_DEFINITION_UNEXPECTED` si el bloque no coincide; conserva dueño, permisos, SECURITY DEFINER y `search_path`. Probada en PGlite sobre 001–060 (`tests/atomic-bulk-edits-sql.test.ts`; sin la 061 los casos de rechazo fallan).
+- **Webhook:** "el número 15", "el nro 15", "el n° 15" y "el #15" valen como "el 15" en correcciones, completado y "quitá el número 2" (`normalizeItemReferences`); antes "el número 15 fue de 300" podía cargarse como un movimiento nuevo.
+- **PWA:** sin cambios funcionales.
+
+**Orden de publicación** (con autorización del propietario): merge (Pages; la PWA no depende de la 061) → `db push --linked --dry-run` (solo la 061) → `db push --linked` → verificación de solo lectura (historial 061; una sola `apply_whatsapp_job`, SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated, con `pesito_bulk_edit_rejected`) → deploy del webhook → smoke 401. El webhook v86 funciona igual con la 061 y el nuevo con la 060. **Rollback:** conservar la 061 (compatible con webhook y PWA anteriores); webhook a v86 (b3abf0c). Nunca hacer un down.
+
+## Contrato 060 (menores de SEC-07 y SEC-18) — publicado el 30/11/2026
+
+Rama `fix/menores-cierre-y-admin`: mínimo **060**, rollback fijado en **e6fcbc75c6e37a85467421f9bac17bbe3c472d3b** (PWA publicada el 30/11/2026 tras la PR #143; mínimo **059**). Decisión del propietario del 30/11/2026: hoy hay un solo admin; la protección queda lista por si en el futuro hay otro.
+
+- **SEC-07, punto 2 (PWA):** `signOutDevice` espera el cierre de sesión como máximo 5 s. Si el servidor no contesta, o el cierre lanza o devuelve un error (por ejemplo, sin conexión), `forceLocalSignOut` borra la sesión guardada (`sb-…-auth-token` y su verificador), avisa a las otras pestañas por el canal de Supabase y recarga la app sin sesión. No se llama otra vez a la librería porque el cierre colgado retiene su candado. El token de renovación puede seguir válido en el servidor hasta que se use o se revoque, pero ya no queda en el dispositivo.
+- **SEC-07, punto 5:** aceptado sin cambios (la baja del navegador sin conexión depende de cada navegador; la fila de la cuenta ya se borra).
+- **SEC-18 (migración 060):** `protect_last_admin` hace el chequeo bajo `pg_advisory_xact_lock` (READ COMMITTED; sin `for share`, que causaba un interbloqueo detectado por el CI de `main` en d86ba3d y se quitó antes de aplicar), así dos admins que se quitan el rol a la vez no dejan la cuenta sin admin (ensayo de concurrencia del CI). `audit_admin_change` borra lo de más de **1 año** de `admin_audit_log` cada vez que registra una acción. Solo redefine dos funciones de la 058; triggers, permisos y datos sin cambios.
+
+**Orden de publicación** (con autorización del propietario): merge (publica la PWA; no depende de la 060) → `db push --linked --dry-run` (solo la 060) → `db push --linked` → verificación de solo lectura. **Rollback:** conservar la 060 (compatible con la PWA anterior); nunca hacer un down.
+
+## Contrato 059 (Fase 4, grupo de la app) — publicado el 30/11/2026
+
+Rama `feat/fase4-app`: mínimo **059**, rollback fijado en **25bd4279d7672a96f424670e3ca31f0c1241cef2** (PWA publicada, verificada con `version.json` el 30/11/2026; mínimo **058**). Diseño en `docs/superpowers/specs/2026-11-30-fase4-app-design.md`.
+
+- **OPS-06:** migración 059 con `client_error_reports` (RLS, sin privilegios directos), `report_client_error` (solo authenticated; limpia correos, URLs y números; 20 por cuenta por hora; 30 días) y `client_error_summary` (solo admin con MFA, sin identificar al cliente). La PWA reporta errores no atrapados y de pantalla (`src/errorReporting.ts`, máximo 5 por sesión, nunca lanza) y el panel del bot muestra "Errores de la app (24 h)".
+- **SEC-26:** las dos ventanas de WhatsApp en escritorio hacen `win.opener = null`.
+- **ACC-01 / FE-14:** el zoom queda bloqueado por **decisión del propietario** (30/11/2026: sensación de app nativa, con miras a las tiendas). Riesgo aceptado; si se publica en las tiendas, revisar la accesibilidad con el tamaño de letra del sistema.
+
+**Orden de publicación** (con autorización del propietario): merge (la PWA nueva sin la 059 no reporta: la llamada falla en silencio) → `db push --linked --dry-run` (solo la 059) → `db push --linked` → verificación de solo lectura → el propietario mira el panel del bot. **Rollback:** conservar la 059; la PWA anterior no reporta. Nunca hacer un down.
+
+## Contrato 058 (Fase 4, grupo de base de datos) — publicado el 28/11/2026
+
+Rama `feat/fase4-sql`: mínimo **058**, rollback fijado en **0032135fd6fcb82916b77b764147bde3b4ad2c42** (PWA publicada, verificada con `version.json` el 28/11/2026; mínimo **057**). Diseño en `docs/superpowers/specs/2026-11-28-fase4-sql-design.md`.
+
+**Qué cambia** (sin cambios de PWA ni webhook):
+- SEC-12: `authenticated` solo actualiza `first_name`, `last_name`, `updated_at` y `subscription_status` de `profiles` (este último para que el panel pause y reactive; el trigger de 031 solo se lo permite a un admin con MFA).
+- SEC-13: sin INSERT directo en `transactions`; UPDATE solo de las columnas que edita la PWA; `app_settings` solo sus tres interruptores; `categories` sin escritura directa. `budgets` y el borrado de movimientos siguen.
+- SEC-14: `system_config` se lee solo con sesión.
+- SEC-15: `supabase_realtime` publica solo insert y update (los borrados se ven con el refresco de 30 s de la PWA).
+- SEC-16: `get_my_role` y `get_distinct_transaction_months` sin EXECUTE para `anon`; `search_path=pg_catalog, public` en cuatro funciones (`next_gemini_model_slot` existe solo en producción, sin migración: deriva histórica; se endurece si está).
+- SEC-18: `admin_audit_log` (lectura solo admin) con cambios de rol, de `system_config` y códigos borrados; el último administrador no puede perder el rol ni borrarse (`LAST_ADMIN`).
+- SEC-19: `save_push_subscription` no reasigna un endpoint de otra cuenta (`PUSH_ENDPOINT_IN_USE`) y solo acepta Apple, Google FCM, Mozilla y Microsoft (`PUSH_ENDPOINT_HOST`, más un CHECK en la tabla). Las 6 suscripciones de producción son de Apple.
+- 3.2: `delete_my_account` suma números de la cola y de renovaciones, bloquea en el orden del bot y borra `category_reclass_log` y las notas de sus códigos.
+- SEC-17 queda para cuando exista staging.
+
+**Orden de publicación** (con autorización del propietario): merge (no publica código nuevo) → `db push --linked --dry-run` (solo la 058) → `db push --linked` → verificación de solo lectura (privilegios por columna, política de `system_config`, publicación sin delete, auditoría, CHECK de push, crons). Antes del `db push`, repetir en solo lectura los hosts de `push_subscriptions` (el CHECK se valida al aplicar) y el dueño de `next_gemini_model_slot()`. Probar después en la PWA: editar nombre, editar y borrar un movimiento, presupuestos, los tres interruptores, activar notificaciones y, en el panel, pausar y reactivar un cliente de prueba.
+
+**Rollback:** conservar la 058. Si algo de la PWA fallara por un privilegio, una migración correctiva lo vuelve a otorgar. Nunca hacer un down.
+
 ## Contrato 057 (3.2 / LEG-01, borrado de cuenta y exportación) — publicado el 26/11/2026
 
 Rama `feat/leg-01-borrado-exportacion`: mínimo **057**, rollback fijado en **388730d57531d7edfe506860e6c509c6f1c2255d** (PWA publicada, verificada con `version.json` el 26/11/2026; mínimo **056**). Diseño en `docs/superpowers/specs/2026-11-26-leg-01-borrado-y-exportacion-design.md`.
@@ -133,7 +223,7 @@ Rama `feat/sec-04-cupo-ia-por-cliente`: mínimo **055**, rollback fijado en **2a
 
 **Rollback:** conservar la 055. **No volver el webhook a una versión anterior a v79 (v77 o la v78 sin registro) mientras la 055 esté aplicada** sin antes igualar el límite por cliente al límite global en ambos carriles desde el panel (así el global se agota antes y nunca se devuelve `user_exhausted`): v77 trataría `user_exhausted` como error de configuración. La PWA anterior (2a4fe60) no muestra los límites por cliente pero funciona. Nunca hacer un down.
 
-**Pendiente:** probar la concurrencia real del último lugar del cupo con `npm run test:concurrency` (Docker); las pruebas PGlite son secuenciales.
+**Concurrencia real (28/11/2026):** `tests/durable-queue-concurrency.mjs` (job PostgreSQL del CI) aplica la 055 y lanza dos reservas simultáneas de dos mensajes del mismo cliente con límite 1: pasa una y la otra recibe `user_exhausted`; la misma reserva repetida en paralelo no suma dos veces.
 
 ## Contrato candidato 054 (SEC-01, vinculación de WhatsApp) — 17/11/2026
 
@@ -160,7 +250,7 @@ Rama `feat/sec-01-vinculacion-robusta`: mínimo **054**, rollback fijado en **7d
 
 El job Frontend corre `node scripts/audit-gate.mjs` en lugar de `npm audit --audit-level=high`. Bloquea igual ante cualquier aviso alto o crítico, salvo los listados en `config/audit-exceptions.json` (un aviso GHSA, un paquete, una fecha de vencimiento y el motivo). Un reporte ilegible o una excepción mal formada hacen fallar el job; pasada la fecha (fin del día, hora argentina) el aviso vuelve a bloquear solo.
 
-**Excepción vigente:** GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7), sin versión corregida publicada al 17/11/2026. Solo la usan herramientas de desarrollo (vite, vitest, typescript-eslint) con patrones del propio proyecto; no llega al bundle de la PWA. Aprobada por el propietario el 17/11/2026; **vence el 18/12/2026**. Al salir el parche: actualizar las dependencias y quitar la excepción. No agregar excepciones sin aprobación explícita del propietario.
+**Excepciones vigentes:** ninguna. La única que hubo, GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7, aprobada el 17/11/2026 con vencimiento el 18/12/2026), se quitó el 30/11/2026: GitHub retiró el aviso el 18/11/2026 y `npm audit` ya no lo reporta. No agregar excepciones sin aprobación explícita del propietario.
 
 ## Contrato candidato 053 (SEC-02, códigos de invitación en el servidor) — 17/11/2026
 

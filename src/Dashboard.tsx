@@ -228,6 +228,8 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
         window.location.href = waUrl;
       } else {
         const win = window.open(waUrl, '_blank');
+        // SEC-26: la ventana de WhatsApp no puede manejar la pestaña de Pesito.
+        try { if (win) win.opener = null; } catch { /* ya cargó otro origen: el navegador la aísla igual */ }
         if (!win) {
           window.location.href = waUrl;
         }
@@ -936,36 +938,27 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
       {/* WHATSAPP ONBOARDING BANNER (FASE 4) */}
       {botState === 'unlinked' && (
         <section className="whatsapp-onboarding-banner">
-          <div className="onboarding-badge-icon"><Icon name="message" size={28} /></div>
+          <div className="onboarding-badge-icon"><Icon name="message" size={22} /></div>
           <div className="onboarding-details">
-            <span className="onboarding-step-tag">VINCULACIÓN RÁPIDA</span>
-            <h2>Conectá tu WhatsApp en 1 toque</h2>
-            <p>
-              Registrá tus gastos e ingresos enviando mensajes de texto, audios o fotos de comprobantes directamente por WhatsApp.
-            </p>
-            <div className="onboarding-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button
-                type="button"
-                className="whatsapp-onboarding-btn"
-                onClick={() => void handleConnectWhatsApp()}
-                disabled={isConnectingWa}
-              >
-                {isConnectingWa ? 'Generando código…' : <><Icon name="message" /> Conectar mi WhatsApp en 1 toque</>}
-              </button>
-              {waLinkReady && (
-                <a
-                  href={waLinkReady.url}
-                  className="whatsapp-onboarding-btn"
-                  style={{ background: 'var(--button-primary-bg)', color: 'var(--button-primary-ink)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Icon name="message" /> Abrir WhatsApp ahora (Código: {waLinkReady.code})
-                </a>
-              )}
-            </div>
-            {onboardingWaMsg && (
-              <p className="onboarding-note">{onboardingWaMsg}</p>
-            )}
+            <h2>Conectá tu WhatsApp</h2>
+            <p>Cargá gastos con un mensaje.</p>
           </div>
+          <button
+            type="button"
+            className="whatsapp-onboarding-btn"
+            onClick={() => void handleConnectWhatsApp()}
+            disabled={isConnectingWa}
+          >
+            {isConnectingWa ? 'Generando…' : 'Conectar'}
+          </button>
+          {waLinkReady && (
+            <a href={waLinkReady.url} className="whatsapp-onboarding-btn onboarding-open-link">
+              <Icon name="message" /> Abrir WhatsApp (código {waLinkReady.code})
+            </a>
+          )}
+          {onboardingWaMsg && (
+            <p className="onboarding-note">{onboardingWaMsg}</p>
+          )}
         </section>
       )}
 
@@ -1400,7 +1393,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             <small>BALANCE {activeCurrency}</small>
           </div>
           <strong>{formatMoney(income - expenses, activeCurrency)}</strong>
-          <p>Ingresos menos gastos</p>
         </article>
         <article className="summary-card expense">
           <div className="card-heading">
@@ -1425,7 +1417,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             <div className="panel-title">
               <div>
                 <h2>Presupuesto mensual</h2>
-                <p>Tu límite de gastos para {labelForMonth(month).toLowerCase()}</p>
               </div>
               {budget > 0 && <button type="button" className="text-button" onClick={openBudgetModal}>Editar</button>}
             </div>
@@ -1451,7 +1442,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
           <div className="panel-title">
             <div>
               <h2>Gastos por categoría {activeCurrency === 'USD' ? '(USD)' : ''}</h2>
-              <p>Distribución del mes</p>
             </div>
             {chartData.length > 0 && (
               <button
@@ -1559,7 +1549,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
           <div className="panel-title">
             <div>
               <h2>Últimos movimientos ({activeCurrency})</h2>
-              <p>Tus últimas 5 operaciones del mes</p>
             </div>
             <a className="text-button summary-view-all" href="#movimientos">Ver todos<Icon name="chevronRight" size={16} /></a>
           </div>

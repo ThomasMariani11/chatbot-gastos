@@ -52,6 +52,17 @@ Los límites por número (SEC-06: 5/min y 30/24 h para no vinculados, 20/min par
 4. Proveedor caído (Meta o Groq): esperar y comprobar; no tocar la cola. Si la IA es la que falla, el bot ya cae a "escribime el gasto".
 5. Si una publicación reciente es la causa: rollback del bot (abajo).
 
+### El número del bot dejó de existir en WhatsApp
+
+Señal: el chat con el bot muestra "Invita a … a volver a WhatsApp" o "este número no está en WhatsApp", y la cola no recibe mensajes. Antecedente: [incidente del 02/12/2026](INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md).
+
+1. **Solo lectura en Meta:** estado de la cuenta (sin restricciones), correos de Meta, y la consola de la app (¿sigue habiendo número?). En la consola nueva, la cuenta del número figura como "Cuenta de mensajes".
+2. **Estado del número** desde el Explorador de la API Graph, con un token que tenga elegida la cuenta de mensajes en la ventana de permisos: `GET <cuenta>/phone_numbers?fields=id,status,platform_type,code_verification_status`. Tiene que dar `CONNECTED` y `CLOUD_API`. El error código 100 / subcódigo 33 indica que el token no ve la cuenta o que el objeto no existe.
+3. **Suscripción de la app:** `GET <cuenta>/subscribed_apps` tiene que incluir la app del bot, no solo la app interna de Meta.
+4. **Secreto del número:** el digest de `WHATSAPP_PHONE_NUMBER_ID` en Supabase tiene que coincidir con la huella SHA-256 del identificador del número. Si no coincide, el webhook descarta los mensajes en silencio.
+
+Correcciones, cada una con autorización del propietario: número de prueba nuevo y destinatarios; `POST <número>/register` con `messaging_product=whatsapp` y un PIN que guarda el propietario; `POST <cuenta>/subscribed_apps` con el token de la app del bot; cargar el secreto sin espacios y comparar la huella; actualizar el número del bot en el Panel Admin. Cambiar de número no rompe los vínculos de los usuarios: se identifican por su propio número.
+
 ### Uso anormal de IA o costo que sube
 
 1. Panel → Cupo diario de IA: uso global y top 5 por cliente.
