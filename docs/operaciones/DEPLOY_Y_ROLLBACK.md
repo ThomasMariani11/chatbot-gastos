@@ -1,6 +1,16 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 12/12/2026 (062: cambio de marca a HormiGuita)
+## Última publicación observada — 12/12/2026 (paleta celeste)
+
+PWA **164c1fae4263e3a83de36b64d2daa677974ee4a2** (PR #167; solo PWA), SQL **001–062** y webhook **v88** sin cambios. El celeste pasa a ser el color principal y el naranja queda para detalles. Se quitan los hovers verdes y los grises beige heredados de Pesito. El botón "Configurar verificación" de la verificación en dos pasos tenía un error previo: le faltaba estilo. Orden ejecutado con autorización del propietario:
+1. CI del PR en verde. El "Ensayo de release" falló una vez en `candidato_webhook_y_pwa` sin código de salida, la misma falla intermitente del 25/11, y pasó al reintentar solo ese job.
+2. Merge.
+3. CI de `main` en verde: Frontend, Webhook, PostgreSQL, ensayo de release y Publicar.
+4. Pages con `version.json` = 164c1fa y CSS publicado con `--bg:#eaf5f9`, `--button-primary-bg:#1f6f8b` y `--accent:#c4420f`.
+
+Revisión previa en la vista local con Supabase local y cuentas ficticias: resumen, movimientos, modales, Avisos y panel de administración, en escritorio y a 375 px. **Rollback:** PWA a 4715f50, sin cambios de datos. **Pendiente del propietario:** volver a cargar las plantillas de correo en Supabase (`PLANTILLAS_CORREO.md`).
+
+## Registro histórico — 12/12/2026 (062: cambio de marca a HormiGuita)
 
 PWA **ad37357** (PR #164), SQL **001–062**, webhook **v88 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #164 → CI de `main` en verde ("Validar y publicar Pesito", run 49020415086, incluye Publicar; `version.json` de Pages no se consultó en esta sesión, la publicación la informó el propietario) → `git pull` de `main` (ad37357) → `db push --linked --dry-run` (solo 062) → `db push --linked` → verificación de solo lectura por `db query --linked`: última migración 062; una sola `apply_whatsapp_job`, SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE para service_role y no para anon ni authenticated; contiene "vinculado con HormiGuita"; sin "Pesito" (la única coincidencia sin distinguir mayúsculas es la marca interna `pesito_bulk_edit_rejected` de la 061, que no cambia) → deploy del webhook desde ad37357 (v88) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401. **Rollback:** conservar la 062 (compatible con la PWA y el webhook anteriores); webhook a v87 (8f34f32); PWA a 16bd929. Si hiciera falta volver el texto, una 063 (nunca un down). **Aceptación del propietario (12/12/2026):** probado en WhatsApp, la vinculación respondió "vinculado con HormiGuita". **Pendiente:** cambios fuera del repo (nombre en Meta, plantillas de correo, aviso a usuarios de iPhone).
 
