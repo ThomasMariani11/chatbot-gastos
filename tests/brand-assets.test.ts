@@ -7,21 +7,21 @@ const exists = (path: string) => existsSync(new URL(`../${path}`, import.meta.ur
 const UNSAFE_SVG = /<script|<image|<foreignObject|href="http/i;
 const OPAQUE_FULL_BACKGROUND = /^\s*(?:<\?xml[^>]*>\s*)?<svg[^>]*>\s*(?:<defs>[\s\S]*?<\/defs>\s*)?<rect width="512" height="512"(?![^>]*\brx=)[^>]*\/>/;
 
-describe('marca: logo vectorial del chanchito', () => {
+describe('marca: logo vectorial de la hormiga', () => {
   const master = () => read('public/favicon.svg');
-  const maskable = () => read('brand/pesito-maskable.svg');
+  const maskable = () => read('brand/hormiguita-maskable.svg');
 
   it('el maestro es un SVG seguro de 512', () => {
     const svg = master();
     expect(svg).toContain('viewBox="0 0 512 512"');
-    expect(svg).toContain('id="pesito"');
+    expect(svg).toContain('id="hormiguita"');
     expect(svg).not.toMatch(UNSAFE_SVG);
   });
 
-  it('el maestro tiene la moneda dorada y no tiene flecha', () => {
-    const svg = master();
-    expect(svg.toLowerCase()).toContain('#ffcc45');
-    expect(svg).not.toContain('<polyline');
+  it('el maestro tiene el fondo celeste y la moneda naranja', () => {
+    const svg = master().toLowerCase();
+    expect(svg).toContain('#b8ddeb');
+    expect(svg).toContain('#ee5a24');
   });
 
   it('los íconos son opacos en las esquinas', () => {
@@ -29,10 +29,10 @@ describe('marca: logo vectorial del chanchito', () => {
     expect(maskable()).toMatch(OPAQUE_FULL_BACKGROUND);
   });
 
-  it('la variante maskable deja al chanchito en la zona segura', () => {
+  it('la variante maskable deja a la hormiga en la zona segura', () => {
     const svg = maskable();
     expect(svg).toContain('viewBox="0 0 512 512"');
-    expect(svg).toContain('id="pesito"');
+    expect(svg).toContain('id="hormiguita"');
     expect(svg).not.toMatch(UNSAFE_SVG);
     const box = svg.match(/data-safe-box="([\d.\s]+)"/);
     expect(box).not.toBeNull();
@@ -64,7 +64,7 @@ describe('marca: íconos PNG exportados', () => {
     const html = read('brand/export-icons.html');
     expect(html).not.toMatch(/https?:\/\//);
     expect(html).toContain('favicon.svg');
-    expect(html).toContain('pesito-maskable.svg');
+    expect(html).toContain('hormiguita-maskable.svg');
     expect(html).toContain('exportIcons');
   });
 });
