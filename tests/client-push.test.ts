@@ -99,7 +99,7 @@ describe('Web Push (RFC 8291 / 8292)', { timeout: 30_000 }, () => {
 
 describe('Despacho de avisos push', () => {
   it('los textos no incluyen importes ni datos personales', () => {
-    expect(formatClientPush({ kind: 'subscription_7', days: 5 })!.title).toBe('Tu membresía de Pesito vence en 5 días');
+    expect(formatClientPush({ kind: 'subscription_7', days: 5 })!.title).toBe('Tu membresía de HormiGuita vence en 5 días');
     expect(formatClientPush({ kind: 'subscription_1', days: 1 })!.title).toContain('menos de 24 horas');
     expect(formatClientPush({ kind: 'subscription_7', days: 5 })!.url).toBe('./#settings');
     for (const kind of ['registration_noon', 'registration_night'] as const) {
@@ -118,7 +118,7 @@ describe('Despacho de avisos push', () => {
       title: '📊 Tu resumen de noviembre',
       body: 'Tu resumen del mes está listo. Tocá para ver cuánto gastaste y cuánto te quedó.',
       url: './#cierre-mes',
-      tag: 'pesito-resumen',
+      tag: 'hormiguita-resumen',
     });
     // Sin period_key (SQL anterior): mes anterior a "ahora" en hora argentina.
     const now = Date.parse('2027-01-01T10:07:00-03:00');
@@ -134,15 +134,15 @@ describe('Despacho de avisos push', () => {
     const unlinked = formatClientPush({ kind: 'whatsapp_unlinked', days: null })!;
     expect(linked).toEqual({
       title: 'Tu WhatsApp quedó vinculado',
-      body: 'Pesito ya recibe tus mensajes desde un número nuevo. Si no fuiste vos, volvé a conectar tu número desde Ajustes.',
+      body: 'HormiGuita ya recibe tus mensajes desde un número nuevo. Si no fuiste vos, volvé a conectar tu número desde Ajustes.',
       url: './#settings',
-      tag: 'pesito-whatsapp-vinculado',
+      tag: 'hormiguita-whatsapp-vinculado',
     });
     expect(unlinked).toEqual({
       title: 'Tu WhatsApp se desvinculó',
       body: 'Ese número se vinculó a otra cuenta. Si no fuiste vos, volvé a conectarlo desde Ajustes.',
       url: './#settings',
-      tag: 'pesito-whatsapp-desvinculado',
+      tag: 'hormiguita-whatsapp-desvinculado',
     });
     expect(linked.tag).not.toBe(unlinked.tag);
     for (const push of [linked, unlinked]) expect(`${push.title} ${push.body}`).not.toMatch(/\d/);

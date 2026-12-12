@@ -57,7 +57,7 @@ Mañana se renueva.`,
   // Estado de la cuenta y vínculo (aprobados el 10/11/2026).
   maintenance: "El bot está en mantenimiento por un rato 🛠️\nProbá de nuevo más tarde.",
   notLinked:
-    "Tu número todavía no está vinculado a Pesito.\nGenerá un código desde la app, en Ajustes, y mandámelo por acá.",
+    "Tu número todavía no está vinculado a HormiGuita.\nGenerá un código desde la app, en Ajustes, y mandámelo por acá.",
   linkChanged:
     "El vínculo de tu cuenta cambió y no registré este mensaje.\nRevisá la cuenta vinculada en la app y mandalo de nuevo.",
   help:
@@ -67,10 +67,10 @@ Mañana se renueva.`,
 
 // `support` es el bloque de contacto de soporte (puede venir vacío).
 export function accountPausedMessage(support: string): string {
-  return `Tu cuenta de Pesito está en pausa ⏸️\nEscribile a soporte para reactivarla.${support}`;
+  return `Tu cuenta de HormiGuita está en pausa ⏸️\nEscribile a soporte para reactivarla.${support}`;
 }
 export function subscriptionEndedMessage(support: string): string {
-  return `Tu suscripción de Pesito terminó ⏳\nEscribile a soporte para renovarla.${support}`;
+  return `Tu suscripción de HormiGuita terminó ⏳\nEscribile a soporte para renovarla.${support}`;
 }
 export function commercialQueryMessage(support: string): string {
   return `¡Hola! 👋 Para renovar o consultar planes y medios de pago, escribile a soporte.${support}`;

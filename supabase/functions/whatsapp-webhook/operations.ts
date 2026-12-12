@@ -128,7 +128,7 @@ export async function deliverOperationalNotice(
     sendStarted = true;
     await send(
       notice.to,
-      "⚠️ Pesito: alerta técnica del bot\n\n" + lines.join("\n") +
+      "⚠️ HormiGuita: alerta técnica del bot\n\n" + lines.join("\n") +
         "\n\nRevisá Estado del bot en el panel de administrador. Identificación y diagnóstico para administración; sin textos de gastos, comprobantes ni credenciales.",
     );
   } catch (error) {

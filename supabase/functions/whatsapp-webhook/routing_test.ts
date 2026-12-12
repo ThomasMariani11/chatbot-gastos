@@ -3397,7 +3397,7 @@ Deno.test("BE-18: consolida system_config en 1 consulta .in(), paraleliza contex
                   ? "true"
                   : key === "support_phone"
                   ? "+54 9 11 2233-4455"
-                  : "pesito.alias",
+                  : "hormiguita.alias",
               })),
             );
           }
@@ -3424,7 +3424,7 @@ Deno.test("BE-18: consolida system_config en 1 consulta .in(), paraleliza contex
   assert(
     commercialRes.kind === "reply" &&
       String(commercialRes.text).includes("https://wa.me/5491122334455") &&
-      String(commercialRes.text).includes("*pesito.alias*"),
+      String(commercialRes.text).includes("*hormiguita.alias*"),
     "No incluyó datos de soporte precargados",
   );
   assert(

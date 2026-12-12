@@ -52,15 +52,15 @@ export function formatClientPush(
       title: `📊 Tu resumen de ${summaryMonthName(notification.period_key, now)}`,
       body: "Tu resumen del mes está listo. Tocá para ver cuánto gastaste y cuánto te quedó.",
       url: "./#cierre-mes",
-      tag: "pesito-resumen",
+      tag: "hormiguita-resumen",
     };
   }
   if (notification.kind === "registration_noon") {
     return {
       title: "¿Cómo viene el día?",
-      body: "Todavía no registraste movimientos hoy. Anotá tus gastos de la mañana en Pesito.",
+      body: "Todavía no registraste movimientos hoy. Anotá tus gastos de la mañana en HormiGuita.",
       url: "./",
-      tag: "pesito-registro",
+      tag: "hormiguita-registro",
     };
   }
   if (notification.kind === "registration_night") {
@@ -68,15 +68,15 @@ export function formatClientPush(
       title: "Antes de cerrar el día",
       body: "Hoy no registraste movimientos. Anotá tus gastos e ingresos para tener tu resumen al día.",
       url: "./",
-      tag: "pesito-registro",
+      tag: "hormiguita-registro",
     };
   }
   if (notification.kind === "whatsapp_linked") {
     return {
       title: "Tu WhatsApp quedó vinculado",
-      body: "Pesito ya recibe tus mensajes desde un número nuevo. Si no fuiste vos, volvé a conectar tu número desde Ajustes.",
+      body: "HormiGuita ya recibe tus mensajes desde un número nuevo. Si no fuiste vos, volvé a conectar tu número desde Ajustes.",
       url: "./#settings",
-      tag: "pesito-whatsapp-vinculado",
+      tag: "hormiguita-whatsapp-vinculado",
     };
   }
   if (notification.kind === "whatsapp_unlinked") {
@@ -84,7 +84,7 @@ export function formatClientPush(
       title: "Tu WhatsApp se desvinculó",
       body: "Ese número se vinculó a otra cuenta. Si no fuiste vos, volvé a conectarlo desde Ajustes.",
       url: "./#settings",
-      tag: "pesito-whatsapp-desvinculado",
+      tag: "hormiguita-whatsapp-desvinculado",
     };
   }
   // Un tipo que este webhook no conoce nunca debe enviar el texto de vencimiento.
@@ -92,11 +92,11 @@ export function formatClientPush(
   const days = notification.days ?? 1;
   return {
     title: notification.kind === "subscription_1"
-      ? "Tu membresía de Pesito vence en menos de 24 horas"
-      : `Tu membresía de Pesito vence en ${days} ${days === 1 ? "día" : "días"}`,
+      ? "Tu membresía de HormiGuita vence en menos de 24 horas"
+      : `Tu membresía de HormiGuita vence en ${days} ${days === 1 ? "día" : "días"}`,
     body: "Renová para no perder el acceso. Tocá para ver cómo.",
     url: "./#settings",
-    tag: "pesito-vencimiento",
+    tag: "hormiguita-vencimiento",
   };
 }
 
