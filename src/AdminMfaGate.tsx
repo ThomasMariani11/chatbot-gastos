@@ -32,7 +32,7 @@ export function AdminMfaGate({ mfa, onVerified, onBack }: Props) {
     setBusy(true);
     setError(null);
     try {
-      const { data, error: enrollError } = await mfa.enroll({ factorType: 'totp', friendlyName: 'Pesito admin' });
+      const { data, error: enrollError } = await mfa.enroll({ factorType: 'totp', friendlyName: 'HormiGuita admin' });
       if (enrollError || !data || data.type !== 'totp') throw new Error('enroll');
       setEnrollment({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret });
     } catch {

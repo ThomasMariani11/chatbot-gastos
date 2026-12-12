@@ -1,4 +1,4 @@
-# Instrucciones de trabajo — Pesito
+# Instrucciones de trabajo — HormiGuita (antes Pesito)
 
 ## Contexto para Claude: mantenimiento obligatorio
 

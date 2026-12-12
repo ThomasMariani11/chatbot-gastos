@@ -33,15 +33,15 @@ export function IconNotice({ env, now = Date.now, appUrl }: Props) {
 
   return (
     <div className="client-notices">
-      <section className="icon-notice" role="region" aria-label="Ícono nuevo de Pesito">
+      <section className="icon-notice" role="region" aria-label="Ícono nuevo de HormiGuita">
         <div className="icon-notice-compare">
           <img className="icon-notice-old" src={`${import.meta.env.BASE_URL}icon-anterior.png`} alt="Ícono anterior" width={44} height={44} />
           <Icon name="chevronRight" size={22} />
           <img className="icon-notice-new" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Ícono nuevo" width={58} height={58} />
           <span className="icon-notice-badge">Nuevo</span>
         </div>
-        <strong className="icon-notice-title">Pesito estrenó ícono</strong>
-        <p>¿Todavía ves el chanchito con la flecha? Actualizalo en 3 pasos:</p>
+        <strong className="icon-notice-title">HormiGuita estrenó ícono</strong>
+        <p>¿Todavía ves el chanchito? Actualizalo en 3 pasos:</p>
         <ol>
           <li>Tocá <b>Abrir en navegador</b></li>
           <li>Compartir → Agregar a inicio</li>

@@ -338,14 +338,14 @@ export function Login() {
   }
 
   const whatsappRequestUrl = `https://wa.me/?text=${encodeURIComponent(
-    '¡Hola! Quiero probar Pesito para gestionar mis finanzas personales. ¿Cómo puedo obtener un código de invitación?'
+    '¡Hola! Quiero probar HormiGuita para gestionar mis finanzas personales. ¿Cómo puedo obtener un código de invitación?'
   )}`;
 
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <img className="login-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="Pesito" />
-        <p className="eyebrow">PESITO</p>
+        <img className="login-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="HormiGuita" />
+        <p className="eyebrow">HORMIGUITA</p>
         <h1>Tu dinero, más simple.</h1>
         <p>
           {mode === 'register'
@@ -621,7 +621,7 @@ export function Login() {
             {/* Ayuda para quienes no tienen código */}
             <div className="auth-no-code-box">
               <strong>¿No tenés un código de invitación?</strong>
-              <p>Pesito funciona con acceso exclusivo o membresía privada.</p>
+              <p>HormiGuita funciona con acceso exclusivo o membresía privada.</p>
               <a
                 href={whatsappRequestUrl}
                 target="_blank"

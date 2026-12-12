@@ -14,7 +14,7 @@ function mfaMock(factors: Factor[] = [], options: { verifyError?: boolean } = {}
     listFactors: vi.fn(async () => ({ data: { all: factors, totp: factors.filter((f) => f.status === 'verified'), phone: [] }, error: null })),
     unenroll: vi.fn(async () => ({ data: {}, error: null })),
     enroll: vi.fn(async () => ({
-      data: { id: 'factor-nuevo', type: 'totp', friendly_name: 'Pesito admin', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg/>', secret: 'SECRETOFICTICIO', uri: 'otpauth://ficticio' } },
+      data: { id: 'factor-nuevo', type: 'totp', friendly_name: 'HormiGuita admin', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg/>', secret: 'SECRETOFICTICIO', uri: 'otpauth://ficticio' } },
       error: null,
     })),
     challengeAndVerify: vi.fn(async () => (options.verifyError ? { data: null, error: { message: 'Invalid TOTP code' } } : { data: {}, error: null })),
@@ -92,7 +92,7 @@ describe('SEC-03 · pantalla de verificación del administrador', () => {
     const mfa = mfaMock();
     await render(mfa);
     await click('Configurar verificación');
-    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: 'totp', friendlyName: 'Pesito admin' });
+    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: 'totp', friendlyName: 'HormiGuita admin' });
     expect(container.querySelector('img.admin-mfa-qr')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
     await type('123456');
     await submit();

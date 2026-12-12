@@ -1,4 +1,4 @@
-# Pesito — ChatBot Gastos
+# HormiGuita (antes Pesito) — ChatBot Gastos
 
 PWA de finanzas personales con React, TypeScript, Vite, Recharts y Supabase. La interfaz se publica en GitHub Pages y el webhook privado de WhatsApp se ejecuta como Supabase Edge Function.
 
@@ -12,7 +12,7 @@ PWA de finanzas personales con React, TypeScript, Vite, Recharts y Supabase. La 
 
 ## Contexto vivo del proyecto
 
-El documento [Contexto completo de Pesito para Claude](docs/contexto/CONTEXTO_PESITO_PARA_CLAUDE.md) debe mantenerse actualizado con **cada mejora, corrección, modificación o eliminación**. Es parte del trabajo, no una tarea opcional posterior: revisar las secciones afectadas, quitar descripciones obsoletas y distinguir implementación, integración y despliegue verificado. La regla permanente para asistentes y colaboradores está en [AGENTS.md](AGENTS.md). No incluir secretos ni datos reales de clientes.
+El documento [Contexto completo de HormiGuita para Claude](docs/contexto/CONTEXTO_PESITO_PARA_CLAUDE.md) debe mantenerse actualizado con **cada mejora, corrección, modificación o eliminación**. Es parte del trabajo, no una tarea opcional posterior: revisar las secciones afectadas, quitar descripciones obsoletas y distinguir implementación, integración y despliegue verificado. La regla permanente para asistentes y colaboradores está en [AGENTS.md](AGENTS.md). No incluir secretos ni datos reales de clientes.
 
 ## Desarrollo
 

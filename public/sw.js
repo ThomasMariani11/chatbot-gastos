@@ -75,7 +75,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = {}; }
-  const title = typeof data.title === 'string' && data.title ? data.title.slice(0, 120) : 'Pesito';
+  const title = typeof data.title === 'string' && data.title ? data.title.slice(0, 120) : 'HormiGuita';
   const body = typeof data.body === 'string' ? data.body.slice(0, 300) : '';
   const target = new URL(typeof data.url === 'string' ? data.url : './', base);
   const url = target.href.startsWith(base) ? target.href : base;
@@ -83,7 +83,7 @@ self.addEventListener('push', event => {
     body,
     icon: new URL('icon-192.png', base).href,
     badge: new URL('icon-192.png', base).href,
-    tag: typeof data.tag === 'string' ? data.tag.slice(0, 64) : 'pesito',
+    tag: typeof data.tag === 'string' ? data.tag.slice(0, 64) : 'hormiguita',
     data: { url },
   }));
 });

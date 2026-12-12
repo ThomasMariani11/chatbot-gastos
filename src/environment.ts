@@ -21,7 +21,7 @@ function publicKey(key: string): boolean {
 // El build habitual sigue apuntando a producción. Desarrollo nunca hereda ese destino.
 export function resolveEnvironment(env: EnvironmentInput) {
   const target = env.VITE_APP_ENV || (env.MODE === 'production' ? 'production' : 'local');
-  if (target !== 'local' && target !== 'production') throw new Error('Entorno de Pesito desconocido.');
+  if (target !== 'local' && target !== 'production') throw new Error('Entorno de HormiGuita desconocido.');
   if (target === 'production' && env.MODE !== 'production') throw new Error('Usá un build de producción explícito; desarrollo requiere Supabase local.');
   const production = environments.production;
   const url = env.VITE_SUPABASE_URL || (target === 'production' ? production.supabaseUrl : '');

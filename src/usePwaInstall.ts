@@ -52,7 +52,7 @@ export function usePwaInstall() {
 
   async function triggerInstall() {
     if (isStandalone) {
-      window.alert('¡Pesito ya está instalado en tu dispositivo!');
+      window.alert('¡HormiGuita ya está instalado en tu dispositivo!');
       return;
     }
 

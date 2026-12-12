@@ -27,8 +27,8 @@ describe('MARCA-02 · cuándo aparece el aviso de ícono nuevo', () => {
     expect(shouldShowIconNotice({ ...base, now: ICON_NOTICE_UNTIL })).toBe(false);
   });
 
-  it('vence el 1 de enero de 2027 en hora argentina', () => {
-    expect(ICON_NOTICE_UNTIL).toBe(Date.parse('2027-01-01T00:00:00-03:00'));
+  it('vence el 1 de junio de 2027 en hora argentina', () => {
+    expect(ICON_NOTICE_UNTIL).toBe(Date.parse('2027-06-01T00:00:00-03:00'));
   });
 
   it('arma la dirección para abrir Safari conservando la ruta base', () => {
@@ -45,7 +45,7 @@ describe('MARCA-02 · memoria del aviso en el dispositivo', () => {
     expect(readIconNoticeDismissed()).toBe(false);
     dismissIconNotice();
     expect(readIconNoticeDismissed()).toBe(true);
-    expect(window.localStorage.getItem('pesito:aviso-icono-nuevo')).not.toBeNull();
+    expect(window.localStorage.getItem('pesito:aviso-icono-hormiguita')).not.toBeNull();
   });
 
   it('sin almacenamiento disponible no rompe', () => {
@@ -78,10 +78,10 @@ describe('MARCA-02 · tarjeta en el Resumen', () => {
 
   it('en iPhone instalado muestra el texto y el botón para abrir el navegador', () => {
     render({ ios: true, standalone: true });
-    const region = container.querySelector('[role="region"][aria-label="Ícono nuevo de Pesito"]');
+    const region = container.querySelector('[role="region"][aria-label="Ícono nuevo de HormiGuita"]');
     expect(region).not.toBeNull();
-    expect(region!.textContent).toContain('Pesito estrenó ícono');
-    expect(region!.textContent).toContain('¿Todavía ves el chanchito con la flecha? Actualizalo en 3 pasos:');
+    expect(region!.textContent).toContain('HormiGuita estrenó ícono');
+    expect(region!.textContent).toContain('¿Todavía ves el chanchito? Actualizalo en 3 pasos:');
     const steps = Array.from(region!.querySelectorAll('ol > li')).map((li) => li.textContent);
     expect(steps).toEqual(['Tocá Abrir en navegador', 'Compartir → Agregar a inicio', 'Borrá el ícono viejo']);
     expect(region!.textContent).toContain('Vas a tener que iniciar sesión y activar las notificaciones de nuevo.');
@@ -91,7 +91,7 @@ describe('MARCA-02 · tarjeta en el Resumen', () => {
 
   it('se destaca y compara el ícono viejo con el nuevo', () => {
     render({ ios: true, standalone: true });
-    const region = container.querySelector('[aria-label="Ícono nuevo de Pesito"]')!;
+    const region = container.querySelector('[aria-label="Ícono nuevo de HormiGuita"]')!;
     expect(region.classList.contains('icon-notice')).toBe(true);
     expect(region.textContent).toContain('Nuevo');
     const images = Array.from(region.querySelectorAll('img')).map((img) => [img.getAttribute('src'), img.getAttribute('alt')]);
@@ -105,7 +105,7 @@ describe('MARCA-02 · tarjeta en el Resumen', () => {
     render({ ios: true, standalone: true });
     const button = Array.from(container.querySelectorAll('button')).find((b) => b.textContent === 'Ya lo hice');
     act(() => button!.click());
-    expect(container.querySelector('[aria-label="Ícono nuevo de Pesito"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Ícono nuevo de HormiGuita"]')).toBeNull();
     expect(readIconNoticeDismissed()).toBe(true);
   });
 

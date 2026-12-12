@@ -1,10 +1,11 @@
 // MARCA-02: iOS no actualiza el ícono de una web ya agregada a la pantalla de inicio.
-// Este aviso explica cómo reinstalar Pesito para ver el logo nuevo (MARCA-01).
+// Este aviso explica cómo reinstalar HormiGuita para ver el logo nuevo de la hormiga.
 
 /** Desde esta fecha el aviso deja de mostrarse, también en instalaciones nuevas. */
-export const ICON_NOTICE_UNTIL = Date.parse('2027-01-01T00:00:00-03:00');
+export const ICON_NOTICE_UNTIL = Date.parse('2027-06-01T00:00:00-03:00');
 
-const KEY = 'pesito:aviso-icono-nuevo';
+// Clave nueva: el aviso vuelve a aparecer para quienes cerraron el del chanchito.
+const KEY = 'pesito:aviso-icono-hormiguita';
 
 function storage(): Storage | null {
   try {

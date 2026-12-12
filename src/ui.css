@@ -20,7 +20,7 @@
   height: 54px;
   margin: 0 auto 12px;
   border-radius: 16px;
-  background: #eaf6ef;
+  background: #e9f3f7;
   color: var(--mint-dark);
 }
 .currency-code {
@@ -36,16 +36,16 @@
 }
 
 :root {
-  --muted: #52655b;
-  --mint-dark: #047857;
+  --muted: #655e52;
+  --mint-dark: #b23c0d;
   --control-radius: 12px;
   --control-height: 44px;
-  --button-primary-bg: #047857;
+  --button-primary-bg: #c4420f;
   --button-primary-ink: #ffffff;
-  --button-primary-hover: #065f46;
+  --button-primary-hover: #a33609;
   --button-secondary-bg: #ffffff;
-  --button-secondary-ink: #1f352b;
-  --button-border: #9eb5a8;
+  --button-secondary-ink: #141414;
+  --button-border: #b3a895;
   --button-danger-bg: #fff1f1;
   --button-danger-ink: #991b1b;
   --button-danger-border: #d6989a;
@@ -176,7 +176,7 @@ body .button-secondary {
   min-width: 0;
 }
 .movement-right b.income {
-  color: var(--mint-dark);
+  color: var(--income);
 }
 .movement-info strong {
   font-size: 14px;
@@ -272,10 +272,10 @@ body .button-secondary {
 body :is(.install-app-pill,.admin-topbar-pill) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-height); padding: 10px 13px; border: 1px solid var(--button-border); border-radius: var(--control-radius); background: var(--button-secondary-bg); color: var(--button-secondary-ink); font-size: 13px; font-weight: 650; box-shadow: none; }
 .nav-button { background: transparent; }
 .expense .metric-icon { color: #ad4148; }
-.income .metric-icon { color: var(--mint-dark); }
+.income .metric-icon { color: var(--income); }
 .currency-pills .currency-pill { min-height: var(--control-height); }
 @media (hover: hover) and (pointer: fine) {
-  body :is(.install-app-pill,.admin-topbar-pill):hover { background: #eff6f1; color: var(--button-secondary-ink); }
+  body :is(.install-app-pill,.admin-topbar-pill):hover { background: #f4f3f1; color: var(--button-secondary-ink); }
 }
 @media (max-width: 560px) {
   .top-actions { width: 100%; }

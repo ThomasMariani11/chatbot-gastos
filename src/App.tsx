@@ -235,7 +235,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <div className="dialog-symbol"><Icon name="logOut" size={32} /></div>
           <div>
             <p className="eyebrow" style={{ color: '#e24b4b', marginBottom: '4px' }}>CERRAR SESIÓN</p>
-            <h2 id="logout-confirm-title" style={{ margin: 0, fontSize: '19px', fontWeight: 800 }}>¿Cerrar sesión en Pesito?</h2>
+            <h2 id="logout-confirm-title" style={{ margin: 0, fontSize: '19px', fontWeight: 800 }}>¿Cerrar sesión en HormiGuita?</h2>
             <p style={{ margin: '8px 0 0', fontSize: '13px', color: 'var(--muted)', lineHeight: 1.45 }}>
               Vas a salir de tu cuenta. Para volver a entrar vas a necesitar tu correo y tu contraseña.
             </p>

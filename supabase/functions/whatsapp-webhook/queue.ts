@@ -21,7 +21,7 @@ export type IncomingMessage = {
   pesito_quiet_not_linked?: boolean;
 };
 
-// SEC-24: con expectedPhoneNumberId, solo los mensajes dirigidos al número de Pesito.
+// SEC-24: con expectedPhoneNumberId, solo los mensajes dirigidos al número de HormiGuita.
 export function readMessages(payload: unknown, expectedPhoneNumberId?: string): IncomingMessage[] {
   const data = payload as {
     entry?: Array<

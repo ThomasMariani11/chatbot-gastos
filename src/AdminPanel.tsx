@@ -395,14 +395,14 @@ export function AdminPanel({ userId, onBack, onSignOut }: Props) {
   // Copiar mensaje listo para WhatsApp
   function copyWhatsAppMessage(code: string, expiresAt: string | null | undefined) {
     const inviteUrl = `${window.location.origin}${window.location.pathname}?invitacion=${code}`;
-    const text = `¡Hola! Bienvenido/a a *Pesito* 💰✨
+    const text = `¡Hola! Bienvenido/a a *HormiGuita* 💰✨
 
 Tu cuenta ya está habilitada. Seguí estos 3 pasos rápidos para empezar:
 
 1️⃣ *Creá tu cuenta:* Entrá a este enlace exclusivo:
 ${inviteUrl}
 (Ingresá tu email y una contraseña de 8 caracteres o más, con mayúscula, minúscula y número).
-📩 Te va a llegar un correo de *Pesito* para confirmar tu cuenta: tocá *Confirmar mi cuenta* y después iniciá sesión. Si no lo ves, revisá *Correo no deseado* (Spam) y marcalo como seguro.
+📩 Te va a llegar un correo de *HormiGuita* para confirmar tu cuenta: tocá *Confirmar mi cuenta* y después iniciá sesión. Si no lo ves, revisá *Correo no deseado* (Spam) y marcalo como seguro.
 ${expiresAt ? `⏳ El enlace vence el ${formatDate(expiresAt)}.
 ` : ''}
 2️⃣ *Instalá la app en tu celu (Opcional pero recomendado):*
@@ -656,7 +656,7 @@ Dentro de la app, andá a *Ajustes* y tocá el botón *"🟢 Conectar mi WhatsAp
             ← Mi cuenta
           </button>
           <div className="admin-title-row">
-            <span className="admin-badge">PESITO</span>
+            <span className="admin-badge">HORMIGUITA</span>
             <h1>Administración</h1>
           </div>
         </div>
@@ -1495,7 +1495,7 @@ Dentro de la app, andá a *Ajustes* y tocá el botón *"🟢 Conectar mi WhatsAp
             <div className="admin-date-preview-card">
               <span className="preview-label">Vencimiento estimado</span>
               <strong className="preview-value">{extendPreview.text}</strong>
-              <small style={{ color: '#047857', fontSize: '13px', marginTop: '2px' }}>
+              <small style={{ color: 'var(--mint-dark)', fontSize: '13px', marginTop: '2px' }}>
                 Vencimiento actual: {formatDate(extendingClient.subscription_until)}. El servidor confirma la fecha.
               </small>
             </div>

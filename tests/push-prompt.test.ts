@@ -83,7 +83,7 @@ describe('FE-26 · tarjeta en el resumen', () => {
 
   it('"Activar" pide el permiso con el toque y confirma', async () => {
     const enable = await render('off');
-    expect(node.textContent).toContain('Nuevo: ahora Pesito te avisa en el celular');
+    expect(node.textContent).toContain('Nuevo: ahora HormiGuita te avisa en el celular');
     await act(async () => button('Activar')!.click());
     expect(enable).toHaveBeenCalledTimes(1);
     expect(node.textContent).toContain('Listo, te vamos a avisar en este celular.');

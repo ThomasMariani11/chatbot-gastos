@@ -187,7 +187,7 @@ export async function extractFromGemini(input: {
   }).format(new Date());
 
   const prompt = `Fecha local: ${today}.
-Analizá el mensaje o audio del usuario para gestionar sus operaciones financieras (gastos e ingresos) en Pesito.
+Analizá el mensaje o audio del usuario para gestionar sus operaciones financieras (gastos e ingresos) en HormiGuita.
 
 Borrador actual del usuario:
 ${input.activeDraftContext || "Sin movimientos pendientes actualmente."}

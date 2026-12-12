@@ -9,11 +9,11 @@ type Props = {
 };
 
 const help: Record<PushState, string> = {
-  on: 'Te llegan al celular los avisos de vencimiento y los recordatorios, aunque Pesito esté cerrado.',
-  off: 'Recibí en este celular los avisos de vencimiento y los recordatorios, aunque Pesito esté cerrado.',
-  denied: 'Las notificaciones están bloqueadas para Pesito. Habilitalas desde la configuración del navegador o del celular.',
-  'needs-install': 'En iPhone, primero instalá Pesito en la pantalla de inicio (Compartir → Agregar a inicio) y abrilo desde ahí.',
-  unsupported: 'Este navegador no admite notificaciones de Pesito.',
+  on: 'Te llegan al celular los avisos de vencimiento y los recordatorios, aunque HormiGuita esté cerrado.',
+  off: 'Recibí en este celular los avisos de vencimiento y los recordatorios, aunque HormiGuita esté cerrado.',
+  denied: 'Las notificaciones están bloqueadas para HormiGuita. Habilitalas desde la configuración del navegador o del celular.',
+  'needs-install': 'En iPhone, primero instalá HormiGuita en la pantalla de inicio (Compartir → Agregar a inicio) y abrilo desde ahí.',
+  unsupported: 'Este navegador no admite notificaciones de HormiGuita.',
 };
 
 export function PushNotificationsRow({ getState = getPushState, enable = enablePush, disable = disablePush }: Props) {

@@ -28,22 +28,22 @@ describe('Splash', () => {
 
   it('al salir marca la clase que completa la barra y desvanece', async () => {
     await act(async () => root.render(h(Splash, { leaving: true })));
-    expect(container.querySelector('.pesito-splash')?.classList.contains('pesito-splash--leaving')).toBe(true);
+    expect(container.querySelector('.hormiguita-splash')?.classList.contains('hormiguita-splash--leaving')).toBe(true);
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toMatch(/\.pesito-splash--leaving\s*\{[^}]*opacity:\s*0/);
-    expect(html).toMatch(/\.pesito-splash--leaving \.pesito-splash__bar\s*\{[^}]*width:\s*100%/);
+    expect(html).toMatch(/\.hormiguita-splash--leaving\s*\{[^}]*opacity:\s*0/);
+    expect(html).toMatch(/\.hormiguita-splash--leaving \.hormiguita-splash__bar\s*\{[^}]*width:\s*100%/);
   });
 
   it('anuncia la carga a lectores de pantalla', async () => {
     await act(async () => root.render(h(Splash)));
     const status = container.querySelector('[role="status"]');
-    expect(status?.textContent).toContain('Abriendo Pesito…');
+    expect(status?.textContent).toContain('Abriendo HormiGuita…');
   });
 
   it('continúa la barra desde donde iba la de index.html', async () => {
     vi.spyOn(performance, 'now').mockReturnValue(1500.4);
     await act(async () => root.render(h(Splash)));
-    const bar = container.querySelector<HTMLElement>('.pesito-splash__bar');
+    const bar = container.querySelector<HTMLElement>('.hormiguita-splash__bar');
     expect(bar?.style.animationDelay).toBe('-1500ms');
   });
 

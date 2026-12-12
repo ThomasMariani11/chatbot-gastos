@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="HormiGuita (maskable)">
+<defs><pattern id="hg-dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="#141414" opacity="0.32"/></pattern></defs>
+<rect width="512" height="512" fill="#b8ddeb"/>
+<g data-safe-box="130 124.75 251.25 262.5" transform="translate(256 256) scale(0.75) translate(-246 -245)">
+<g id="hormiguita" transform="translate(-16 -2)">
+<ellipse cx="262" cy="416" rx="150" ry="10" fill="#141414" opacity="0.16"/>
+<g fill="none" stroke="#141414" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M236,330 L180,360 L160,404"/><path d="M246,340 L214,372 L200,410"/><path d="M262,346 L262,380 L254,412"/><path d="M280,340 L312,370 L330,410"/>
+<path d="M290,300 Q302,252 262,226"/><path d="M250,300 Q228,262 200,224"/><path d="M330,230 Q318,172 360,150"/><path d="M354,226 Q372,178 420,170"/>
+</g>
+<circle cx="360" cy="150" r="9" fill="#141414"/><circle cx="420" cy="170" r="9" fill="#141414"/>
+<ellipse cx="170" cy="330" rx="76" ry="62" fill="#141414"/>
+<path d="M146,284 Q132,330 148,376" fill="none" stroke="#f3efe6" stroke-width="5" stroke-linecap="round" opacity="0.3"/>
+<path d="M118,296 Q106,330 120,364" fill="none" stroke="#f3efe6" stroke-width="5" stroke-linecap="round" opacity="0.3"/>
+<ellipse cx="264" cy="318" rx="42" ry="31" fill="#141414"/>
+<circle cx="342" cy="276" r="55" fill="#141414"/>
+<circle cx="364" cy="264" r="21" fill="#fbf8f1" stroke="#141414" stroke-width="5"/>
+<circle cx="370" cy="268" r="10" fill="#141414"/><circle cx="374" cy="264" r="3.5" fill="#fbf8f1"/>
+<path d="M354,304 Q372,316 390,300" fill="none" stroke="#f3efe6" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(-10 222 148)">
+<ellipse cx="230" cy="154" rx="80" ry="76" fill="#141414"/>
+<ellipse cx="222" cy="148" rx="80" ry="76" fill="#ee5a24" stroke="#141414" stroke-width="8"/>
+<ellipse cx="222" cy="148" rx="80" ry="76" fill="url(#hg-dots)"/>
+<ellipse cx="222" cy="148" rx="68" ry="64" fill="none" stroke="#141414" stroke-width="10" stroke-dasharray="2 6"/>
+<ellipse cx="222" cy="148" rx="54" ry="51" fill="none" stroke="#141414" stroke-width="3"/>
+<path d="M243,126 A31,31 0 1 0 253,148 L236,148" fill="none" stroke="#141414" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+</svg>
