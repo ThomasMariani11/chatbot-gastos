@@ -25,7 +25,7 @@ function describe(error: unknown): string {
 
 const MAX_PER_SESSION = 5;
 
-// Ruido del navegador y cortes de red: no son fallas de Pesito y no deben gastar el tope de la sesión.
+// Ruido del navegador y cortes de red: no son fallas de HormiGuita y no deben gastar el tope de la sesión.
 const NOISE = [
   /ResizeObserver loop/i,
   /^Script error\.?$/i,

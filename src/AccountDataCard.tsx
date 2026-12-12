@@ -95,7 +95,7 @@ export function AccountDataCard({ userId, email, isAdmin, download = realDownloa
           onSubmit={(e) => void handleDelete(e)}
           initialFocusSelector='input[type="password"]'
         >
-            <h2 id="delete-account-title">¿Borrar tu cuenta de Pesito?</h2>
+            <h2 id="delete-account-title">¿Borrar tu cuenta de HormiGuita?</h2>
             <ul id="delete-account-desc">
               <li>Se borran tus movimientos, categorías, presupuestos, el vínculo con WhatsApp y tus avisos.</li>
               <li>Tus pagos quedan registrados sin tus datos personales.</li>
