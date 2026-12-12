@@ -36,16 +36,16 @@
 }
 
 :root {
-  --muted: #655e52;
-  --mint-dark: #b23c0d;
+  --muted: #56606a;
+  --mint-dark: #1a6580;
   --control-radius: 12px;
   --control-height: 44px;
-  --button-primary-bg: #c4420f;
+  --button-primary-bg: #1f6f8b;
   --button-primary-ink: #ffffff;
-  --button-primary-hover: #a33609;
+  --button-primary-hover: #185a71;
   --button-secondary-bg: #ffffff;
   --button-secondary-ink: #141414;
-  --button-border: #b3a895;
+  --button-border: #a9c6d2;
   --button-danger-bg: #fff1f1;
   --button-danger-ink: #991b1b;
   --button-danger-border: #d6989a;
@@ -78,6 +78,11 @@ body :is(.primary-button, .settings-save-button, .modal-btn-save, .whatsapp-onbo
   font-size: 14px;
   font-weight: 750;
   text-decoration: none;
+}
+/* El "+" flotante es un detalle de marca: naranja, no celeste. */
+body .desktop-add {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 body
   :is(
@@ -198,11 +203,15 @@ body .button-secondary {
       .primary-button,
       .settings-save-button,
       .modal-btn-save,
-      .whatsapp-onboarding-btn,
-      .desktop-add
+      .whatsapp-onboarding-btn
     ):hover:not(:disabled),
   .auth-card form button[type='submit']:hover:not(:disabled) {
     background: var(--button-primary-hover);
+    color: var(--button-primary-ink);
+  }
+  body .desktop-add:hover:not(:disabled) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
     color: var(--button-primary-ink);
   }
   body
@@ -216,8 +225,8 @@ body .button-secondary {
       .installment-edit-plan-btn,
       .whatsapp-request-btn
     ):hover:not(:disabled) {
-    background: #eff6f1;
-    border-color: #91b29d;
+    background: #e3f1f7;
+    border-color: #7fb3c8;
   }
   body
     :is(
@@ -275,7 +284,7 @@ body :is(.install-app-pill,.admin-topbar-pill) { display: inline-flex; align-ite
 .income .metric-icon { color: var(--income); }
 .currency-pills .currency-pill { min-height: var(--control-height); }
 @media (hover: hover) and (pointer: fine) {
-  body :is(.install-app-pill,.admin-topbar-pill):hover { background: #f4f3f1; color: var(--button-secondary-ink); }
+  body :is(.install-app-pill,.admin-topbar-pill):hover { background: #e3f1f7; color: var(--button-secondary-ink); }
 }
 @media (max-width: 560px) {
   .top-actions { width: 100%; }
@@ -338,23 +347,23 @@ body :is(input:not([type="checkbox"]):not([type="radio"]),summary) { min-height:
   min-height: 40px;
   flex: 0 0 40px;
   border-radius: 12px;
-  background: #eaf8f2;
-  border: 1px solid #bfe8d6;
-  color: var(--mint-dark, #047857);
+  background: #ffffff;
+  border: 1px solid #b8ddeb;
+  color: var(--mint-dark);
   text-decoration: none;
-  box-shadow: 0 2px 8px rgba(36, 59, 50, 0.05);
+  box-shadow: 0 2px 8px rgba(26, 101, 128, 0.06);
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, color 0.16s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .support-whatsapp-btn:hover {
-    background: #d5f2e6;
-    border-color: #93dac0;
-    color: #065f46;
+    background: #e3f1f7;
+    border-color: #7fb3c8;
+    color: var(--mint-dark);
     transform: translateY(-1px);
   }
 }
 .support-whatsapp-btn:focus-visible {
-  outline: 3px solid var(--mint-dark, #047857);
+  outline: 3px solid var(--mint-dark);
   outline-offset: 2px;
 }
 @media (max-width: 560px) {

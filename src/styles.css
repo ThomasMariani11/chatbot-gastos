@@ -1335,7 +1335,7 @@ button:active:not(:disabled),
 }
 
 .category-modal-item.active {
-  border-color: #b23c0d77;
+  border-color: #1a658077;
   background: #ffffff;
   box-shadow: 0 4px 14px rgba(178, 60, 13, 0.12);
 }
@@ -1519,11 +1519,11 @@ button:active:not(:disabled),
 
 .currency-pills {
   display: inline-flex;
-  background: #f2f1ee;
+  background: #dcedf4;
   border-radius: 12px;
   padding: 4px;
   gap: 4px;
-  border: 1px solid #e4e1db;
+  border: 1px solid #c5e0eb;
 }
 
 .currency-pill {
@@ -1876,7 +1876,7 @@ button:active:not(:disabled),
 .code-label {
   font-size: 13px;
   font-weight: 700;
-  color: #8f300a;
+  color: var(--mint-dark);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -1901,7 +1901,7 @@ button:active:not(:disabled),
   /* PESO-XXXX-XXXX-XXXX (19 caracteres) entra en una línea desde 320 px. */
   font-size: clamp(15px, 4.6vw, 24px);
   font-weight: 800;
-  color: #8f300a;
+  color: var(--mint-dark);
   letter-spacing: 0.5px;
   white-space: nowrap;
   overflow-x: auto;
@@ -2312,13 +2312,13 @@ button:active:not(:disabled),
 .auth-no-code-box strong {
   display: block;
   font-size: 13px;
-  color: #8f300a;
+  color: var(--mint-dark);
   margin-bottom: 4px;
 }
 
 .auth-no-code-box p {
   font-size: 13px;
-  color: #8f300a;
+  color: var(--mint-dark);
   margin: 0 0 10px;
   line-height: 1.4;
 }
@@ -2431,7 +2431,7 @@ button:active:not(:disabled),
 .onboarding-note {
   flex-basis: 100%;
   font-size: 13px;
-  color: #8f300a;
+  color: var(--mint-dark);
   margin: 0;
   line-height: 1.4;
 }
@@ -2486,7 +2486,7 @@ button:active:not(:disabled),
 
 .paywall-whatsapp-box p {
   font-size: 13px;
-  color: #8f300a;
+  color: var(--mint-dark);
   margin: 0 0 10px;
   font-weight: 600;
 }
@@ -2643,7 +2643,7 @@ button:active:not(:disabled),
 }
 
 .admin-day-chip.active small {
-  color: #8f300a;
+  color: var(--mint-dark);
 }
 
 .admin-custom-days-row {
@@ -2696,7 +2696,7 @@ button:active:not(:disabled),
   font-size: 13px;
   font-weight: 800;
   text-transform: uppercase;
-  color: #8f300a;
+  color: var(--mint-dark);
   letter-spacing: 0.5px;
 }
 
@@ -2707,7 +2707,7 @@ button:active:not(:disabled),
 .admin-date-preview-card .preview-value {
   font-size: 14px;
   font-weight: 800;
-  color: #8f300a;
+  color: var(--mint-dark);
 }
 
 .admin-date-preview-card.danger .preview-value {
@@ -2892,9 +2892,9 @@ button:active:not(:disabled),
 .admin-workspace-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; padding: 5px; margin-bottom: 20px; border-radius: 13px; background: #f0eeea; }
 .admin-workspace-nav button { min-height: 43px; border: 0; border-radius: 9px; background: transparent; color: #665f53; font-size: 13px; font-weight: 650; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
-.admin-workspace-nav button:hover { background: #f5f8f6; }
+.admin-workspace-nav button:hover { background: #eef6f9; }
 }
-.admin-workspace-nav button[aria-current="page"] { background: #fff; color: #8f300a; box-shadow: 0 1px 4px #3c362d14; }
+.admin-workspace-nav button[aria-current="page"] { background: #fff; color: var(--mint-dark); box-shadow: 0 1px 4px #3c362d14; }
 .admin-workspace-card { min-width: 0; padding: 24px; border: 1px solid #e9e6e1; border-radius: 17px; background: #fff; }
 .admin-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .admin-section-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
@@ -2904,7 +2904,7 @@ button:active:not(:disabled),
 .admin-search-label { display: block; flex: 1; max-width: 390px; min-width: 0; }
 .admin-workspace .search-input { width: 100%; min-height: 44px; margin: 0; font-size: 13px; }
 .admin-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.admin-text-action { display: inline-flex; align-items: center; min-height: 40px; padding: 5px 0; border: 0; background: none; color: #8f300a; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; }
+.admin-text-action { display: inline-flex; align-items: center; min-height: 40px; padding: 5px 0; border: 0; background: none; color: var(--mint-dark); font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; }
 .admin-client-cell { min-width: 160px; }
 .admin-client-cell > strong { display: block; color: #37322a; font-size: 13px; }
 .admin-workspace .cell-subtext { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
