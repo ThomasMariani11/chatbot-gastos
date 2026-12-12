@@ -76,7 +76,7 @@
 }
 
 .movement-right b.income {
-  color: var(--mint-dark);
+  color: var(--income);
 }
 
 .movement-chevron {

@@ -1929,7 +1929,7 @@ button:active:not(:disabled),
 .copy-feedback {
   font-size: 13px;
   font-weight: 700;
-  color: var(--mint-dark);
+  color: var(--success);
   margin: 10px 0 0;
 }
 

@@ -32,7 +32,7 @@
 .budget-card .budget-numbers > div { min-width: 0; }
 .budget-card .budget-numbers strong { overflow-wrap: anywhere; }
 .budget-card .progress-copy { gap: 12px; flex-wrap: wrap; line-height: 1.5; }
-.budget-within > span { background: var(--mint); }
+.budget-within > span { background: var(--positive); }
 .budget-near > span { background: #b77913; }
 .budget-over > span { background: #ad4148; }
 .category-card .chart-row { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
@@ -295,7 +295,7 @@
 }
 
 .movement-day-subtotal.income {
-  color: var(--mint-dark);
+  color: var(--income);
 }
 
 .movement-day-group .movement-list {
@@ -640,7 +640,7 @@
 }
 
 .settings-subscription-row strong.active {
-  color: var(--mint-dark);
+  color: var(--success);
 }
 
 .settings-subscription-row strong.expiring {
@@ -732,7 +732,7 @@
 
 .settings-save-feedback {
   font-size: 13px;
-  color: var(--mint-dark);
+  color: var(--success);
   font-weight: 700;
 }
 
@@ -1486,7 +1486,7 @@ details[open] > summary .admin-summary-chevron {
 .bot-ops-quota li > .bot-ops-meta, .bot-ops-quota li > .bot-ops-top, .bot-ops-quota li > details { grid-column: 1 / -1; margin: 0; }
 .bot-ops-quota .bot-ops-top li { display: list-item; }
 .bot-ops-quota li > details > summary { padding: 4px 0; color: var(--mint-dark); font-weight: 600; }
-.bot-ops-quota li > .bot-ops-saved { color: var(--mint-dark); font-weight: 600; }
+.bot-ops-quota li > .bot-ops-saved { color: var(--success); font-weight: 600; }
 @media (max-width: 480px) {
   .bot-ops-limits label { flex: 1 1 0; min-width: 0; }
   .bot-ops-limits input { width: 100%; box-sizing: border-box; }

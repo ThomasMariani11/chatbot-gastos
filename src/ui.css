@@ -176,7 +176,7 @@ body .button-secondary {
   min-width: 0;
 }
 .movement-right b.income {
-  color: var(--mint-dark);
+  color: var(--income);
 }
 .movement-info strong {
   font-size: 14px;
@@ -272,7 +272,7 @@ body .button-secondary {
 body :is(.install-app-pill,.admin-topbar-pill) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--control-height); padding: 10px 13px; border: 1px solid var(--button-border); border-radius: var(--control-radius); background: var(--button-secondary-bg); color: var(--button-secondary-ink); font-size: 13px; font-weight: 650; box-shadow: none; }
 .nav-button { background: transparent; }
 .expense .metric-icon { color: #ad4148; }
-.income .metric-icon { color: var(--mint-dark); }
+.income .metric-icon { color: var(--income); }
 .currency-pills .currency-pill { min-height: var(--control-height); }
 @media (hover: hover) and (pointer: fine) {
   body :is(.install-app-pill,.admin-topbar-pill):hover { background: #eff6f1; color: var(--button-secondary-ink); }
