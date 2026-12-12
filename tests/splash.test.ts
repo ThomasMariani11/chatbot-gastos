@@ -7,17 +7,17 @@ const doc = () => new JSDOM(html).window.document;
 
 describe('pantalla de inicio en index.html', () => {
   it('se pinta dentro de #root con texto accesible', () => {
-    const splash = doc().querySelector('#root > .pesito-splash');
+    const splash = doc().querySelector('#root > .hormiguita-splash');
     expect(splash).not.toBeNull();
     expect(splash?.getAttribute('role')).toBe('status');
-    expect(splash?.querySelector('.pesito-splash__label')?.textContent).toBe('Abriendo Pesito…');
+    expect(splash?.querySelector('.hormiguita-splash__label')?.textContent).toBe('Abriendo HormiGuita…');
   });
 
-  it('tiene la moneda que entra en la ranura y la barra de carga', () => {
+  it('tiene la hormiga con su moneda y la barra de carga', () => {
     const root = doc().querySelector('#root')!;
-    expect(root.querySelector('.pesito-splash__coin')).not.toBeNull();
-    expect(root.querySelector('.pesito-splash__slot')).not.toBeNull();
-    expect(root.querySelector('.pesito-splash__bar')).not.toBeNull();
+    expect(root.querySelector('.hormiguita-splash__ant')).not.toBeNull();
+    expect(root.querySelector('.hormiguita-splash__coin')).not.toBeNull();
+    expect(root.querySelector('.hormiguita-splash__bar')).not.toBeNull();
     expect(root.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -26,9 +26,9 @@ describe('pantalla de inicio en index.html', () => {
     expect(html).not.toMatch(/\son[a-z]+=/i);
   });
 
-  it('usa el verde de la marca y respeta el movimiento reducido', () => {
+  it('usa el celeste de la marca y respeta el movimiento reducido', () => {
     const css = [...doc().querySelectorAll('style')].map((s) => s.textContent).join('\n');
-    expect(css).toContain('#20b984');
+    expect(css).toContain('#b8ddeb');
     expect(css).toContain('prefers-reduced-motion: reduce');
   });
 });

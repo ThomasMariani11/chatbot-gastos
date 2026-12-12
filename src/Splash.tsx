@@ -6,33 +6,45 @@ export function Splash({ leaving = false }: { leaving?: boolean }) {
   // Continúa la barra desde donde iba la de index.html en lugar de volver a cero.
   const [barDelay] = useState(() => `-${Math.round(performance.now())}ms`);
   return (
-    <div className={leaving ? 'pesito-splash pesito-splash--leaving' : 'pesito-splash'} role="status">
-      <svg className="pesito-splash__pig" viewBox="0 0 170 170" aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id="pesito-splash-above"><rect width="170" height="54" /></clipPath>
-        </defs>
-        <ellipse cx="88" cy="148" rx="50" ry="6" fill="#0a5238" opacity=".25" />
-        <path d="M106,52 C118,38 138,34 142,40 C144,54 136,68 126,72 Z" fill="#1b8d60" />
-        <rect x="60" y="118" width="18" height="24" rx="7" fill="#1b8d60" />
-        <rect x="100" y="118" width="18" height="24" rx="7" fill="#1b8d60" />
-        <circle cx="88" cy="90" r="46" fill="#45c992" />
-        <ellipse cx="44" cy="98" rx="15" ry="14" fill="#1b8d60" />
-        <ellipse cx="39" cy="98" rx="2.6" ry="4.2" fill="#062f20" />
-        <ellipse cx="49" cy="98" rx="2.6" ry="4.2" fill="#062f20" />
-        <path d="M62,80 Q68,73 74,80" stroke="#0a5238" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        <g clipPath="url(#pesito-splash-above)">
-          <g className="pesito-splash__coin">
-            <circle cx="89" cy="24" r="14" fill="#ffcc45" />
-            <circle cx="89" cy="24" r="9" fill="none" stroke="#c4860a" strokeWidth="2" />
+    <div className={leaving ? 'hormiguita-splash hormiguita-splash--leaving' : 'hormiguita-splash'} role="status">
+      <svg className="hormiguita-splash__ant" viewBox="60 60 400 380" aria-hidden="true" focusable="false">
+        <g transform="translate(-16 -2)">
+          <ellipse cx="262" cy="416" rx="150" ry="10" fill="#141414" opacity=".16" />
+          <g fill="none" stroke="#141414" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M236,330 L180,360 L160,404" />
+            <path d="M246,340 L214,372 L200,410" />
+            <path d="M262,346 L262,380 L254,412" />
+            <path d="M280,340 L312,370 L330,410" />
+            <path d="M290,300 Q302,252 262,226" />
+            <path d="M250,300 Q228,262 200,224" />
+            <path d="M330,230 Q318,172 360,150" />
+            <path d="M354,226 Q372,178 420,170" />
+          </g>
+          <circle cx="360" cy="150" r="9" fill="#141414" />
+          <circle cx="420" cy="170" r="9" fill="#141414" />
+          <ellipse cx="170" cy="330" rx="76" ry="62" fill="#141414" />
+          <ellipse cx="264" cy="318" rx="42" ry="31" fill="#141414" />
+          <circle cx="342" cy="276" r="55" fill="#141414" />
+          <circle cx="364" cy="264" r="21" fill="#fbf8f1" stroke="#141414" strokeWidth="5" />
+          <circle cx="370" cy="268" r="10" fill="#141414" />
+          <circle cx="374" cy="264" r="3.5" fill="#fbf8f1" />
+          <path d="M354,304 Q372,316 390,300" fill="none" stroke="#f3efe6" strokeWidth="7" strokeLinecap="round" />
+          <g className="hormiguita-splash__coin">
+            <g transform="rotate(-10 222 148)">
+              <ellipse cx="230" cy="154" rx="80" ry="76" fill="#141414" />
+              <ellipse cx="222" cy="148" rx="80" ry="76" fill="#ee5a24" stroke="#141414" strokeWidth="8" />
+              <ellipse cx="222" cy="148" rx="68" ry="64" fill="none" stroke="#141414" strokeWidth="10" strokeDasharray="2 6" />
+              <ellipse cx="222" cy="148" rx="54" ry="51" fill="none" stroke="#141414" strokeWidth="3" />
+              <path d="M243,126 A31,31 0 1 0 253,148 L236,148" fill="none" stroke="#141414" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           </g>
         </g>
-        <rect className="pesito-splash__slot" x="75" y="50" width="28" height="7" rx="3.5" fill="#0a5238" />
       </svg>
-      <span className="pesito-splash__name">Pesito</span>
-      <span className="pesito-splash__track">
-        <span className="pesito-splash__bar" style={{ animationDelay: barDelay }} />
+      <span className="hormiguita-splash__name">HormiGuita</span>
+      <span className="hormiguita-splash__track">
+        <span className="hormiguita-splash__bar" style={{ animationDelay: barDelay }} />
       </span>
-      <span className="pesito-splash__label">Abriendo Pesito…</span>
+      <span className="hormiguita-splash__label">Abriendo HormiGuita…</span>
     </div>
   );
 }
