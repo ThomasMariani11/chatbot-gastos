@@ -109,7 +109,7 @@ export function Paywall({
 
   const targetPhone = (supportPhone || botPhone).replace(/\D/g, '');
   const renewalText = encodeURIComponent(
-    `¡Hola! Quiero renovar mi suscripción a Pesito para la cuenta: ${userEmail || ''}`
+    `¡Hola! Quiero renovar mi suscripción a HormiGuita para la cuenta: ${userEmail || ''}`
   );
   const whatsappUrl = targetPhone
     ? `https://wa.me/${targetPhone}?text=${renewalText}`
@@ -121,14 +121,14 @@ export function Paywall({
   return (
     <main className="auth-page paywall-page">
       <section className="auth-card paywall-card">
-        <img className="login-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="Pesito" />
+        <img className="login-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="HormiGuita" />
 
         {isSuspended ? (
           <>
             <p className="eyebrow" style={{ color: '#8a4d08' }}>CUENTA PAUSADA</p>
             <h1>Acceso suspendido ⏸️</h1>
             <p>
-              Tu acceso a Pesito se encuentra temporalmente en pausa. Si creés que se trata de un error o deseás reactivarlo, comunicate por WhatsApp.
+              Tu acceso a HormiGuita se encuentra temporalmente en pausa. Si creés que se trata de un error o deseás reactivarlo, comunicate por WhatsApp.
             </p>
           </>
         ) : isPending ? (
@@ -136,7 +136,7 @@ export function Paywall({
             <p className="eyebrow" style={{ color: 'var(--mint-dark)' }}>ACTIVACIÓN REQUERIDA</p>
             <h1>Activá tu cuenta <Icon name="key" /></h1>
             <p>
-              Pesito es un servicio privado. Para comenzar a usar la aplicación, ingresá tu código de invitación o solicitalo por WhatsApp.
+              HormiGuita es un servicio privado. Para comenzar a usar la aplicación, ingresá tu código de invitación o solicitalo por WhatsApp.
             </p>
           </>
         ) : (
@@ -146,7 +146,7 @@ export function Paywall({
             <p>
               {subscriptionUntil
                 ? `Tu período de acceso finalizó el ${formatExpiration(subscriptionUntil)}.`
-                : 'Tu período de acceso a Pesito ha finalizado.'}{' '}
+                : 'Tu período de acceso a HormiGuita ha finalizado.'}{' '}
               Renová tu membresía para seguir registrando tus gastos por WhatsApp y accediendo a tu panel.
             </p>
           </>

@@ -1,6 +1,6 @@
 {
-  "name": "Pesito — Finanzas personales",
-  "short_name": "Pesito",
+  "name": "HormiGuita",
+  "short_name": "HormiGuita",
   "description": "Registrá gastos e ingresos desde WhatsApp.",
   "start_url": "./",
   "scope": "./",

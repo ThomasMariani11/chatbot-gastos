@@ -82,7 +82,7 @@ export function AccountDataCard({ userId, email, isAdmin, download = realDownloa
       {confirming && (
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={close}>
           <form className="movement-form account-delete-dialog" onSubmit={(e) => void handleDelete(e)} onClick={(e) => e.stopPropagation()}>
-            <h2 id="delete-account-title">¿Borrar tu cuenta de Pesito?</h2>
+            <h2 id="delete-account-title">¿Borrar tu cuenta de HormiGuita?</h2>
             <ul>
               <li>Se borran tus movimientos, categorías, presupuestos, el vínculo con WhatsApp y tus avisos.</li>
               <li>Tus pagos quedan registrados sin tus datos personales.</li>

@@ -158,7 +158,7 @@ describe('SEC-02: invitaciones generadas por el servidor en el Panel Admin', () 
     const copyMsg = Array.from(container.querySelectorAll('.generated-code-box button')).find((b) => b.textContent === 'Copiar mensaje') as HTMLButtonElement;
     await act(async () => { copyMsg.click(); });
     const text = writeText.mock.calls.at(-1)![0];
-    expect(text).toContain('Te va a llegar un correo de *Pesito* para confirmar tu cuenta');
+    expect(text).toContain('Te va a llegar un correo de *HormiGuita* para confirmar tu cuenta');
     expect(text).toContain('revisá *Correo no deseado* (Spam)');
     expect(text).toContain('8 caracteres o más, con mayúscula, minúscula y número');
   });

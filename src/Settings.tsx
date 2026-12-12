@@ -274,7 +274,7 @@ export function Settings({
 
   const targetRenewalPhone = (supportPhone || botPhone).replace(/\D/g, '');
   const renewalText = encodeURIComponent(
-    `¡Hola! Quiero renovar mi suscripción a Pesito para la cuenta: ${userEmail || ''}`
+    `¡Hola! Quiero renovar mi suscripción a HormiGuita para la cuenta: ${userEmail || ''}`
   );
   const whatsappRenewalUrl = targetRenewalPhone
     ? `https://wa.me/${targetRenewalPhone}?text=${renewalText}`
@@ -310,7 +310,7 @@ export function Settings({
 
           {subscriptionInfo.isLifetime ? (
             <p className="settings-card-subtitle">
-              Tu cuenta cuenta con acceso ilimitado y permanente a todas las funciones de Pesito.
+              Tu cuenta cuenta con acceso ilimitado y permanente a todas las funciones de HormiGuita.
             </p>
           ) : (
             <div className="settings-subscription-details">
@@ -390,7 +390,7 @@ export function Settings({
         <article className="settings-panel">
           <h3>Mis Datos Personales</h3>
           <p className="settings-card-subtitle">
-            Tu nombre se usará en el saludo de bienvenida y para identificar tu cuenta en Pesito.
+            Tu nombre se usará en el saludo de bienvenida y para identificar tu cuenta en HormiGuita.
           </p>
 
           <form onSubmit={handleSaveName} className="settings-profile-form">
@@ -585,9 +585,9 @@ export function Settings({
           <h2 className="settings-group-title" id="settings-group-app">App</h2>
           <article className="settings-panel settings-compact-row">
             <div className="settings-compact-copy">
-              <h3>Instalar Pesito en tu celular</h3>
+              <h3>Instalar HormiGuita en tu celular</h3>
               <p>
-                Instalá Pesito en tu pantalla de inicio para entrar más rápido y en pantalla completa.
+                Instalá HormiGuita en tu pantalla de inicio para entrar más rápido y en pantalla completa.
               </p>
             </div>
             <button

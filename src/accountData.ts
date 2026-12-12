@@ -72,7 +72,7 @@ export async function downloadMovements(client: Client, userId: string, today: s
   try {
     const link = doc.createElement('a');
     link.href = url;
-    link.download = `pesito-movimientos-${today}.csv`;
+    link.download = `hormiguita-movimientos-${today}.csv`;
     doc.body.append(link);
     link.click();
     link.remove();

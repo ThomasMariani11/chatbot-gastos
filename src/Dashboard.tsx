@@ -181,8 +181,8 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
     const cleanPhone = rawPhone.replace(/\D/g, '');
     const supportText = encodeURIComponent(
       userEmail
-        ? `¡Hola! Necesito ayuda con mi cuenta de Pesito (${userEmail}).`
-        : '¡Hola! Necesito ayuda con mi cuenta de Pesito.',
+        ? `¡Hola! Necesito ayuda con mi cuenta de HormiGuita (${userEmail}).`
+        : '¡Hola! Necesito ayuda con mi cuenta de HormiGuita.',
     );
     return cleanPhone
       ? `https://wa.me/${cleanPhone}?text=${supportText}`
@@ -218,7 +218,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
       setWaLinkReady({ url: waUrl, code: nextCode });
       setIsConnectingWa(false);
       setOnboardingWaMsg(
-        `⏳ Generamos tu código (VINCULAR ${nextCode}). Tocá 'Enviar' en el chat con Pesito. Tu pantalla se actualizará automáticamente apenas lo envíes.`
+        `⏳ Generamos tu código (VINCULAR ${nextCode}). Tocá 'Enviar' en el chat con HormiGuita. Tu pantalla se actualizará automáticamente apenas lo envíes.`
       );
 
       // En móviles o PWAs, window.open tras una promesa async es bloqueado como popup por Safari/Chrome.
@@ -858,7 +858,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
 
   return <main className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" /><span>Pesito</span></div>
+      <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" /><span>HormiGuita</span></div>
       <nav aria-label="Navegación principal">
         <a className={`nav-item ${activeSection === '#resumen' ? 'active' : ''}`} aria-current={activeSection === '#resumen' ? 'page' : undefined} href="#resumen"><span><IconHome /></span>Resumen</a>
         <a className={`nav-item ${activeSection === '#movimientos' ? 'active' : ''}`} aria-current={activeSection === '#movimientos' ? 'page' : undefined} href="#movimientos"><span><IconMovements /></span>Movimientos</a>

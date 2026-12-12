@@ -15,16 +15,16 @@ type Props = {
 
 const copy = {
   new: {
-    title: '¿Querés que Pesito te avise?',
+    title: '¿Querés que HormiGuita te avise?',
     text: 'Te recordamos registrar tus gastos al mediodía y a la noche, y te avisamos antes de que venza tu membresía.',
   },
   announcement: {
-    title: 'Nuevo: ahora Pesito te avisa en el celular',
+    title: 'Nuevo: ahora HormiGuita te avisa en el celular',
     text: 'Activá las notificaciones y te recordamos registrar tus gastos al mediodía y a la noche, y antes de que venza tu membresía.',
   },
   install: {
-    title: 'Instalá Pesito para recibir avisos',
-    text: 'En iPhone, las notificaciones funcionan con la app instalada: tocá Compartir → Agregar a inicio y abrí Pesito desde ese ícono.',
+    title: 'Instalá HormiGuita para recibir avisos',
+    text: 'En iPhone, las notificaciones funcionan con la app instalada: tocá Compartir → Agregar a inicio y abrí HormiGuita desde ese ícono.',
   },
 } as const;
 

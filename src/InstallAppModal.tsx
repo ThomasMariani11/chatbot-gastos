@@ -32,7 +32,7 @@ export function InstallAppModal({ isOpen, onClose, isIos }: Props) {
     >
       <div className="dialog-symbol"><Icon name="smartphone" size={32} /></div>
       <h2 id="install-app-dialog-title" style={{ fontSize: '20px', fontWeight: 800, margin: '0 0 8px', color: '#0f172a' }}>
-        Instalar Pesito en tu celular
+        Instalar HormiGuita en tu celular
       </h2>
       <p id="install-app-dialog-desc" style={{ fontSize: '14px', color: '#64748b', margin: '0 0 20px', lineHeight: 1.5 }}>
         Tené la app en tu pantalla de inicio para entrar más rápido y sin abrir el navegador.
