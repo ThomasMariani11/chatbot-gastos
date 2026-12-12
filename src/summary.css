@@ -188,8 +188,8 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 4px;
-  background: #f5f4f2;
-  border: 1px solid #e5e2dd;
+  background: #f1f7fa;
+  border: 1px solid #d6e6ed;
   border-radius: 14px;
 }
 
@@ -460,15 +460,15 @@
     background: rgba(255, 255, 255, 0.6);
   }
   .movements-search-clear:hover {
-    background: #f3f2ef;
+    background: #e8f2f6;
     color: var(--ink);
   }
   .installment-menu-trigger:hover {
-    background: #f4f3f1;
+    background: #e8f2f6;
     border-color: #afa594;
   }
   .installment-menu-item:hover {
-    background: #f6f5f3;
+    background: #f1f7fa;
   }
   .installment-menu-item.danger:hover {
     background: #fff1f1;
@@ -581,7 +581,7 @@
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #f2f1ee;
+  border: 1px solid #e8f2f6;
   border-radius: 14px;
   overflow: hidden;
   margin: 4px 0 20px;
@@ -609,7 +609,7 @@
 }
 
 .settings-menu-row:active {
-  background: #f6f5f4;
+  background: #f1f7fa;
 }
 
 .settings-menu-row:focus-visible {
@@ -639,7 +639,7 @@
 .settings-signout-button {
   justify-content: center;
   background: #ffffff;
-  border: 1px solid #f2f1ee;
+  border: 1px solid #e8f2f6;
   border-radius: 14px;
   color: #b42318;
   font-size: 15px;
@@ -950,7 +950,7 @@
 }
 
 .settings-switch.is-on .settings-switch-track {
-  background: var(--mint);
+  background: var(--mint-dark);
 }
 
 .settings-switch-thumb {
@@ -1085,7 +1085,7 @@
   top: 8px;
   z-index: 20;
   margin-bottom: 14px;
-  background: rgba(240, 238, 234, 0.96);
+  background: rgba(220, 237, 244, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 4px 14px rgba(31, 29, 24, 0.06);
@@ -1215,9 +1215,9 @@
 }
 
 .admin-workspace .action-btn.small.positive {
-  background: #e9f8f2;
-  border-color: #8fd9bc;
-  color: #0b6344;
+  background: #e3f1f7;
+  border-color: #9cc8d9;
+  color: var(--mint-dark);
   font-weight: 750;
 }
 
@@ -1291,16 +1291,16 @@ details[open] > summary .admin-summary-chevron {
 
 @media (hover: hover) and (pointer: fine) {
   .admin-icon-refresh:hover:not(:disabled) {
-    background: #f4f3f1;
+    background: #e8f2f6;
     border-color: #afa594;
   }
   .admin-signout-link:hover {
-    background: #f3f2ef;
+    background: #e8f2f6;
     color: var(--ink);
   }
   .admin-workspace .action-btn.small.positive:hover:not(:disabled) {
-    background: #d7f3e7;
-    border-color: #6bcba6;
+    background: #d4e9f2;
+    border-color: #7fb3c8;
   }
   .admin-workspace .action-btn.small.pause-btn:hover:not(:disabled) {
     background: #fffbeb;
@@ -1441,7 +1441,7 @@ details[open] > summary .admin-summary-chevron {
     grid-column: 1 / -1;
     grid-row: 3;
     padding-top: 4px !important;
-    border-top: 1px solid #f1f0ed !important;
+    border-top: 1px solid #e8f2f6 !important;
     text-align: left;
   }
   .admin-clients-table td.admin-row-actions .action-buttons-group {
@@ -1468,7 +1468,7 @@ details[open] > summary .admin-summary-chevron {
     display: block !important;
     padding-top: 8px !important;
     margin-top: 4px !important;
-    border-top: 1px solid #f1f0ed !important;
+    border-top: 1px solid #e8f2f6 !important;
     text-align: left;
   }
   .admin-codes-table td.admin-row-actions .action-buttons-group {
@@ -1508,7 +1508,7 @@ details[open] > summary .admin-summary-chevron {
 }
 
 .installments-summary-grid .summary-card.installments-kpi-secondary .metric-icon {
-  background: #f3f2f0;
+  background: #e8f2f6;
   color: var(--ink);
 }
 
@@ -1562,7 +1562,7 @@ details[open] > summary .admin-summary-chevron {
   }
 }
 
-.bot-ops-quota { margin: 16px 0; padding: 14px; border: 1px solid #e5e2dd; border-radius: 14px; background: #f8fbf9; }
+.bot-ops-quota { margin: 16px 0; padding: 14px; border: 1px solid #d6e6ed; border-radius: 14px; background: #f8fbf9; }
 .bot-ops-quota h3 { margin: 0 0 4px; font-size: 15px; }
 .bot-ops-quota ul { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .bot-ops-quota li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; font-size: 13px; }
@@ -1611,7 +1611,7 @@ details[open] > summary .admin-summary-chevron {
 .month-close-currency-name { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
 .month-close-grid { display: grid; gap: 0; margin: 0; }
 .month-close-grid > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; padding: 6px 0; }
-.month-close-grid > div + div { border-top: 1px solid #f2f1ee; }
+.month-close-grid > div + div { border-top: 1px solid #e8f2f6; }
 .month-close-grid dt { font-size: 13px; font-weight: 600; color: var(--muted); }
 .month-close-grid dd { margin: 0; text-align: right; font-size: 15px; font-weight: 800; letter-spacing: -.2px; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 .month-close-grid .month-close-expense { color: #a83236; }
@@ -1632,7 +1632,7 @@ details[open] > summary .admin-summary-chevron {
   .month-close-body { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
   .month-close-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .month-close-grid > div { display: grid; align-content: start; gap: 2px; padding: 0; }
-  .month-close-grid > div + div { border-top: none; padding-left: 8px; border-left: 1px solid #f2f1ee; }
+  .month-close-grid > div + div { border-top: none; padding-left: 8px; border-left: 1px solid #e8f2f6; }
   .month-close-grid dd { text-align: left; font-size: 16px; }
   .month-close-budget { grid-column: 1 / -1; }
 }

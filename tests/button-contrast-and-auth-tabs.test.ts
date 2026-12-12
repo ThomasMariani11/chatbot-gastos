@@ -137,8 +137,8 @@ describe('FE-16 y FE-22: Contraste de botones y especificidad de pestañas de ac
     expect(contrastRatio(secondaryInk!, secondaryBg!)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(dangerInk!, dangerBg!)).toBeGreaterThanOrEqual(4.5);
 
-    // Pestañas de acceso (inactiva sobre #f3f1ee y activa sobre #ffffff)
-    expect(contrastRatio(muted!, '#f3f1ee')).toBeGreaterThanOrEqual(4.5);
+    // Pestañas de acceso (inactiva sobre #e8f2f6 y activa sobre #ffffff)
+    expect(contrastRatio(muted!, '#e8f2f6')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(mintDark!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
     // Textos de acento y suaves sobre el fondo celeste claro de HormiGuita
     expect(contrastRatio(mintDark!, '#eaf5f9')).toBeGreaterThanOrEqual(4.5);
@@ -154,7 +154,7 @@ describe('FE-16 y FE-22: Contraste de botones y especificidad de pestañas de ac
     expect(contrastRatio('#b91c1c', '#fff5f5')).toBeGreaterThanOrEqual(4.5);
 
     // Pastillas de moneda y modo de cuotas
-    expect(contrastRatio('#585247', '#f2f1ee')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#585247', '#e8f2f6')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#475569', '#eaf5f9')).toBeGreaterThanOrEqual(4.5);
   });
 
