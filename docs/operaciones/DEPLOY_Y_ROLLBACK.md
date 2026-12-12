@@ -1,6 +1,10 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 04/12/2026 (061: correcciones múltiples todo o nada y "el número N")
+## Última publicación observada — 12/12/2026 (062: cambio de marca a HormiGuita)
+
+PWA **ad37357** (PR #164), SQL **001–062**, webhook **v88 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #164 → CI de `main` en verde ("Validar y publicar Pesito", run 49020415086, incluye Publicar; `version.json` de Pages no se consultó en esta sesión, la publicación la informó el propietario) → `git pull` de `main` (ad37357) → `db push --linked --dry-run` (solo 062) → `db push --linked` → verificación de solo lectura por `db query --linked`: última migración 062; una sola `apply_whatsapp_job`, SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE para service_role y no para anon ni authenticated; contiene "vinculado con HormiGuita"; sin "Pesito" (la única coincidencia sin distinguir mayúsculas es la marca interna `pesito_bulk_edit_rejected` de la 061, que no cambia) → deploy del webhook desde ad37357 (v88) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401. **Rollback:** conservar la 062 (compatible con la PWA y el webhook anteriores); webhook a v87 (8f34f32); PWA a 16bd929. Si hiciera falta volver el texto, una 063 (nunca un down). **Pendiente:** prueba del propietario (vincular un número de prueba y ver "vinculado con HormiGuita ✅"; mensajes del bot con la marca nueva); cambios fuera del repo (nombre en Meta, plantillas de correo, aviso a usuarios de iPhone).
+
+## Registro histórico — 04/12/2026 (061: correcciones múltiples todo o nada y "el número N")
 
 PWA **8f34f32f7ac5639b00d99872d6570e03ba87307a** (PR #155; sin cambios funcionales), SQL **001–061**, webhook **v87 ACTIVE** (verify_jwt=false). Orden ejecutado con autorización del propietario: merge de la PR #155 → CI de `main` en verde (Frontend, PostgreSQL, Webhook, ensayo de release y Publicar) y Pages con `version.json` = 8f34f32 → `db push --linked --dry-run` (solo 061) → `db push --linked` → verificación de solo lectura por `db query --linked`: última migración 061; una sola `apply_whatsapp_job`, SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE solo para service_role (no anon ni authenticated), con `pesito_bulk_edit_rejected`; cola habilitada → deploy del webhook desde 8f34f32 (v87) → smoke 401 en `/`, `worker` y `client-push`. **Rollback:** conservar la 061; webhook a v86 (b3abf0c); PWA f3cc588. Nunca hacer un down. **Aceptación del propietario (04/12/2026):** probado en WhatsApp ("el número 2 fue de 300" y la corrección múltiple con categoría inexistente sin cambios), funciona. Las versiones v83 y v84 del webhook quedan como discrepancia sin reconstruir (el propietario no recuerda su origen).
 
@@ -120,7 +124,7 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 062 (cambio de marca a HormiGuita) — en rama
+## Contrato 062 (cambio de marca a HormiGuita) — publicado el 12/12/2026 (SQL 062, webhook v88)
 
 Rama `claude/friendly-brahmagupta-pedu71`: mínimo **062**, rollback fijado en **16bd929e435473b31290ff29e841bbf5b7fdaea5** (PWA publicada; CI de `main` en verde con Publicar; mínimo **061**).
 
