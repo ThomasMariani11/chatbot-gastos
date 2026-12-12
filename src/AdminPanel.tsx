@@ -1495,7 +1495,7 @@ Dentro de la app, andá a *Ajustes* y tocá el botón *"🟢 Conectar mi WhatsAp
             <div className="admin-date-preview-card">
               <span className="preview-label">Vencimiento estimado</span>
               <strong className="preview-value">{extendPreview.text}</strong>
-              <small style={{ color: '#047857', fontSize: '13px', marginTop: '2px' }}>
+              <small style={{ color: 'var(--mint-dark)', fontSize: '13px', marginTop: '2px' }}>
                 Vencimiento actual: {formatDate(extendingClient.subscription_until)}. El servidor confirma la fecha.
               </small>
             </div>

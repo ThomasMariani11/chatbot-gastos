@@ -2359,7 +2359,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
               <span>Gastado en {labelForMonth(month)}:</span>
               <strong style={{ color: 'var(--ink)' }}>{formatMoney(expenses, 'ARS')}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, marginTop: '4px', paddingTop: '4px', borderTop: '1px solid #dce8e1' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, marginTop: '4px', paddingTop: '4px', borderTop: '1px solid var(--line)' }}>
               <span>Disponible con este límite:</span>
               <strong style={{ color: parseAmountNumber(budgetInput) - expenses >= 0 ? 'var(--success)' : '#d32f2f' }}>
                 {formatMoney(parseAmountNumber(budgetInput) - expenses, 'ARS')}

@@ -29,7 +29,7 @@
 }
 
 .movement:active {
-  background: #edf5f1;
+  background: #f3f2ef;
   transform: scale(0.99);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .movement-right b.expense {
-  color: #24322d;
+  color: #312d25;
 }
 
 .movement-right b.income {
@@ -137,19 +137,19 @@
 /* Cancelar: tono neutro/sage en sintonía */
 .modal-btn-cancel {
   background: #f2f5f3;
-  border: 1px solid #dce5df;
-  color: #3b4e47;
+  border: 1px solid #e5e2dc;
+  color: #4e473b;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .modal-btn-cancel:hover {
-    background: #e5ede8;
-    color: #1e3029;
+    background: #eceae6;
+    color: #2c2822;
   }
 }
 
 .modal-btn-cancel:active {
-  background: #dbe5df;
+  background: #e4e1dc;
   transform: scale(0.97);
 }
 
@@ -178,18 +178,18 @@
   cursor: wait;
 }
 
-/* Guardar: tono verde menta principal de Pesito con mismo alto y forma */
+/* Guardar: naranja principal de HormiGuita con mismo alto y forma */
 .modal-btn-save {
   background: var(--button-primary-bg);
   border: 1px solid var(--button-primary-hover);
   color: var(--button-primary-ink);
-  box-shadow: 0 3px 12px rgba(4, 120, 87, 0.22);
+  box-shadow: 0 3px 12px rgba(143, 48, 10, 0.22);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .modal-btn-save:hover {
     background: var(--button-primary-hover);
-    box-shadow: 0 4px 16px rgba(4, 120, 87, 0.32);
+    box-shadow: 0 4px 16px rgba(143, 48, 10, 0.32);
   }
 }
 
@@ -211,7 +211,7 @@
   justify-content: center;
   gap: 6px;
   margin-top: 12px;
-  border: 1px dashed #dce7e1;
+  border: 1px dashed #e6e3dd;
   border-radius: 12px;
   color: var(--muted);
   text-align: center;
@@ -223,7 +223,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #eaf8f2;
+  background: #eaf4f8;
   color: var(--mint-dark);
   font-weight: 900;
 }
