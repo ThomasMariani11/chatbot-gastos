@@ -29,7 +29,7 @@
 }
 
 .movement:active {
-  background: #f3f2ef;
+  background: #e8f2f6;
   transform: scale(0.99);
 }
 
@@ -149,7 +149,7 @@
 }
 
 .modal-btn-cancel:active {
-  background: #e4e1dc;
+  background: #d6e6ed;
   transform: scale(0.97);
 }
 

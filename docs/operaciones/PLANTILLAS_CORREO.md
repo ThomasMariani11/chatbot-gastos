@@ -2,6 +2,8 @@
 
 Fuente versionada de los correos que manda Supabase Auth. Se cargan **a mano** en el panel: Supabase → proyecto de la app → **Authentication → Emails → Templates** (no se usa `config push`). Si se cambia una plantilla en el panel, actualizar también este archivo.
 
+**12/12/2026:** colores alineados a la paleta celeste de la app: fondo `#eaf5f9`, botón `#1f6f8b`, código `#1a6580` y rótulo HORMIGUITA en naranja `#c4420f`. **Pendiente del propietario:** volver a pegar las tres plantillas en el panel de Supabase; hasta entonces los correos siguen saliendo con el naranja y el beige.
+
 **Por qué existen:** las plantillas por defecto están en inglés, son genéricas y llegaban como correo no deseado con aspecto de estafa (19/11/2026).
 
 **Criterios:**
@@ -29,17 +31,17 @@ La plantilla **Reset Password** muestra el código y **no** un enlace: así func
 **Asunto:** `Confirmá tu cuenta de HormiGuita`
 
 ```html
-<div style="margin:0;padding:24px 12px;background:#f3efe6;font-family:Arial,Helvetica,sans-serif;color:#141414;">
+<div style="margin:0;padding:24px 12px;background:#eaf5f9;font-family:Arial,Helvetica,sans-serif;color:#141414;">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;">
     <p style="margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#c4420f;">HORMIGUITA</p>
     <h1 style="margin:0 0 16px;font-size:22px;color:#141414;">Confirmá tu cuenta</h1>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">¡Hola! Recibimos un pedido para crear una cuenta en HormiGuita con este correo ({{ .Email }}).</p>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Para activarla, tocá el botón:</p>
     <p style="margin:0 0 24px;text-align:center;">
-      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#c4420f;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">Confirmar mi cuenta</a>
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1f6f8b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">Confirmar mi cuenta</a>
     </p>
-    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#655e52;">Si no creaste una cuenta en HormiGuita, ignorá este correo: no se va a activar nada.</p>
-    <p style="margin:0;font-size:13px;line-height:1.5;color:#655e52;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#56606a;">Si no creaste una cuenta en HormiGuita, ignorá este correo: no se va a activar nada.</p>
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#56606a;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
   </div>
 </div>
 ```
@@ -49,15 +51,15 @@ La plantilla **Reset Password** muestra el código y **no** un enlace: así func
 **Asunto:** `Tu código para cambiar la contraseña de HormiGuita`
 
 ```html
-<div style="margin:0;padding:24px 12px;background:#f3efe6;font-family:Arial,Helvetica,sans-serif;color:#141414;">
+<div style="margin:0;padding:24px 12px;background:#eaf5f9;font-family:Arial,Helvetica,sans-serif;color:#141414;">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;">
     <p style="margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#c4420f;">HORMIGUITA</p>
     <h1 style="margin:0 0 16px;font-size:22px;color:#141414;">Cambiá tu contraseña</h1>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">Pediste recuperar la contraseña de tu cuenta de HormiGuita ({{ .Email }}).</p>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">Escribí este código en la app, junto con tu contraseña nueva:</p>
-    <p style="margin:0 0 20px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:6px;color:#c4420f;font-family:'Courier New',Courier,monospace;">{{ .Token }}</p>
-    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#655e52;">El código sirve una sola vez y vence en poco tiempo. Si no lo pediste vos, ignorá este correo: tu contraseña sigue igual.</p>
-    <p style="margin:0;font-size:13px;line-height:1.5;color:#655e52;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
+    <p style="margin:0 0 20px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:6px;color:#1a6580;font-family:'Courier New',Courier,monospace;">{{ .Token }}</p>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#56606a;">El código sirve una sola vez y vence en poco tiempo. Si no lo pediste vos, ignorá este correo: tu contraseña sigue igual.</p>
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#56606a;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
   </div>
 </div>
 ```
@@ -67,17 +69,17 @@ La plantilla **Reset Password** muestra el código y **no** un enlace: así func
 **Asunto:** `Confirmá el cambio de correo en HormiGuita`
 
 ```html
-<div style="margin:0;padding:24px 12px;background:#f3efe6;font-family:Arial,Helvetica,sans-serif;color:#141414;">
+<div style="margin:0;padding:24px 12px;background:#eaf5f9;font-family:Arial,Helvetica,sans-serif;color:#141414;">
   <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 24px;">
     <p style="margin:0 0 4px;font-size:13px;font-weight:bold;letter-spacing:1px;color:#c4420f;">HORMIGUITA</p>
     <h1 style="margin:0 0 16px;font-size:22px;color:#141414;">Confirmá el cambio de correo</h1>
     <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">Recibimos un pedido para cambiar el correo de tu cuenta de HormiGuita a {{ .Email }}.</p>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.5;">Si fuiste vos, confirmalo con el botón:</p>
     <p style="margin:0 0 24px;text-align:center;">
-      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#c4420f;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">Confirmar el cambio</a>
+      <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1f6f8b;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 24px;border-radius:8px;">Confirmar el cambio</a>
     </p>
-    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#655e52;">Si no lo pediste vos, no toques el botón y escribinos por WhatsApp: tu correo actual sigue igual.</p>
-    <p style="margin:0;font-size:13px;line-height:1.5;color:#655e52;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#56606a;">Si no lo pediste vos, no toques el botón y escribinos por WhatsApp: tu correo actual sigue igual.</p>
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#56606a;">HormiGuita nunca te va a pedir tu contraseña ni datos bancarios por correo.</p>
   </div>
 </div>
 ```

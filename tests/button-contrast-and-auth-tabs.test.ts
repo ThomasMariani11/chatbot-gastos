@@ -124,12 +124,12 @@ describe('FE-16 y FE-22: Contraste de botones y especificidad de pestañas de ac
     const mintDark = extractRootVar(combinedCss, '--mint-dark');
     const muted = extractRootVar(combinedCss, '--muted');
 
-    expect(primaryBg).toBe('#c4420f');
+    expect(primaryBg).toBe('#1f6f8b');
     expect(primaryInk).toBe('#ffffff');
-    expect(primaryHover).toBe('#a33609');
-    expect(mintDark).toBe('#b23c0d');
+    expect(primaryHover).toBe('#185a71');
+    expect(mintDark).toBe('#1a6580');
 
-    // Contraste primario normal y hover (el naranja claro #ee5a24 con texto blanco no llega: 3.4:1)
+    // Contraste primario normal y hover (botones celeste oscuro; el celeste del logo #b8ddeb con texto blanco no llega)
     expect(contrastRatio(primaryInk!, primaryBg!)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(primaryInk!, primaryHover!)).toBeGreaterThanOrEqual(4.5);
 
@@ -137,12 +137,15 @@ describe('FE-16 y FE-22: Contraste de botones y especificidad de pestañas de ac
     expect(contrastRatio(secondaryInk!, secondaryBg!)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(dangerInk!, dangerBg!)).toBeGreaterThanOrEqual(4.5);
 
-    // Pestañas de acceso (inactiva sobre #f3f1ee y activa sobre #ffffff)
-    expect(contrastRatio(muted!, '#f3f1ee')).toBeGreaterThanOrEqual(4.5);
+    // Pestañas de acceso (inactiva sobre #e8f2f6 y activa sobre #ffffff)
+    expect(contrastRatio(muted!, '#e8f2f6')).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(mintDark!, '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    // Textos de acento y suaves sobre el fondo papel de HormiGuita
-    expect(contrastRatio(mintDark!, '#f3efe6')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(muted!, '#f3efe6')).toBeGreaterThanOrEqual(4.5);
+    // Textos de acento y suaves sobre el fondo celeste claro de HormiGuita
+    expect(contrastRatio(mintDark!, '#eaf5f9')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(muted!, '#eaf5f9')).toBeGreaterThanOrEqual(4.5);
+    // Detalles naranjas: botón + con texto blanco
+    expect(extractRootVar(combinedCss, '--accent')).toBe('#c4420f');
+    expect(contrastRatio(primaryInk!, '#c4420f')).toBeGreaterThanOrEqual(4.5);
 
     // Botones de modales (Cancelar, Eliminar, Guardar y Admin Danger)
     expect(contrastRatio('#4e473b', '#f2f5f3')).toBeGreaterThanOrEqual(4.5);
@@ -151,8 +154,8 @@ describe('FE-16 y FE-22: Contraste de botones y especificidad de pestañas de ac
     expect(contrastRatio('#b91c1c', '#fff5f5')).toBeGreaterThanOrEqual(4.5);
 
     // Pastillas de moneda y modo de cuotas
-    expect(contrastRatio('#585247', '#f2f1ee')).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio('#475569', '#f3efe6')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#585247', '#e8f2f6')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#475569', '#eaf5f9')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('FE-22: acota el selector de botones en auth-card a submit y da especificidad coherente a .auth-tabs .auth-tab sin !important', () => {

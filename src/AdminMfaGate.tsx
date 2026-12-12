@@ -74,7 +74,7 @@ export function AdminMfaGate({ mfa, onVerified, onBack }: Props) {
         {enrolling && !enrollment && (
           <>
             <p>Para abrir el panel de administración necesitás un código de una app de autenticación (por ejemplo, Google Authenticator o Authy).</p>
-            <button type="button" onClick={() => void startEnrollment()} disabled={busy}>
+            <button type="button" className="primary-button" onClick={() => void startEnrollment()} disabled={busy}>
               {busy ? 'Preparando…' : 'Configurar verificación'}
             </button>
           </>
