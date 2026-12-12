@@ -1,4 +1,4 @@
-# Pesito — Contexto completo del producto y del proyecto para Claude
+# HormiGuita (antes Pesito) — Contexto completo del producto y del proyecto para Claude
 
 > **Documento de transferencia de contexto.** Describe el producto, la implementación y las decisiones vigentes. No autoriza cambios, despliegues, gastos ni acceso a cuentas.
 >
@@ -9,6 +9,18 @@
 > **Observaciones verificadas 05/11:** historial productivo 001–046 aplicado (`db push --linked`, solo 045 y 046), webhook v71 ACTIVE (verify_jwt=false), PWA version.json bb14ace67e5e5e5003316d68bf822fafe4f8489a en GitHub Pages. CI aprobado en PR #81 (Frontend, Webhook, PostgreSQL, Ensayo de release). Smoke: POST sin firma, `worker` y `client-push` sin secreto o con secreto incorrecto responden 401. Secretos Edge VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT cargados (sin revelar valores); cron `pesito-client-push` activo; cola v2 habilitada, sin leases activos.
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
+
+## Cambio de marca a HormiGuita — 12/12/2026 (en rama)
+
+**Estado:** **en rama** `claude/friendly-brahmagupta-pedu71` (integrada con `main` hasta 16bd929); sin integrar ni publicar. PWA, webhook y SQL (062). Motivo: el nombre "Pesito" ya estaba registrado por otra persona.
+
+- **Marca:** HormiGuita (registrada como HORMIGUITA), mascota Hormi, logo de la hormiga con la moneda con G sobre celeste `#b8ddeb`. Slogan "Vos gastás, Hormi anota." fuera de la pestaña y del ícono. Detalle de marca, paleta y nombres internos que no se cambian en `CLAUDE.md` → "Marca y nombres internos heredados".
+- **PWA:** textos visibles, título, manifiesto, notificaciones por defecto del service worker y CSV `hormiguita-movimientos-FECHA.csv`. Íconos nuevos (favicon, 192, 512, maskable, apple-touch) y `og.png`. Aviso de ícono nuevo en iPhone con clave nueva `pesito:aviso-icono-hormiguita` hasta el 01/06/2027 (`icon-anterior.png` es el chanchito). Pantalla de carga con la hormiga sobre celeste (clases `hormiguita-splash*`). Paleta celeste y naranja: botones `#c4420f`, texto de acento `#b23c0d`, fondo papel `#f3efe6`, `theme-color` celeste; verdes con significado en `--income`, `--success` y `--positive`.
+- **Webhook:** mensajes del bot, avisos push (etiquetas `hormiguita-*`), alerta técnica y nombre en los prompts de Groq y Gemini. `pesito_movements` y las marcas internas no cambian.
+- **SQL (062):** solo el texto "¡Listo! Tu WhatsApp quedó vinculado con HormiGuita ✅" en `apply_whatsapp_job`, con reemplazo verificado como la 050 y la 054.
+- **Contrato:** mínimo 062, rollback 16bd929 (mínimo 061). Orden y rollback en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 062".
+- **Fuera del repo (propietario):** nombre visible de WhatsApp Business en Meta, plantillas y remitente de correo en Supabase (`docs/operaciones/PLANTILLAS_CORREO.md`) y aviso a usuarios de iPhone para reinstalar.
+- **Pruebas:** `tests/brand-assets.test.ts`, `tests/icon-notice.test.ts`, `tests/splash*.test.ts`, `tests/button-contrast-and-auth-tabs.test.ts`, `tests/client-push.test.ts`, `tests/brand-hormiguita-sql.test.ts` (PGlite, 001–062) y `routing_test.ts` del webhook.
 
 ## Pantalla de inicio animada — 25/11/2026 (en rama)
 
@@ -358,7 +370,7 @@ No es una cuenta bancaria, un procesador de pagos ni un servicio que mueva diner
 
 ### Identidad y acceso
 
-- Nombre visible: **Pesito**.
+- Nombre visible: **HormiGuita** (antes **Pesito**; ver "Cambio de marca a HormiGuita").
 - Repositorio: `https://github.com/ThomasMariani11/chatbot-gastos`.
 - PWA: `https://thomasmariani11.github.io/chatbot-gastos/`.
 - Web responsive para celular/escritorio e instalable como PWA.

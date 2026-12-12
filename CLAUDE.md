@@ -1,8 +1,8 @@
-# CLAUDE.md — Pesito
+# CLAUDE.md — HormiGuita (antes Pesito)
 
 ## Alcance y fuentes
 
-Instrucciones específicas para trabajar en Pesito, una PWA de finanzas personales integrada con un bot de WhatsApp. Colocar este archivo en la raíz del repositorio, junto a `package.json` y `supabase/`.
+Instrucciones específicas para trabajar en HormiGuita (antes Pesito), una PWA de finanzas personales integrada con un bot de WhatsApp. Colocar este archivo en la raíz del repositorio, junto a `package.json` y `supabase/`.
 
 Reconstruido el 06/11/2026 a partir de `docs/contexto/TECNOLOGIAS_PESITO.md`, del contexto del proyecto y de las restricciones acordadas por el propietario. Esta reconstrucción no es una copia literal del archivo anterior ni una verificación del estado actual de producción.
 
@@ -14,6 +14,19 @@ Antes de cambiar código, leer:
 - `docs/operaciones/DEPLOY_Y_ROLLBACK.md` si la tarea incluye publicación o recuperación.
 
 Contrastar los documentos con el código actual. Distinguir observaciones fechadas, funciones implementadas, planes pendientes y propuestas. Si hay discrepancias, informarlas; no asumir que un estado histórico sigue vigente.
+
+## Marca y nombres internos heredados
+
+- La app se llama **HormiGuita** (registrada como HORMIGUITA); en la interfaz se escribe exactamente así. En publicidad se puede usar "Hormi-Guita" o "Hormi(Guita)". La mascota es **Hormi**. Slogan: "Vos gastás, Hormi anota." (no va en la pestaña ni en el ícono). "Tus gastos, claros." queda solo para publicidad.
+- Logo: la hormiga de perfil que carga una moneda naranja con una G, sobre celeste `#b8ddeb` (`public/favicon.svg`, `brand/hormiguita-maskable.svg`).
+- Paleta: naranja de acento `#ee5a24`; botones `#c4420f` (el `#ee5a24` con texto blanco no llega a 4,5:1); texto de acento `#b23c0d` (`--mint-dark`); celeste `#b8ddeb`; tinta `#141414`; papel `#f3efe6`. Los verdes con significado usan `--income`, `--success` y `--positive`; los colores de categorías, el verde de WhatsApp y los rojos se mantienen.
+- **No renombrar** estos identificadores internos de Pesito. No se ven en la app y cambiarlos rompe datos o producción:
+  - Claves del navegador `pesito:*`, `pesito.*` y `pesito_chunk_retry_*`, y la marca `pesito-account-deleted`: borrarían preferencias, avisos descartados y borradores de quienes ya usan la app.
+  - Prefijo de caché `pesito-github-` (`public/sw.js`): el service worker limpia por ese prefijo; cambiarlo deja cachés viejas sin borrar.
+  - Rol SQL `pesito_subscription_writer`, GUCs `pesito.account_deletion` y `pesito.retention_approval`: los usan funciones y migraciones ya aplicadas; renombrarlos exige una migración sin beneficio visible.
+  - Tareas de cron `pesito-whatsapp-*` y `pesito-client-push`: las buscan por nombre migraciones, scripts locales y el ensayo de release.
+  - Marcas `pesito_rate_limited`, `pesito_quiet_not_linked` y `pesito_bulk_edit_rejected`, esquema de Groq `pesito_movements` y marcador `PESITO_BROWSER_SECURITY`: contratos entre webhook, SQL y pruebas.
+  - Nombres de archivos y del repositorio (`CONTEXTO_PESITO_PARA_CLAUDE.md`, `chatbot-gastos`) y el proyecto local `pesito-rehearsal`.
 
 ## Forma de trabajo
 
@@ -51,7 +64,7 @@ Contrastar los documentos con el código actual. Distinguir observaciones fechad
 
 La skill `webapp-testing` puede conservarse y usarse únicamente bajo estas condiciones:
 
-1. **Entorno local o de prueba aislado y autorizado.** Probar Pesito localmente por defecto. Antes de abrir el navegador o iniciar un servidor, comprobar que frontend, Supabase, webhook y demás destinos apuntan a recursos de prueba.
+1. **Entorno local o de prueba aislado y autorizado.** Probar HormiGuita localmente por defecto. Antes de abrir el navegador o iniciar un servidor, comprobar que frontend, Supabase, webhook y demás destinos apuntan a recursos de prueba.
 2. **Solo datos ficticios.** No utilizar credenciales, sesiones, movimientos, conversaciones, teléfonos ni comprobantes reales de clientes. Usar cuentas, perfiles de navegador y credenciales exclusivos de prueba.
 3. **Sin credenciales de producción.** No cargar secretos productivos en el servidor, navegador o proceso de testing. No reutilizar sesiones autenticadas del navegador personal.
 4. **Sin acceso a producción por defecto.** No probar la PWA publicada, el webhook productivo ni endpoints reales sin autorización explícita y específica del propietario. Una autorización excepcional no habilita el uso de datos reales o secretos productivos dentro de esta skill.

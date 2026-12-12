@@ -120,6 +120,16 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 062 (cambio de marca a HormiGuita) — en rama
+
+Rama `claude/friendly-brahmagupta-pedu71`: mínimo **062**, rollback fijado en **16bd929e435473b31290ff29e841bbf5b7fdaea5** (PWA publicada; CI de `main` en verde con Publicar; mínimo **061**).
+
+- **Migración 062:** en `apply_whatsapp_job`, "vinculado con Pesito ✅" pasa a "vinculado con HormiGuita ✅". Mismo reemplazo verificado que la 054 sobre la definición vigente: aborta con `BRAND_HORMIGUITA_DEFINITION_UNEXPECTED` si el texto no aparece exactamente una vez; verifica SECURITY DEFINER, `search_path=pg_catalog, public` y que anon y authenticated no tengan EXECUTE.
+- **Webhook:** textos y etiquetas de avisos con HormiGuita; misma lógica.
+- **PWA:** nombre, íconos, pantalla de carga y paleta. No usa nada nuevo de la 062 (el mínimo sube por la política del paquete). El ícono instalado en iPhone no se actualiza solo: hay que reinstalar.
+
+**Orden de publicación** (con autorización del propietario para cada paso): merge (Pages) → `db push --linked --dry-run` (solo la 062) → `db push --linked` → verificación de solo lectura (historial 062; una sola `apply_whatsapp_job`, SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated, sin "Pesito" en su definición) → deploy del webhook → smoke 401. **Rollback:** conservar la 062 (solo cambia un texto; compatible con la PWA y el webhook anteriores); PWA a 16bd929; webhook a v87. Si hiciera falta volver el texto, una 063 lo revierte (nunca una migración down).
+
 ## Contrato 061 (correcciones múltiples todo o nada y "el número N") — publicado el 04/12/2026 (webhook v87)
 
 Rama `fix/bot-pendientes-chicos`: mínimo **061**, rollback fijado en **f3cc58810f4a5a77680340aad1755f806b29905d** (PWA publicada el 04/12/2026; mínimo **060**).

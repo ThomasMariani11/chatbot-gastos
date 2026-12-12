@@ -1,4 +1,4 @@
-# Puesta en marcha de Pesito
+# Puesta en marcha de HormiGuita (antes Pesito)
 
 Esta guía reemplaza el procedimiento antiguo que ejecutaba únicamente 001. La instalación necesita **todas las migraciones 001–025, en orden**. Consultar el historial real antes de publicar; no volver a ejecutar las ya registradas.
 
