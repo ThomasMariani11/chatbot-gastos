@@ -10,9 +10,9 @@
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
-## Cambio de marca a HormiGuita — 12/12/2026 (en rama)
+## Cambio de marca a HormiGuita — publicado 12/12/2026
 
-**Estado:** **en rama** `claude/friendly-brahmagupta-pedu71` (integrada con `main` hasta 16bd929); sin integrar ni publicar. PWA, webhook y SQL (062). Motivo: el nombre "Pesito" ya estaba registrado por otra persona.
+**Estado:** **publicado.** PR #164 en `main` (`ad37357`); CI de `main` "Validar y publicar Pesito" en verde (run 49020415086, incluye Publicar en Pages; `version.json` no se consultó en esta sesión). SQL **001–062** aplicado y verificado; webhook **v88 ACTIVE** (verify_jwt=false) con smoke 401 en `/`, `worker` y `client-push`. Detalle en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Última publicación observada". Pendiente: prueba del propietario (vincular un número de prueba y ver el texto nuevo) y lo que queda fuera del repo. Motivo del cambio: el nombre "Pesito" ya estaba registrado por otra persona.
 
 - **Marca:** HormiGuita (registrada como HORMIGUITA), mascota Hormi, logo de la hormiga con la moneda con G sobre celeste `#b8ddeb`. Slogan "Vos gastás, Hormi anota." fuera de la pestaña y del ícono. Detalle de marca, paleta y nombres internos que no se cambian en `CLAUDE.md` → "Marca y nombres internos heredados".
 - **PWA:** textos visibles, título, manifiesto, notificaciones por defecto del service worker y CSV `hormiguita-movimientos-FECHA.csv`. Íconos nuevos (favicon, 192, 512, maskable, apple-touch) y `og.png`. Aviso de ícono nuevo en iPhone con clave nueva `pesito:aviso-icono-hormiguita` hasta el 01/06/2027 (`icon-anterior.png` es el chanchito). Pantalla de carga con la hormiga sobre celeste (clases `hormiguita-splash*`). Paleta celeste y naranja: botones `#c4420f`, texto de acento `#b23c0d`, fondo papel `#f3efe6`, `theme-color` celeste; verdes con significado en `--income`, `--success` y `--positive`.
