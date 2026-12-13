@@ -136,7 +136,8 @@ describe('064: guardado directo y DESHACER', { timeout: 180_000 }, () => {
   }
 
   it('la migración agrega las ramas sin cambiar dueño, permisos, SECURITY DEFINER ni search_path', async () => {
-    await db.exec(await readFile(new URL('064_whatsapp_direct_save.sql', migrationUrl)));
+    // Con CRLF, como llega en un checkout o git archive de Windows (el ensayo local lo detectó).
+    await db.exec((await readFile(new URL('064_whatsapp_direct_save.sql', migrationUrl))).replace(/\n/g, '\r\n'));
     const after = (await db.query<{ d: string }>(`select pg_get_functiondef('${fn}'::regprocedure) d`)).rows[0].d;
     expect(after).not.toBe(definitionBefore);
     expect(after).toContain('whatsapp_direct_action');

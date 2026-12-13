@@ -138,13 +138,16 @@ declare
       reply:=public.whatsapp_direct_action(q.id,u,g.id is not null,action,p_action);
     elsif g.id is not null and g.last_activity_at<clock_timestamp()-interval '24 hours' and action not in ('resume','discard','cancel') then$new$;
   hits integer;
+  -- Sin retornos de carro: el archivo puede llegar con CRLF (checkout o git archive en Windows).
+  old_text constant text := replace(anchor, chr(13), '');
+  new_text constant text := replace(patched, chr(13), '');
 begin
   select replace(pg_get_functiondef('public.apply_whatsapp_job(uuid,uuid,jsonb)'::regprocedure), chr(13), '') into definition;
-  hits := (char_length(definition) - char_length(replace(definition, anchor, ''))) / char_length(anchor);
+  hits := (char_length(definition) - char_length(replace(definition, old_text, ''))) / char_length(old_text);
   if hits <> 1 or position('whatsapp_direct_action' in definition) > 0 then
     raise exception 'M064_APPLY_DEFINITION_UNEXPECTED %', hits;
   end if;
-  execute replace(definition, anchor, patched);
+  execute replace(definition, old_text, new_text);
 end;
 $migration$;
 
