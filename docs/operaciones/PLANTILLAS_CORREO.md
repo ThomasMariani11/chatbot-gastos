@@ -2,7 +2,7 @@
 
 Fuente versionada de los correos que manda Supabase Auth. Se cargan **a mano** en el panel: Supabase → proyecto de la app → **Authentication → Emails → Templates** (no se usa `config push`). Si se cambia una plantilla en el panel, actualizar también este archivo.
 
-**12/12/2026:** colores alineados a la paleta celeste de la app: fondo `#eaf5f9`, botón `#1f6f8b`, código `#1a6580` y rótulo HORMIGUITA en naranja `#c4420f`. **Pendiente del propietario:** volver a pegar las tres plantillas en el panel de Supabase; hasta entonces los correos siguen saliendo con el naranja y el beige.
+**12/12/2026:** colores alineados a la paleta celeste de la app: fondo `#eaf5f9`, botón `#1f6f8b`, código `#1a6580` y rótulo HORMIGUITA en naranja `#c4420f`. **13/12/2026:** el propietario cargó las tres plantillas y el remitente `HormiGuita` en el panel de Supabase.
 
 **Por qué existen:** las plantillas por defecto están en inglés, son genéricas y llegaban como correo no deseado con aspecto de estafa (19/11/2026).
 

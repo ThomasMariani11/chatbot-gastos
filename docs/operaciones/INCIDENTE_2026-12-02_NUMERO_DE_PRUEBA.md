@@ -60,7 +60,7 @@ El procedimiento quedó agregado a [INCIDENTES.md](INCIDENTES.md) como escenario
 
 ## Pendientes
 
-- Avisar a los usuarios de la beta el número nuevo. No necesitan volver a vincularse.
-- **Sin verificar:** los avisos automáticos al administrador con el número nuevo.
+- ~~Avisar a los usuarios de la beta el número nuevo.~~ Hecho por el propietario (registrado el 13/12/2026).
+- **13/12/2026:** el panel Admin → Operaciones del bot muestra "WhatsApp: Avisos activos", es decir, el emisor de prueba aprobado está sincronizado con el número nuevo. Todavía no llegó un aviso ni un código de renovación real con este número; se confirma en el próximo uso. Antes figuraba como sin verificar: los mensajes que el bot manda por su cuenta con el número nuevo: las alertas técnicas al administrador (`whatsapp_ops_notifications`) y el código de renovación al cliente (BE-19). Los dos salen solo si el número coincide con el emisor de prueba aprobado (`whatsapp_ops_config.verified_test_sender_digits`, que se sincroniza desde el panel Admin según la migración 044).
 - Los tokens temporales de la consola y del Explorador vencen solos (~24 h). No se generó un token permanente nuevo.
-- Causa raíz sin confirmar con Meta.
+- Causa raíz: no se va a investigar (decisión del propietario del 13/12/2026).
