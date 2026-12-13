@@ -19,12 +19,12 @@
 - **Webhook:** mensajes del bot, avisos push (etiquetas `hormiguita-*`), alerta técnica y nombre en los prompts de Groq y Gemini. `pesito_movements` y las marcas internas no cambian.
 - **SQL (062):** solo el texto "¡Listo! Tu WhatsApp quedó vinculado con HormiGuita ✅" en `apply_whatsapp_job`, con reemplazo verificado como la 050 y la 054.
 - **Contrato:** mínimo 062, rollback 16bd929 (mínimo 061). Orden y rollback en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Contrato 062".
-- **Fuera del repo (propietario):** nombre visible de WhatsApp Business en Meta, plantillas y remitente de correo en Supabase (`docs/operaciones/PLANTILLAS_CORREO.md`) y aviso a usuarios de iPhone para reinstalar.
+- **Fuera del repo (propietario):** nombre visible de WhatsApp Business en Meta, plantillas y remitente de correo en Supabase (`docs/operaciones/PLANTILLAS_CORREO.md`). El aviso a usuarios de iPhone para reinstalar ya lo hizo el propietario (registrado el 13/12/2026).
 - **Pruebas:** `tests/brand-assets.test.ts`, `tests/icon-notice.test.ts`, `tests/splash*.test.ts`, `tests/button-contrast-and-auth-tabs.test.ts`, `tests/client-push.test.ts`, `tests/brand-hormiguita-sql.test.ts` (PGlite, 001–062) y `routing_test.ts` del webhook.
 
-## Pantalla de inicio animada — 25/11/2026 (en rama)
+## Pantalla de inicio animada — 25/11/2026 (integrada)
 
-**Estado:** **en rama** `feat/pantalla-inicio-animada`; sin integrar ni publicar. Solo PWA; sin SQL ni webhook. Diseño en `docs/superpowers/specs/2026-11-25-pantalla-inicio-animada-design.md`.
+**Estado:** **integrada** en `main` por PR #128 (`a1cfd5c`) y adaptada a HormiGuita en PR #164 (hormiga sobre celeste, clases `hormiguita-splash*`). La rama `feat/pantalla-inicio-animada` no tiene trabajo pendiente (registrado el 13/12/2026). El texto que sigue describe la versión original con el chanchito. Solo PWA; sin SQL ni webhook. Diseño en `docs/superpowers/specs/2026-11-25-pantalla-inicio-animada-design.md`.
 
 - **PWA:** `index.html` trae dentro de `#root` la pantalla de inicio (fondo `#20b984`, chanchito flotando, moneda que entra en la ranura, barra que avanza y se frena en ~92 %) con su CSS en un `<style>` en línea, sin scripts; se ve antes de que cargue el bundle. `src/Splash.tsx` repite el marcado (sin CSS propio) y reemplaza los cuatro "Abriendo Pesito…" de arranque en `App.tsx`; la barra continúa con `animation-delay` negativo desde `performance.now()`. Con movimiento reducido: logo quieto y texto visible. Las cargas internas (`ScreenFallback`) no cambian.
 - **Tiempo mínimo (pedido del propietario):** `src/useSplashHold.ts` mantiene la pantalla arriba al menos `SPLASH_MIN_MS` = 2000 ms desde que se abrió la página, mientras la app carga por detrás; al terminar, la barra se completa y se desvanece (`SPLASH_LEAVE_MS` = 450 ms). La barra llega a ~92 % en 3 s.
@@ -1229,9 +1229,9 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 | BE-21 (WhatsApp) | Avisos por WhatsApp. | Descartado por ahora por el propietario: plantilla Meta paga fuera de 24 h. |
 | FE-26 | Invitación a activar notificaciones desde el Resumen. | Publicado 06/11/2026 (PR #83, 8e3d4bc). |
 | MARCA-01 | Logo: chanchito vectorial con moneda dorada. | Integrado y publicado (PR #110, d8077bf, 18/11/2026): `public/favicon.svg` maestro, `brand/pesito-maskable.svg`, PNG 192/512/180 regenerados y `icon-maskable-512.png` nuevo (manifest con `any` y `maskable` separados); encabezado del Dashboard usa el logo en lugar de la "P". `og.png` sin cambios. |
-| MARCA-02 | Aviso de ícono nuevo en iPhone. | Publicado (PR #113, 18/11/2026): tarjeta en el Resumen solo en iPhone/iPad con la app instalada; botón «Abrir en navegador» con `x-safari-https://` (iOS 17+, no documentado), probado con éxito en el iPhone de un cliente; se oculta en el dispositivo con la clave `pesito:aviso-icono-nuevo`; vence el 01/01/2027. En rama `feat/aviso-icono-destacado`: versión destacada (fondo verde de marca, comparación ícono anterior → nuevo con `public/icon-anterior.png`, pasos numerados, botón principal blanco y cierre «Ya lo hice»). |
-| NOTIF-02 | Resumen de fin de mes. | Publicado el 10/11/2026 (PR #97, SQL 051, webhook v75, PWA 6a768f9). Primer envío real el 01/12/2026; aceptación pendiente. Ver 16.6. |
-| FE-14 | Zoom accesible. | Revisar bloqueo y gestos. |
+| MARCA-02 | Aviso de ícono nuevo en iPhone. | Publicado (PR #113, 18/11/2026): tarjeta en el Resumen solo en iPhone/iPad con la app instalada; botón «Abrir en navegador» con `x-safari-https://` (iOS 17+, no documentado), probado con éxito en el iPhone de un cliente; se oculta en el dispositivo con la clave `pesito:aviso-icono-nuevo`; vence el 01/01/2027. Integrada en `main` por PR #114 (`1790365`), y luego reemplazada por el aviso de HormiGuita (PR #164): versión destacada (fondo verde de marca, comparación ícono anterior → nuevo con `public/icon-anterior.png`, pasos numerados, botón principal blanco y cierre «Ya lo hice»). |
+| NOTIF-02 | Resumen de fin de mes. | Publicado el 10/11/2026 (PR #97, SQL 051, webhook v75, PWA 6a768f9). Primer envío real el 01/12/2026. **Aceptado:** el propietario confirmó el 13/12/2026 que el resumen del mes llega. Ver 16.6. |
+| FE-14 | Zoom accesible. | **Cerrado por decisión del propietario (30/11/2026):** el zoom queda bloqueado para que se sienta como una app nativa (riesgo ACC-01 aceptado). Si se publica en las tiendas, revisar el tamaño de letra del sistema. Ver `DEPLOY_Y_ROLLBACK.md`. |
 | FE-21 / BE-17 | Cobertura transversal. | Cerradas el 10/11/2026 (rama `test/fe21-be17-cierre`): dominio único en el Resumen, pruebas de Paywall, diálogos, IA y cuota de IA, e inventario por dominio. Límites: sin E2E en navegador real ni medición de cobertura. |
 | INF-13 pendiente | Hosting/headers/framing. | Aplazado al final por el propietario. |
 | INF-08 | Backups/restore. | Aplazado al final; solución, costo y ensayo por acordar. |
@@ -1275,7 +1275,7 @@ Decisiones del agente y límites conocidos:
 - Tarjeta visible los días 1 a 7. Sin movimientos en el mes no hay push ni tarjeta.
 - Comparación solo de gastos (no de ingresos). Cuando el cambio redondea a 0% se muestra "= 0%".
 - Un tipo de aviso desconocido ya no se envía: se cierra como `skipped` (antes caía en el texto de vencimiento).
-- La tarjeta se verificó solo en jsdom. **Pendiente:** revisión visual a 360 px en un celular real y prueba manual del propietario el día 1.
+- La tarjeta se verificó solo en jsdom. Prueba del propietario: el resumen del mes llega (confirmado el 13/12/2026).
 - Orden de publicación previsto: webhook → SQL 051 → PWA (ver `DEPLOY_Y_ROLLBACK.md`).
 
 ### 16.5. Segunda tanda de textos del bot — publicado 10/11/2026
