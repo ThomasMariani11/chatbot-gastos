@@ -88,7 +88,7 @@ Los topes mensuales (150 y 330) son las cargas que el precio cubre sin pérdida 
 1. Diseñar e implementar el guardado directo (ver más arriba).
 2. Diseñar e implementar los planes: plan por usuario, contador atómico de cargas por día y por mes, control en el webhook antes de interpretar y aviso al llegar al tope.
 3. Integrar el cobro con Mercado Pago. Hoy no existe.
-4. Pasar a un número propio de WhatsApp con medio de pago en Meta. El número de prueba admite 5 destinatarios y tiene 4 ocupados (30/11/2026).
+4. Pasar a un número propio de WhatsApp con medio de pago en Meta. El número de prueba admite 5 destinatarios y tiene 4 ocupados (30/11/2026). Al darlo de alta, poner `HormiGuita` como nombre visible y el logo como foto de perfil: con el número de prueba no se puede, porque Meta no permite editar su perfil (13/12/2026). Se hace en Meta Business Suite → Configuración → Cuentas de WhatsApp → número → Perfil de teléfono.
 5. Mover el hosting de la PWA fuera de GitHub Pages, cuyos términos no admiten un SaaS comercial. Opción evaluada: Cloudflare Pages.
 6. Pasar Supabase a Pro.
 7. Confirmar monotributo e Ingresos Brutos con un contador.
