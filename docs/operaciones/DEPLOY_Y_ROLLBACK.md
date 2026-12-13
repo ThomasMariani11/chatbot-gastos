@@ -134,6 +134,21 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 064 (guardado directo y DESHACER) — en rama, sin publicar
+
+Rama `feat/guardado-directo`: mínimo **064**, rollback fijado en **f7278e615737985282bf0655050eeda8b24af3a8** (PWA publicada el 13/12/2026; CI de `main` en verde con Publicar; mínimo **062**). Diseño: `docs/superpowers/specs/2026-12-13-guardado-directo-design.md`.
+
+- **Migración 063:** solo actualiza los patrones de `category_reclass_rules` con las palabras clave ampliadas de `category-rules.ts` (paridad byte a byte, `tests/category-reclassification-sql.test.ts`). No reclasifica movimientos ni cambia funciones o permisos.
+- **Migración 064:** tabla `whatsapp_direct_saves` (RLS sin políticas, cerrada a anon, authenticated y service_role), interruptor `system_config.whatsapp_direct_save` = `off` (por defecto; no pisa un valor existente), funciones auxiliares `whatsapp_direct_save_enabled(uuid)` y `whatsapp_direct_action(uuid,uuid,boolean,text,jsonb)` (SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para nadie: solo las llama `apply_whatsapp_job`). En `apply_whatsapp_job`, reemplazo verificado sobre la definición vigente (aborta con `M064_APPLY_DEFINITION_UNEXPECTED`): acciones nuevas `direct` y `undo` antes del control de lista vieja. `direct` con el interruptor apagado, o con una lista de más de un día, se comporta como `add`. Probada en PGlite sobre 001–063 (`tests/direct-save-sql.test.ts`) y en el ensayo local (`guardado_directo_064_y_deshacer`).
+- **Webhook:** un mensaje de texto que el parser local entiende como un solo movimiento simple (con importe y concepto, sin cuotas, sin dudas de tipo, dentro de los límites de importe y sin fecha futura) sale como `direct` con la respuesta ya armada; DESHACER sale como `undo`. La decisión se toma siempre desde el texto original, nunca desde una respuesta de IA. Limpieza del concepto (medio de pago y artículo inicial) y palabras clave ampliadas también para la lista. Ayuda del bot actualizada.
+- **PWA:** sin cambios. Los movimientos anulados por DESHACER quedan `cancelled` y la app ya los oculta.
+
+**Orden de publicación** (con autorización del propietario para cada paso): merge (Pages; la PWA no depende de 063/064) → `db push --linked --dry-run` (solo 063 y 064) → `db push --linked` → verificación de solo lectura (historial 064; una sola `apply_whatsapp_job` con `whatsapp_direct_action`, SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated; `whatsapp_direct_save` = `off`) → deploy del webhook → smoke 401. Recién después, el interruptor: `admin` para la prueba del propietario en WhatsApp (solo cuentas administradoras) y, con su aceptación, `on`. El SQL va **antes** que el webhook: el webhook nuevo con un esquema anterior a 064 haría fallar los mensajes simples (`QUEUE_INVALID_ACTION`) hasta aplicar la 064.
+
+Cambiar el interruptor (autorización del propietario en cada cambio): `update public.system_config set value = 'admin' where key = 'whatsapp_direct_save';` (o `'on'` / `'off'`).
+
+**Rollback:** primero volver el interruptor a `off` (efecto inmediato: todo vuelve a la lista). Conservar 063 y 064 (compatibles con el webhook v88 y la PWA anteriores; nunca un down). Si hiciera falta, webhook a v88: no envía `direct` ni `undo`; DESHACER deja de reconocerse como comando y los guardados directos ya hechos quedan guardados (se borran desde la app).
+
 ## Contrato 062 (cambio de marca a HormiGuita) — publicado el 12/12/2026 (SQL 062, webhook v88)
 
 Rama `claude/friendly-brahmagupta-pedu71`: mínimo **062**, rollback fijado en **16bd929e435473b31290ff29e841bbf5b7fdaea5** (PWA publicada; CI de `main` en verde con Publicar; mínimo **061**).

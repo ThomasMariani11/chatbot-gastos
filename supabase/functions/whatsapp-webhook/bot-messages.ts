@@ -62,7 +62,9 @@ Mañana se renueva.`,
   linkChanged:
     "El vínculo de tu cuenta cambió y no registré este mensaje.\nRevisá la cuenta vinculada en la app y mandalo de nuevo.",
   help:
-    'Así me podés usar 👇\n\n📝 Mandame gastos e ingresos:\n👉 "Gasté 1500 en súper y cobré 10000 por diseño"\n\n✅ *CONFIRMAR* para guardarlos\n📋 *RESUMEN* para ver la lista\n✏️ "el 2 fue de 250" para corregir\n🔁 "el 2 es ingreso" para cambiar el tipo\n🗑️ "quitá el 2" para sacar uno\n❌ *CANCELAR* para descartar todo',
+    'Así me podés usar 👇\n\n📝 Mandame gastos e ingresos:\n👉 "Café 2500" lo guardo al toque\n↩️ *DESHACER* si me equivoqué con el último\n\n📋 Si mandás varios, un audio o una foto, te armo una lista:\n✅ *CONFIRMAR* para guardarla\n📋 *RESUMEN* para verla\n✏️ "el 2 fue de 250" para corregir\n🔁 "el 2 es ingreso" para cambiar el tipo\n🗑️ "quitá el 2" para sacar uno\n❌ *CANCELAR* para descartar todo',
+  // Guardado directo (064): pie de la respuesta. El resto de los textos de DESHACER está en SQL.
+  directSaveUndoHint: "¿Está mal? Respondé *DESHACER*.",
   thanks: "¡De nada! 🙌\nCuando quieras, seguí cargando tus movimientos.",
 } as const;
 

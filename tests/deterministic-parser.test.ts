@@ -93,7 +93,7 @@ describe("reglas reales: importes, monedas y lotes completos", () => {
   it.each([
     ["Pagué $15.000,50 en supermercado", 15000.5, "ARS", "Supermercado"],
     ["Cobré USD 100 por diseño", 100, "USD", "Diseño"],
-    ["Me ingresó 70mil de una transferencia", 70000, "ARS", "Una transferencia"],
+    ["Me ingresó 70mil de una transferencia", 70000, "ARS", "Transferencia"],
     ["Recibí US$ 25 por venta", 25, "USD", "Venta"],
     ["Gasté u$s100 en herramientas", 100, "USD", "Herramientas"],
     ["Gasté 2,5k en café", 2500, "ARS", "Café"],

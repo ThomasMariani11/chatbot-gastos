@@ -123,6 +123,34 @@ async function smokeWaitingRecoverySql(id) {
     rollback;`);
 }
 
+async function smokeDirectSaveSql(id) {
+  // 064: guardado directo y DESHACER sobre Postgres real. Aislado y transaccional; solo fixtures.
+  await sql(`begin;
+    update public.whatsapp_queue_control set enabled=true;
+    update public.whatsapp_links set wa_id='synthetic-release-direct',status='active' where user_id='${id}';
+    select public.enqueue_whatsapp_messages('[{"id":"release-direct-on","from":"synthetic-release-direct","type":"text","text":{"body":"Solo sintético"}},{"id":"release-direct-undo","from":"synthetic-release-direct","type":"text","text":{"body":"deshacer"}},{"id":"release-direct-off","from":"synthetic-release-direct","type":"text","text":{"body":"Solo sintético"}}]'::jsonb);
+    select public.claim_whatsapp_actor('synthetic-release-direct','65000000-0000-4000-8000-000000000064');
+    do $$declare j jsonb;r jsonb;item jsonb:='{"kind":"expense","description":"Fixture directo","totalAmountArs":2500,"currency":"ARS","occurredOn":"2026-12-13","category":"Restaurantes y delivery","installments":1,"confidence":1,"missingFields":[]}';begin
+      if (select value from public.system_config where key='whatsapp_direct_save') is distinct from 'off' then raise exception 'DIRECT_DEFAULT_NOT_OFF';end if;
+      update public.system_config set value='on' where key='whatsapp_direct_save';
+      j:=public.next_whatsapp_job('synthetic-release-direct','65000000-0000-4000-8000-000000000064');
+      r:=public.apply_whatsapp_job((j->>'id')::uuid,'65000000-0000-4000-8000-000000000064',jsonb_build_object('kind','direct','items',jsonb_build_array(item),'reply_text','Respuesta sintética'));
+      if r->>'reply_text' is distinct from 'Respuesta sintética' then raise exception 'DIRECT_REPLY';end if;
+      if (select count(*) from public.transactions where user_id='${id}' and description='Fixture directo' and status='confirmed')<>1 then raise exception 'DIRECT_NOT_SAVED';end if;
+      perform public.finish_whatsapp_job((j->>'id')::uuid,'65000000-0000-4000-8000-000000000064');
+      j:=public.next_whatsapp_job('synthetic-release-direct','65000000-0000-4000-8000-000000000064');
+      r:=public.apply_whatsapp_job((j->>'id')::uuid,'65000000-0000-4000-8000-000000000064','{"kind":"undo"}'::jsonb);
+      if position('deshice' in r->>'reply_text')=0 then raise exception 'DIRECT_UNDO_REPLY';end if;
+      if (select status from public.transactions where user_id='${id}' and description='Fixture directo')<>'cancelled' then raise exception 'DIRECT_NOT_UNDONE';end if;
+      perform public.finish_whatsapp_job((j->>'id')::uuid,'65000000-0000-4000-8000-000000000064');
+      update public.system_config set value='off' where key='whatsapp_direct_save';
+      j:=public.next_whatsapp_job('synthetic-release-direct','65000000-0000-4000-8000-000000000064');
+      r:=public.apply_whatsapp_job((j->>'id')::uuid,'65000000-0000-4000-8000-000000000064',jsonb_build_object('kind','direct','items',jsonb_build_array(item),'reply_text','Respuesta sintética'));
+      if r->>'reply_text' is not null or (select count(*) from public.draft_items where user_id='${id}' and description='Fixture directo' and status='pending')<>1 then raise exception 'DIRECT_OFF_NOT_LIST';end if;
+    end $$;
+    rollback;`);
+}
+
 async function smokeDraftEditSql(id) {
   // Solo fixtures del stack local; también se ejecuta con runtime rollback/037.
   await sql(`begin;
@@ -379,6 +407,7 @@ try {
   await step('retencion_aislada_con_finanzas_preservadas', async () => { await smokeRetentionSql(id); });
   await step('pago_codigo_y_canje_043_sin_envio_externo', () => smokeRenewalContract(sql, id));
   await step('invitaciones_053_generadas_en_servidor', () => smokeInvitationContract(sql));
+  await step('guardado_directo_064_y_deshacer', () => smokeDirectSaveSql(id));
   await step('candidato_webhook_y_pwa', async () => {
     await startWorker(api);
     await smokeWorker(api);
