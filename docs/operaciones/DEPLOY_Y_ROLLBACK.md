@@ -134,6 +134,17 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 065 (presupuesto restante en las respuestas del bot) — en rama, sin publicar
+
+Sobre la rama de 063/064 (se publican juntas): mínimo **065**, rollback igual que 064 (`f7278e615737985282bf0655050eeda8b24af3a8`, mínimo **062**).
+
+- **Migración 065:** funciones `whatsapp_budget_line(uuid)` y `whatsapp_group_budget_line(uuid,uuid)` (SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para nadie), `whatsapp_direct_action` redefinida con la línea de presupuesto y reemplazo verificado en `apply_whatsapp_job` tras un CONFIRMAR exitoso (aborta con `M065_APPLY_DEFINITION_UNEXPECTED`; exige que 064 ya esté aplicada). Sin tablas, permisos ni interruptores nuevos. Probada en PGlite sobre 001–064 (`tests/budget-line-sql.test.ts`).
+- **Webhook y PWA:** sin cambios. El texto se arma en la base dentro del mismo paso idempotente de la cola.
+
+**Orden de publicación:** igual que 064, con `db push --linked --dry-run` mostrando 063, 064 y 065. Verificación de solo lectura adicional: `apply_whatsapp_job` contiene `whatsapp_group_budget_line` y `whatsapp_direct_action` contiene `whatsapp_budget_line`.
+
+**Rollback:** conservar 065 (nunca un down). Si hiciera falta quitar la línea, una migración nueva que la saque; el webhook v88 y la PWA anterior son compatibles con 065.
+
 ## Contrato 064 (guardado directo y DESHACER) — en rama, sin publicar
 
 Rama `feat/guardado-directo`: mínimo **064**, rollback fijado en **f7278e615737985282bf0655050eeda8b24af3a8** (PWA publicada el 13/12/2026; CI de `main` en verde con Publicar; mínimo **062**). Diseño: `docs/superpowers/specs/2026-12-13-guardado-directo-design.md`.
