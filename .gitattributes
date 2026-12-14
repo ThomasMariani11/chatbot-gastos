@@ -1,0 +1,2 @@
+# Shebang: con CRLF (core.autocrlf en Windows) Vite/Vitest no puede importar el script.
+scripts/probar-frases.mjs text eol=lf
