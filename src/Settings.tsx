@@ -667,7 +667,7 @@ export function Settings({
           <h3>Preguntas frecuentes</h3>
           <details>
             <summary>¿Cómo cargo un gasto por WhatsApp?</summary>
-            <p>Mandale a Hormi el concepto y el monto, por ejemplo “Café 2500” o “Cobré 300000 de sueldo”. También podés mandar un audio o la foto de un ticket.</p>
+            <p>Mandale a Hormi el concepto y el monto, por ejemplo “Café 2500” o “Cobré 300000 de sueldo”, y lo guarda al toque. También podés mandar un audio o la foto de un ticket: te arma una lista para confirmar.</p>
           </details>
           <details>
             <summary>¿Qué hago con la lista que me arma el bot?</summary>
@@ -683,7 +683,7 @@ export function Settings({
           </details>
           <details>
             <summary>Me equivoqué en un movimiento, ¿cómo lo arreglo?</summary>
-            <p>Entrá a Movimientos, tocá el movimiento y editalo o borralo.</p>
+            <p>Si Hormi lo guardó al toque, respondé <strong>DESHACER</strong> por WhatsApp: anula el último, durante 24 horas. Para cualquier otro, entrá a Movimientos, tocá el movimiento y editalo o borralo.</p>
           </details>
           <details>
             <summary>¿Cómo activo las notificaciones?</summary>
