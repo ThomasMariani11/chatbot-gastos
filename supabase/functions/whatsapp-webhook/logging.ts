@@ -73,7 +73,7 @@ const failureSchema = {
 const schemas: Record<Event, Record<string, Validator>> = {
   interpretation_fallback: { ...failureSchema },
   local_rule: {
-    rule: oneOf("command", "correction", "movements"),
+    rule: oneOf("command", "correction", "movements", "direct_save"),
     operations: numeric(10000, true),
   },
   ai_attempt: {

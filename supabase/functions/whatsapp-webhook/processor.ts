@@ -1,5 +1,5 @@
 import { BOT_MESSAGES, commercialQueryMessage } from "./bot-messages.ts";
-import { formatOverLimitReply } from "./draft-summary.ts";
+import { formatDirectSaveReply, formatOverLimitReply } from "./draft-summary.ts";
 import { buildPendingEdit, parsePendingEdit } from "./draft-edit.ts";
 import { formatMonthlySnapshot } from "./monthly-summary.ts";
 import { AiQuotaExceeded, AiUserQuotaExceeded } from "./ai-quota.ts";
@@ -8,7 +8,7 @@ import { parseLinkCommand } from "./link-code.ts";
 import type { BeforeAiRequest } from "./ai-quota.ts";
 import { parseDraftCompletion } from "./draft-completion.ts";
 import { normalizeDraftMovements } from "./draft-normalization.ts";
-import { parseDraftMovements } from "./local-movements.ts";
+import { checkDirectSave, parseDraftMovements } from "./local-movements.ts";
 import { parseLocalCommand } from "./local-commands.ts";
 import { LIMITS, timeoutSignal } from "./limits.ts";
 import type { DatabaseOperation, FailureMetadata } from "./failures.ts";
@@ -420,6 +420,22 @@ export async function prepareMessage(
         return reply(
           BOT_MESSAGES.editUnclear,
         );
+      }
+      // Guardado directo: se decide de nuevo desde el texto original con el parser
+      // local (determinístico), nunca desde una respuesta de IA. SQL aplica el
+      // interruptor; apagado, la acción 'direct' va a la lista como 'add'.
+      if (!message.image?.id && !message.audio?.id) {
+        const today = localDate();
+        const check = checkDirectSave(text, today);
+        if (check.ok) {
+          const [item] = normalizeDraftMovements([check.movement], today);
+          writeOperationalLog("local_rule", { rule: "direct_save" });
+          return {
+            kind: "direct",
+            items: [item],
+            reply_text: formatDirectSaveReply(item, today),
+          };
+        }
       }
       try {
         if (result.movements?.every((m) => m.totalAmountArs != null && m.occurredOn != null && m.description)) {

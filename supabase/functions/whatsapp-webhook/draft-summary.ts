@@ -72,23 +72,9 @@ export function formatDraftList(
     if (!item.description?.trim()) missing.add("description");
     if (missing.size > 0 && !incomplete) example = item.position;
     incomplete ||= missing.size > 0;
-    const amount = Number(item.amount),
-      decimals = Math.round(Math.abs(amount) * 100) % 100 !== 0;
     const value = missing.has("amount")
       ? "importe pendiente"
-      : item.currency === "USD"
-      ? `US$ ${
-        amount.toLocaleString("es-AR", {
-          minimumFractionDigits: decimals ? 2 : 0,
-          maximumFractionDigits: 2,
-        })
-      }`
-      : amount.toLocaleString("es-AR", {
-        style: "currency",
-        currency: "ARS",
-        minimumFractionDigits: decimals ? 2 : 0,
-        maximumFractionDigits: 2,
-      });
+      : formatAmount(Number(item.amount), item.currency);
     // "desde" solo si las cuotas empiezan en otro mes que el de la compra.
     const firstMonth = item.first_installment_month?.slice(0, 7);
     const installments = item.installments && item.installments > 1
@@ -143,6 +129,46 @@ export function formatDraftList(
   body += "\n" + listFooter(active.length, incomplete, example);
   if (body.length > 4096) throw new Error("DRAFT_SUMMARY_CAPACITY");
   return body;
+}
+
+// Mismo formato de importe que la lista: "$ 2.500" o "US$ 10".
+export function formatAmount(amount: number, currency: string): string {
+  const decimals = Math.round(Math.abs(amount) * 100) % 100 !== 0;
+  return currency === "USD"
+    ? `US$ ${
+      amount.toLocaleString("es-AR", {
+        minimumFractionDigits: decimals ? 2 : 0,
+        maximumFractionDigits: 2,
+      })
+    }`
+    : amount.toLocaleString("es-AR", {
+      style: "currency",
+      currency: "ARS",
+      minimumFractionDigits: decimals ? 2 : 0,
+      maximumFractionDigits: 2,
+    });
+}
+
+// Guardado directo: una sola respuesta con el movimiento guardado y DESHACER.
+// El aviso de lista sin confirmar lo agrega SQL (064), que sabe si hay una abierta.
+export function formatDirectSaveReply(
+  movement: {
+    kind: "expense" | "income";
+    description: string;
+    totalAmountArs: number | null;
+    currency: string;
+    category: string | null;
+    occurredOn: string | null;
+  },
+  today: string = argentinaToday(),
+): string {
+  const kind = movement.kind === "income" ? "Ingreso" : "Gasto";
+  const description = movement.description.replace(/[*_~]/g, "").replace(/\s+/g, " ").trim()
+    .slice(0, 120);
+  const amount = formatAmount(Number(movement.totalAmountArs), movement.currency);
+  const category = (movement.category ?? "Otros").replace(/\s+/g, " ").trim().slice(0, 40);
+  const date = movement.occurredOn ? ` · ${friendlyDate(movement.occurredOn, today)}` : "";
+  return `✅ Guardé *${kind}* ${description} — ${amount} · ${category}${date}\n\n${BOT_MESSAGES.directSaveUndoHint}`;
 }
 
 export function formatOverLimitReply(count: number): string {

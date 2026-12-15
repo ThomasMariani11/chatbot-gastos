@@ -60,7 +60,7 @@ describe("catálogo de categorías", () => {
   it("genera el patrón SQL con límites de palabra de Postgres", () => {
     const mascotas = CATEGORY_RULES.find((r) => r.name === "Mascotas")!;
     expect(sqlPatternFor(mascotas)).toBe(
-      "\\y(veterinaria|veterinario|balanceado|pet shop|petshop|mascota|mascotas)\\y",
+      "\\y(veterinaria|veterinario|balanceado|pet shop|petshop|mascota|mascotas|perro|gato|piedritas|antipulgas)\\y",
     );
   });
 
@@ -77,5 +77,55 @@ describe("prompt de IA", () => {
     const src = readFileSync("supabase/functions/whatsapp-webhook/gemini.ts", "utf8");
     expect(src).toContain("${categoryPromptLines()}");
     expect(src).not.toContain("* Gasto: Alimentación, Transporte, Vivienda");
+  });
+});
+
+describe("palabras clave ampliadas (guardado directo, 13/12/2026)", () => {
+  it("cada palabra clave clasifica en su propia categoría (ninguna queda tapada por otra regla)", () => {
+    const shadowed: string[] = [];
+    for (const r of CATEGORY_RULES) {
+      for (const keyword of r.keywords) {
+        const found = categoryFor(keyword, r.kind);
+        if (found !== r.name) shadowed.push(`${r.kind}: "${keyword}" → ${found} (esperado ${r.name})`);
+      }
+    }
+    expect(shadowed).toEqual([]);
+  });
+
+  it("ninguna palabra clave se repite en dos categorías del mismo tipo", () => {
+    const seen = new Map<string, string>();
+    const repeated: string[] = [];
+    for (const r of CATEGORY_RULES) {
+      for (const keyword of r.keywords) {
+        const key = `${r.kind}|${keyword}`;
+        if (seen.has(key)) repeated.push(`${key} en ${seen.get(key)} y ${r.name}`);
+        seen.set(key, r.name);
+      }
+    }
+    expect(repeated).toEqual([]);
+  });
+
+  it("conceptos comunes que antes caían en Otros", () => {
+    for (const [concept, kind, category] of [
+      ["Propina", "expense", "Restaurantes y delivery"],
+      ["ABL", "expense", "Impuestos"],
+      ["Multa de tránsito", "expense", "Impuestos"],
+      ["Prepaga", "expense", "Salud"],
+      ["Obra social", "expense", "Salud"],
+      ["Verduras", "expense", "Alimentación"],
+      ["Remís", "expense", "Transporte"],
+      ["Útiles", "expense", "Educación"],
+      ["Entradas", "expense", "Ocio"],
+      ["Taller mecánico", "expense", "Auto"],
+      ["Comida del perro", "expense", "Mascotas"],
+      ["Honorarios", "income", "Freelance"],
+      ["Jornal", "income", "Sueldo"],
+    ] as const) {
+      expect(categoryFor(concept, kind), concept).toBe(category);
+    }
+  });
+
+  it("café con leche sigue siendo Restaurantes y delivery, no Alimentación", () => {
+    expect(categoryFor("Café con leche", "expense")).toBe("Restaurantes y delivery");
   });
 });

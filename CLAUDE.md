@@ -92,7 +92,7 @@ En este repo se prueba con el navegador integrado (`preview_start pesito-local` 
 ## Reglas funcionales que deben preservarse
 
 - Mantener monedas separadas; no sumar importes de monedas distintas sin una regla explícita de conversión.
-- Preservar confirmación explícita de la revisión vigente, validación de faltantes y cancelación sin guardar movimientos.
+- Preservar confirmación explícita de la revisión vigente, validación de faltantes y cancelación sin guardar movimientos. Única excepción (decisión del propietario, 02/12 y 13/12/2026): el **guardado directo** de un solo movimiento simple que entiende el parser local (con importe y concepto, sin cuotas, sin dudas de tipo, dentro de los límites de importe y sin fecha futura), detrás del interruptor `system_config.whatsapp_direct_save` y con DESHACER durante 24 h para el último. Todo lo que pasa por IA, audio, foto, varios movimientos, cuotas o datos faltantes sigue con lista y CONFIRMAR. No ampliar el criterio de "simple" sin decisión del propietario.
 - Conservar operaciones atómicas e idempotentes de movimientos, cuotas, altas, vínculos y renovaciones.
 - Mantener deduplicación, reintentos acotados, leases y checkpoints del procesamiento durable de WhatsApp. Evitar dobles escrituras y dobles envíos.
 - Preservar validación de firmas y secretos del webhook, límites multimedia y manejo seguro de errores.

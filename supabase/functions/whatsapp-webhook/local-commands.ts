@@ -1,7 +1,7 @@
 import { BOT_MESSAGES } from "./bot-messages.ts";
 import { normalizeItemReferences } from "./draft-corrections.ts";
 type LocalCommand =
-  | { kind: "confirm" | "cancel" | "summary" | "resume" | "discard" }
+  | { kind: "confirm" | "cancel" | "summary" | "resume" | "discard" | "undo" }
   | { kind: "remove"; position: number; positions?: number[] }
   | { kind: "reply"; text: string };
 
@@ -26,6 +26,10 @@ export function parseLocalCommand(raw: string): LocalCommand | null {
     )
   ) return { kind: "summary" };
   if (text === "retomar") return { kind: "resume" };
+  // Guardado directo (064): anula el último movimiento guardado al toque.
+  if (/^(deshacer|deshace|deshacelo|desace|deshaser|↩️)$/u.test(text)) {
+    return { kind: "undo" };
+  }
   if (text === "descartar") return { kind: "discard" };
   if (
     /^(hola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|ayuda|menu|comandos)$/
