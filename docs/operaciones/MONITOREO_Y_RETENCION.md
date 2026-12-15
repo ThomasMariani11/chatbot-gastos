@@ -1,6 +1,15 @@
 # Monitoreo del bot y conservación de contenido (INF-14 / BE-16)
 
-## Estado vigente — 26/11/2026: retención activada a 90 días (tarea 2.7, LEG-06)
+## Estado vigente — 15/12/2026: retención a 30 días
+
+**Decisión del propietario (15/12/2026):** bajar de 90 a **30 días** el contenido de los mensajes v2 terminados, con confirmación expresa de que el borrado es permanente. Métricas y avisos enviados/cancelados siguen con 90 días, fijos en la función.
+
+- **Antes (solo lectura, 14:20 UTC):** `retention_enabled=true`, `retention_days=90`; 447 mensajes procesados con contenido, el más viejo del 15/10/2026; **302 elegibles a 30 días**, 0 protegidos por borradores o pendientes, 0 elegibles a 90. 234 movimientos. Cron activo.
+- **Cambio en producción:** `update public.whatsapp_ops_config set retention_days=30 where singleton and retention_enabled and retention_days=90` por `db query --linked`. Solo configuración: sin migración, webhook ni PWA; no se llamó a prune a mano.
+- **Resultado verificado (solo lectura, 15/12/2026 16:49 UTC):** última corrida del cron a las 16:17 UTC `succeeded`; **302 mensajes redactados**, los mismos que se habían estimado; 145 con contenido, todos de menos de 30 días; 0 redactados antes de plazo; 234 movimientos, sin cambios.
+- **Para pararla:** `update public.whatsapp_ops_config set retention_enabled=false where singleton`. Volver a 90 días no restaura lo ya redactado.
+
+## Estado anterior — 26/11/2026: retención activada a 90 días (tarea 2.7, LEG-06)
 
 **Decisión del propietario (26/11/2026):** retirar el contenido de los mensajes v2 terminados después de **90 días** (no 30, como decía la propuesta original). Métricas y avisos enviados/cancelados siguen con 90 días, fijos en la función.
 
@@ -51,13 +60,13 @@ Se agregan por minuto tiempos de cola, interpretación, envío y trabajador; ope
 
 Las tablas internas tienen RLS y no admiten acceso directo de clientes ni service_role. Solo el backend ejecuta las RPC de métricas/entregas. Las RPC de panel/configuración/revisión requieren sesión y rol admin; los clientes no acceden al monitoreo global. Mantenimiento y limpieza son privados para el dueño SQL/cron. Los logs propios usan una lista de campos permitidos, sin cuerpos, comprobantes, teléfonos, tokens ni errores crudos. La retención de logs administrados por Supabase/GitHub es independiente (ver INF-09).
 
-## Conservación: preparada en 027, activada a 90 días el 26/11/2026
+## Conservación: preparada en 027, activada a 90 días el 26/11/2026 y bajada a 30 el 15/12/2026
 
-**No activar sin aprobación expresa del propietario.** La migración instala el mecanismo con retention_enabled=false. Ejecutarlo así devuelve cero y no borra nada.
+**Activa** (ver "Estado vigente"). No cambiar el plazo sin aprobación expresa del propietario. La migración instala el mecanismo con retention_enabled=false; en ese estado la función devuelve cero y no borra nada.
 
-Propuesta: después de 30 días desde su procesamiento, retirar contenido de mensajes v2 terminados (payload de texto/media, interpretación, respuesta y error). Conservar identificadores de deduplicación, origen/tipo, estado, intentos y trazabilidad. No modificar movimientos financieros ni borradores; proteger mensajes ligados a listas abiertas/ítems pendientes o transacciones pendientes, además de mensajes no terminados, revisión manual y cola heredada v1. Cada ejecución redacta como máximo 500 mensajes, omitiendo filas bloqueadas. Ese límite **no** se aplica a los DELETE de métricas/avisos: se retiran los elegibles de más de 90 días en esa ejecución. Medir esos conteos antes de activar; no afirmar que el total de filas afectadas esté limitado a 500.
+Alcance: después de 30 días desde su procesamiento, retirar contenido de mensajes v2 terminados (payload de texto/media, interpretación, respuesta y error). Conservar identificadores de deduplicación, origen/tipo, estado, intentos y trazabilidad. No modificar movimientos financieros ni borradores; proteger mensajes ligados a listas abiertas/ítems pendientes o transacciones pendientes, además de mensajes no terminados, revisión manual y cola heredada v1. Cada ejecución redacta como máximo 500 mensajes, omitiendo filas bloqueadas. Ese límite **no** se aplica a los DELETE de métricas/avisos: se retiran los elegibles de más de 90 días en esa ejecución. Medir esos conteos antes de activar; no afirmar que el total de filas afectadas esté limitado a 500.
 
-Solo si se aprueba y activa esta política, retirar también métricas agregadas y avisos enviados/cancelados de más de 90 días. Los avisos fallidos/inciertos se conservan para investigar. El cron horario se prepara a minuto 17; no hay eliminación efectiva mientras la bandera esté desactivada. No es un backup ni una política integral de borrado de datos personales.
+También se retiran las métricas agregadas y los avisos enviados/cancelados de más de 90 días. Los avisos fallidos/inciertos se conservan para investigar. El cron horario corre al minuto 17. No es un backup ni una política integral de borrado de datos personales.
 
 ## Publicación original de 027 — registro histórico
 
@@ -67,7 +76,7 @@ Las instrucciones y el rollback de esta sección describen 027/v52; **no usar es
 2. Aplicar 027 atómicamente sobre 026, verificar permisos y cron, manteniendo avisos y limpieza desactivados.
 3. Publicar el webhook y la PWA de este mismo candidato. El rollback de aplicación es 23dbe9eaca2828fadd793845cc27b240d530b07c, compatible con 026/027; no retirar tablas ni ejecutar down/reset.
 4. Para habilitar avisos autorizados, verificar un único administrador vinculado y registrar su vínculo y el emisor de prueba configurado; no extraer ni reutilizar claves backend. Consultar estado agregado del envío real, sin provocar errores productivos.
-5. Si hay problemas: desactivar avisos mediante el panel; conservar incidentes, métricas y movimientos. La limpieza debe seguir desactivada. Un rollback de Edge deja el panel operativo, pero deja sin trabajador de avisos hasta corregir/republicar.
+5. Si hay problemas: desactivar avisos mediante el panel; conservar incidentes, métricas y movimientos. Un rollback de Edge deja el panel operativo, pero deja sin trabajador de avisos hasta corregir/republicar.
 
 ## Validación
 
@@ -81,7 +90,7 @@ Cada mensaje puede conservar su último diagnóstico seguro: etapa, motivo, prov
 
 El panel muestra detalles en las alertas activas (hasta diez por categoría) y hasta 50 mensajes de las últimas 24 horas o todavía sin resolver. Los registros anteriores sin diagnóstico muestran “causa técnica no registrada” y la fecha de recepción, sin inventar un proveedor, un código o la hora del fallo. Se usa el user_id del trabajo: un teléfono vinculado después a otra persona no cambia esa atribución histórica. Las fechas y horas se muestran en America/Argentina/Buenos_Aires.
 
-Los avisos por WhatsApp incluyen la misma descripción y hasta cinco casos por categoría, acotados a un único mensaje de menos de 4096 caracteres. Si quedan casos, remiten al panel. Los fallos de recuperación general se identifican como servicio general, sin adjudicarlos a un cliente. Se mantienen los umbrales, reconocimiento, exclusión, límite de frecuencia, ventana y verificación del emisor existentes. La retención sigue desactivada.
+Los avisos por WhatsApp incluyen la misma descripción y hasta cinco casos por categoría, acotados a un único mensaje de menos de 4096 caracteres. Si quedan casos, remiten al panel. Los fallos de recuperación general se identifican como servicio general, sin adjudicarlos a un cliente. Se mantienen los umbrales, reconocimiento, exclusión, límite de frecuencia, ventana y verificación del emisor existentes.
 
 Prueba de aceptación de la versión anterior (v52): el 22/10/2026 se simuló un caso manual_review con el usuario del propietario; apareció en el panel, se reconoció, Meta aceptó un único envío y el propietario confirmó recepción. El incidente se cerró, quedaron cero alertas/avisos pendientes y los hashes de movimientos y borradores permanecieron iguales. La versión 028 amplía el detalle; su nueva aceptación se registra por separado.
 
@@ -89,7 +98,9 @@ Prueba de aceptación de la versión anterior (v52): el 22/10/2026 se simuló un
 
 Estado del bot muestra tres contadores (cola, proceso y mensajes para revisar), tarjetas breves con cliente/causa/fecha y estado de los avisos. Los códigos del proveedor, intentos y referencia quedan en Detalle técnico; el historial y los ajustes/métricas se abren bajo demanda. Los mensajes de fallo de actualización o envío permanecen visibles. No se modifican umbrales ni permisos al simplificar la presentación.
 
-## Revisión y propuesta de activación 30/90
+## Registro histórico — propuesta de activación 30/90
+
+> Ya activada. El script `whatsapp-retention-enable.sql` exige la bandera apagada, así que no sirve para cambiar el plazo vigente.
 
 1. Ejecutar en sesión SQL privilegiada la consulta [whatsapp-retention-preview.sql](../../ops/sql/whatsapp-retention-preview.sql). Es un SELECT de conteos; no llama a prune, no modifica banderas ni devuelve textos/IDs/telefonía. La fecha del resultado importa: es una estimación sin bloquear filas, no garantiza qué encontrará un cron futuro. Las protecciones por borrador/transacción pueden superponerse: no sumar esos conteos como categorías excluyentes.
 2. Exigir CI y revisar los casos de [VALIDACION_INF_14_RETENCION.md](../planes/VALIDACION_INF_14_RETENCION.md). La limpieza se ejecuta exclusivamente en bases ficticias/descartables durante esas pruebas. No clonar datos alojados.

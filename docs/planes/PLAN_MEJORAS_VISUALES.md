@@ -1,5 +1,7 @@
 # Mejoras visuales de Pesito
 
+> **Registro histórico.** Los estados, pendientes y "próximos pasos" de este documento corresponden a sus fechas. Lo vigente y la única lista de pendientes están en [el contexto, sección 16.2](../contexto/CONTEXTO_PESITO_PARA_CLAUDE.md).
+
 Origen: pesito-mejoras-visuales-codex.md, leído y priorizado con el propietario el 23/10/2026. Este documento resume el alcance sin copiar datos o importes de capturas privadas. Se trabaja por bloques, con commits pequeños y validación de cada revisión. El plan de infraestructura/backend conserva su seguimiento independiente.
 
 ## Reglas
@@ -10,7 +12,7 @@ Mantener identidad, voseo, lógica financiera, permisos, datos, endpoints y par�
 
 **Estado: cerrado por decisión del propietario.** Los cinco bloques de implementación están integrados y publicados, incluidas las correcciones de PR #29. La última versión verificada es 8e46f60, con CI, build y 468 pruebas aprobados.
 
-El cierre corresponde al alcance de implementación visual. La comprobación física en Safari/iOS y PWA instalada no se realizó y queda como seguimiento de compatibilidad; no se declara aprobada por este cierre. Las correcciones financieras, funcionales y de infraestructura continúan en el [plan general](PLAN_MEJORAS_PROYECTO.md).
+El cierre corresponde al alcance de implementación visual. La comprobación física en iPhone con la PWA instalada la hizo el propietario el 10/11/2026, sin incidencias informadas. Las correcciones financieras, funcionales y de infraestructura continúan en el [plan general](PLAN_MEJORAS_PROYECTO.md).
 
 ## Estado de los bloques
 

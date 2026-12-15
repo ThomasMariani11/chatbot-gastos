@@ -2,7 +2,7 @@
 
 ## Alcance de INF-13 / FE-19
 
-26/10/2026: CSP y política de referencia publicadas desde PR #23 y revalidadas en producción con la sesión del propietario, gráficos/fuentes/administración y actualización. FE-19 terminado en ese alcance. La protección de framing y otras cabeceras exclusivas de HTTP siguen abiertas: INF-13 completo continúa parcial.
+26/10/2026: CSP y política de referencia publicadas desde PR #23 y revalidadas en producción con la sesión del propietario, gráficos/fuentes/administración y actualización. FE-19 terminado en ese alcance. La protección de framing y otras cabeceras exclusivas de HTTP siguen abiertas: INF-13 continúa parcial. Se resuelve al lanzar, con el cambio de hosting y el dominio propio (decisión del propietario, 25/11/2026).
 
 La PWA continúa en GitHub Pages, sin proxy, dominio nuevo, facturación ni cambios en Supabase o WhatsApp. La CSP protege el documento del navegador; no reemplaza autorización, RLS, validación de entradas ni la seguridad del webhook.
 

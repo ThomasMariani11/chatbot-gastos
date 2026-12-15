@@ -1,6 +1,6 @@
 # Logo de Pesito: chanchito con moneda dorada (diseño corto)
 
-Fecha: 17/11/2026. Estado: propuesta pendiente de aprobación del propietario.
+Fecha: 17/11/2026. Estado: publicado el 18/11/2026 (PR #110) y reemplazado por el logo de HormiGuita el 12/12/2026 (PR #164).
 
 ## Intención
 

@@ -1,5 +1,7 @@
 # INF-14 — Retención preparada y pruebas de conservación
 
+> **Estado posterior:** activada el 26/11/2026 a 90 días y bajada a 30 el 15/12/2026. Ver [monitoreo y retención](../operaciones/MONITOREO_Y_RETENCION.md). Lo que sigue es la validación del 27/10/2026.
+
 Fecha: 27/10/2026 (Argentina). Base: PR #46/ebdd6ee, 035 y webhook v59. **Preparación validada; retención desactivada y ninguna limpieza ni activación productiva realizada.** Panel/avisos de INF-14 ya estaban publicados y aceptados; este bloque revisa exclusivamente la propuesta pendiente 30/90 y actualiza el cierre de INF-15.
 
 ## Qué se comprobó

@@ -1,6 +1,6 @@
-# Pesito — Tecnologías del proyecto
+# HormiGuita (antes Pesito) — Tecnologías del proyecto
 
-> Resumen del stack técnico de Pesito (app de finanzas personales con bot de WhatsApp), revisado contra el repositorio el 06/11/2026 (`main` en `6ff63da`).
+> Resumen del stack técnico de HormiGuita (app de finanzas personales con bot de WhatsApp), revisado contra el repositorio el 15/12/2026 (`main` en `dbf1cb3`).
 > Para el contexto completo del producto y las decisiones vigentes, ver `docs/contexto/CONTEXTO_PESITO_PARA_CLAUDE.md`.
 
 El proyecto tiene tres partes: la **app web (PWA)**, el **backend en Supabase** y el **bot de WhatsApp**.
@@ -25,11 +25,11 @@ Archivos clave: `src/App.tsx`, `src/Dashboard.tsx`, `src/Settings.tsx`, `src/env
 
 | Tecnología | Uso |
 |---|---|
-| PostgreSQL | Base de datos. Migraciones en `supabase/migrations` (001–046 aplicadas en producción). |
+| PostgreSQL | Base de datos. Migraciones en `supabase/migrations` (001–065 aplicadas en producción, verificado el 14/12/2026). |
 | RLS (Row Level Security) | Cada cliente solo accede a sus filas. |
 | Funciones SQL (RPC, `SECURITY DEFINER`) | Operaciones sensibles con permisos explícitos (grants/revokes por rol). |
-| Supabase Auth | Inicio de sesión y cuentas. |
-| pg_cron | Tareas programadas: cola de mensajes, vencimientos y notificaciones push (`pesito-client-push`, minuto 7 de cada hora). |
+| Supabase Auth | Inicio de sesión con contraseña, confirmación de correo, recuperación con código y segundo factor (TOTP) para el administrador. |
+| pg_cron | Tareas programadas: recuperación de la cola y observación (cada minuto), notificaciones push (`pesito-client-push`, minuto 7) y retención de mensajes (`pesito-whatsapp-retention`, minuto 17). |
 | Vault | Secretos dentro de la base (p. ej. el secreto con que el cron llama al webhook). |
 | `extensions.http` | Llamadas HTTP síncronas desde SQL hacia la Edge Function. |
 | Edge Function `whatsapp-webhook` (Deno 2 + TypeScript) | Servidor del bot: recibe mensajes de WhatsApp, cola durable de procesamiento, renovaciones y envío de notificaciones push (ruta `client-push`). Se despliega con `--no-verify-jwt --use-api`. |
@@ -43,19 +43,19 @@ Archivos clave: `supabase/functions/whatsapp-webhook/index.ts`, `processor.ts`, 
 | WhatsApp Cloud API (Meta) | Recibir y enviar mensajes. |
 | Groq + modelo Qwen | Interpretar mensajes en lenguaje natural ("gasté 5000 en el súper"). |
 | Groq + Whisper (`whisper-large-v3-turbo`) | Transcribir audios. |
-| Google Gemini (modelos Flash) | Proveedor alternativo de IA cuando Groq no está configurado. |
-| Parser determinístico propio | Interpreta mensajes simples sin consumir IA. |
+| Google Gemini (modelos Flash) | Ruta alternativa si falta Groq; el cupo de la beta la deniega, así que no es un respaldo operativo. |
+| Parser determinístico propio | Interpreta mensajes simples sin consumir IA y decide el guardado directo. Se prueba con `npm run probar:frases`. |
 
 ## 4. Pruebas y calidad
 
 | Tecnología | Uso |
 |---|---|
-| Vitest 4 + jsdom | Tests de la app y del webhook (63 archivos, más de 1200 tests). |
+| Vitest 4 + jsdom | Tests de la app y del webhook (117 archivos y 1.930 pruebas al 15/12/2026). |
 | PGlite | Postgres en memoria para probar migraciones SQL sin base real. |
 | ESLint 9 + typescript-eslint | Lint (`npm run lint`). |
 | Supabase CLI 2.120 + Docker | Copia local completa de Supabase para ensayos (`npm run local:prepare`, `npm run test:release`). |
 
-Comandos: `npm run lint`, `npm test`, `npm run build`, `npm run test:release:guards`, `npm run test:sql`, `npm run test:concurrency`.
+Comandos: `npm run lint`, `npm test`, `npm run build`, `npm run test:release:guards`, `npm run test:sql`, `npm run test:concurrency`, `npm run probar:frases`.
 
 ## 5. Publicación y operación
 

@@ -1,6 +1,6 @@
 # NOTIF-02 — Resumen de fin de mes (diseño)
 
-Fecha: 10/11/2026. Estado: **propuesto, pendiente de aprobación del propietario.**
+Fecha: 10/11/2026. Estado: **aprobado y publicado el 10/11/2026** (PR #97).
 
 ## Para qué
 

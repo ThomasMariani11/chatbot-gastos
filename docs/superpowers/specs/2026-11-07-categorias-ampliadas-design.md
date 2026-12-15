@@ -1,6 +1,6 @@
 # Categorías ampliadas y reclasificación (FE-24 + BE-20) — diseño
 
-Fecha: 07/11/2026. Estado: **borrador para aprobación del propietario.** Nada implementado.
+Fecha: 07/11/2026. Estado: **aprobado y publicado el 08/11/2026** (PR #89).
 
 ## Intención
 

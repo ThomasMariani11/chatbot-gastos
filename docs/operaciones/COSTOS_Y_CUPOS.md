@@ -2,7 +2,7 @@
 
 Revisión de cuentas: 26/10/2026; publicación/aceptación: 27/10/2026 (Argentina). Actualización de precios de Meta y comisiones de Mercado Pago: 30/11/2026, sin cambios en cuentas, planes ni código. Objetivo del propietario: costo adicional USD 0 para cuatro usuarios. 035 y webhook v59/PR #46 publicados con autorización; sin cambios de plan, facturación o secretos. La gratuidad depende de las cuentas y del emisor efectivos, no del número de usuarios ni de un flag del cliente.
 
-Los planes comerciales propuestos y su cálculo de costos están en [PLANES_Y_PRECIOS.md](PLANES_Y_PRECIOS.md); todavía no están implementados.
+Los planes comerciales propuestos y su cálculo de costos están en [PLANES_Y_PRECIOS.md](PLANES_Y_PRECIOS.md); los planes y el cobro todavía no están implementados. El guardado directo, que baja a un mensaje del bot las cargas simples, está activo desde el 14/12/2026.
 
 ## Cupo diario compartido publicado
 
@@ -81,8 +81,8 @@ Se declaran **heredados y sin efecto de bloqueo**. No usarlos en una guía o int
 2. Mantener Groq/Supabase en Free, conservar el emisor de prueba confirmado y no activar plantillas, paid tiers ni complementos. El gate 035 deniega Gemini si falta Groq; no habilitar otra política/proveedor sin revisar facturación y autorización.
 3. Revisar Usage/Rate Limits de Groq y Usage de Supabase durante la beta. Para los cupos reales de los proveedores, investigar manualmente al 75% y antes del 90%. Los avisos del contador propio están publicados en el panel; no leen el consumo facturado del proveedor. No cortar confirmaciones pendientes ni eliminar mensajes para maquillar consumo.
 4. Ante 429, no crear claves nuevas para evadir cupos ni habilitar un plan pago. Conservar el checkpoint/cola y pedir texto para la vía local. Con imagen/audio ambiguo, el pedido de texto no significa que se haya cargado el comprobante. El panel muestra degradación si se acumulan pedidos de texto según INF-14.
-5. Antes de aumentar usuarios, tamaño de medios o reintentos, medir volumen de peticiones/tokens, duración de audios, tamaño de base/egress/logs e invocaciones Edge. Los cron activos se ejecutan cada minuto para recuperación/observación; la limpieza horaria no elimina contenido mientras retention_enabled=false. No equivalen necesariamente a una invocación Edge por tick.
-6. Cualquier paso a número propio o plan pago necesita revisar precios, facturación, límites y mecanismos de corte. Un presupuesto de alerta no es garantía de ausencia de cargos. Los backups siguen al final y la retención desactivada.
+5. Antes de aumentar usuarios, tamaño de medios o reintentos, medir volumen de peticiones/tokens, duración de audios, tamaño de base/egress/logs e invocaciones Edge. Los cron activos se ejecutan cada minuto para recuperación/observación; la limpieza horaria está activa desde el 26/11/2026 y retira contenido de mensajes de más de 30 días (`MONITOREO_Y_RETENCION.md`). No equivalen necesariamente a una invocación Edge por tick.
+6. Cualquier paso a número propio o plan pago necesita revisar precios, facturación, límites y mecanismos de corte. Un presupuesto de alerta no es garantía de ausencia de cargos. Los backups siguen pendientes.
 
 ## Meta: cobro de mensajes de servicio
 
@@ -126,7 +126,7 @@ Esta revisión no da por comprobada una factura ni la gratuidad de Gemini. [Fact
 
 ## Mercado Pago: comisiones de cobro
 
-Fuente: [Comisiones y cargos](https://www.mercadopago.com.ar/ayuda/26748), vigente desde el 19/10/2026 y leída el 30/11/2026. Es la referencia para cobrar suscripciones; **Pesito todavía no tiene una integración de cobro en el código.**
+Fuente: [Comisiones y cargos](https://www.mercadopago.com.ar/ayuda/26748), vigente desde el 19/10/2026 y leída el 30/11/2026. Es la referencia para cobrar suscripciones; **HormiGuita todavía no tiene una integración de cobro en el código.**
 
 Link de pago y Checkouts (todos los medios de pago: tarjetas, efectivo, transferencia, dinero en cuenta, Mercado Crédito):
 

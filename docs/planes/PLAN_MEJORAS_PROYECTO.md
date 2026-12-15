@@ -1,6 +1,8 @@
 # Plan de mejoras del proyecto
 
-## Estado vigente — 30/10/2026
+> **Registro histórico.** Los estados, pendientes y "próximos pasos" de este documento corresponden a sus fechas. Lo vigente y la única lista de pendientes están en [el contexto, sección 16.2](../contexto/CONTEXTO_PESITO_PARA_CLAUDE.md).
+
+## Estado al 30/10/2026 (con agregados hasta el 10/11/2026)
 
 **Publicación técnica verificada:** main 7dd418e (PR #73), historial productivo **001–042**, webhook **v66 ACTIVE** y PWA version.json 7dd418e. BE-22 tiene SQL y código desplegados. Cola v2 activa y sin trabajos en curso; perfiles/vencimientos/movimientos sin cambios. Aceptación manual cerrada para correcciones de importe, bajas múltiples conservando números y cancelación sin guardar; respaldada por respuestas del propietario y lectura SQL. [Validación](VALIDACION_RELEASE_042_PRODUCCION.md).
 
@@ -39,7 +41,7 @@ Las secciones históricas se conservan como registro. “Siguiente paso”, “p
 | INF-11 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_INF_11.md) |
 | INF-12 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_INF_12.md) |
 | INF-13 | Sin marcar; parcial | **Pendiente parcial; CSP incorporada, headers/hosting al final** | [Validación](VALIDACION_INF_13.md) |
-| INF-14 | En curso; integración/activación pendientes en texto histórico | **Pendiente de activación; preparada y desactivada** | [Validación](VALIDACION_INF_14_RETENCION.md) |
+| INF-14 | En curso; integración/activación pendientes en texto histórico | **Activada el 26/11/2026; contenido a 30 días desde el 15/12/2026** | [Validación](VALIDACION_INF_14_RETENCION.md) |
 | INF-15 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_INF_15.md) |
 
 ### FE: inventario de estados
@@ -59,7 +61,7 @@ Las secciones históricas se conservan como registro. “Siguiente paso”, “p
 | FE-11 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_09_11.md) |
 | FE-12 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_07_12.md) |
 | FE-13 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_13.md) · `src/Login.tsx` · PR #55 / 74a3710 |
-| FE-14 | Descartada | **Pendiente por instrucción del 29/10; bloqueo de zoom aún presente** | Alcance/decisión pendiente; no se supone implementación. · `src/disableZoom.ts` |
+| FE-14 | Descartada | **Cerrada el 30/11/2026: el zoom queda bloqueado por decisión del propietario** | Alcance/decisión pendiente; no se supone implementación. · `src/disableZoom.ts` |
 | FE-15 | Casilla sin marcar | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_15.md) · `src/ModalDialog.tsx` · PR #62 / 95a08e6 |
 | FE-16 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_16_22.md) · `tests/button-contrast-and-auth-tabs.test.ts` · PR #60 / b9c9df4 |
 | FE-17 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_17.md) · `src/lazyWithRetry.tsx` · PR #56 / d873484 |
@@ -68,7 +70,7 @@ Las secciones históricas se conservan como registro. “Siguiente paso”, “p
 | FE-20 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_20.md) · `src/useSwipeBack.ts` · PR #58 / ff532b5; #59 / 0790e9a |
 | FE-21 | Terminada | **Cerrada 10/11/2026** | [Validación e inventario](VALIDACION_FE_21_BE_17.md): dominio único en el Resumen, Paywall y diálogos. |
 | FE-22 | Terminada | **Incorporado en alcance documentado** | [Validación](VALIDACION_FE_16_22.md) · `tests/button-contrast-and-auth-tabs.test.ts` · PR #60 / b9c9df4 |
-| FE-23 | Terminada | **Incorporado en alcance documentado** | [Regresiones soporte](../../tests/support-whatsapp-button.test.ts) · `tests/support-whatsapp-button.test.ts` · PR #67 / ecba420 |
+| FE-23 | Terminada | **Incorporado; desde el 14/12/2026 el soporte está en Ajustes → Ayuda (PR #170)** | [Regresiones soporte](../../tests/support-whatsapp-button.test.ts) · `tests/support-whatsapp-button.test.ts` · PR #67 / ecba420 |
 | FE-24 | Pendiente | **Publicado 08/11/2026 (PR #89, 61fa83d); con BE-20; aceptación manual 09/11/2026** | Alcance redefinido por el propietario: catálogo fijo de 31 categorías, sin categorías propias del cliente. `src/categoryVisuals.ts` · `src/Icons.tsx` · [diseño](../superpowers/specs/2026-11-07-categorias-ampliadas-design.md) · [plan de implementación](../superpowers/plans/2026-11-07-categorias-ampliadas.md) |
 | FE-25 | Pendiente | **Publicado 05/11/2026; aceptación en Android (06/11) e iPhone instalado (10/11)** | `src/ClientNotices.tsx` · `src/PushNotificationsRow.tsx` · `tests/client-notices.test.ts` · `tests/push-notifications-ui.test.ts` · migraciones 045/046 |
 | FE-26 | Nueva (06/11/2026) | **Publicado 06/11/2026 (PR #83, 8e3d4bc)** | `src/PushPrompt.tsx` · `src/pushPromptRules.ts` · `tests/push-prompt.test.ts`. Invitación con un toque para activar push; a cuentas existentes como novedad. Sin activación automática (los navegadores exigen consentimiento). |

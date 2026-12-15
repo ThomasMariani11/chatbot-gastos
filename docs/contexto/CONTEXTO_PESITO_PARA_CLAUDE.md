@@ -2,11 +2,11 @@
 
 > **Documento de transferencia de contexto.** Describe el producto, la implementación y las decisiones vigentes. No autoriza cambios, despliegues, gastos ni acceso a cuentas.
 >
-> **Fecha:** 06/11/2026, Argentina. **Código publicado y verificado:** `main`, commit `8e3d4bc7dae72a188c8d81077acd2d302a8327e9`, PR #83 (FE-26: invitación a activar notificaciones desde el Resumen). Base anterior: PR #81 (`bb14ace`, FE-25 / NOTIF-01).
+> **Fecha:** 15/12/2026, Argentina. **Código publicado:** `main`, commit `dbf1cb3` (PR #171); `version.json` de GitHub Pages leído ese día con el mismo commit y CI de `main` aprobado.
 >
-> **Observaciones verificadas 06/11:** CI de `main` aprobado (Frontend, Webhook, PostgreSQL, Ensayo de release, Publicar); PWA version.json 8e3d4bc7dae72a188c8d81077acd2d302a8327e9 en GitHub Pages y bundle publicado con la tarjeta FE-26. Sin migraciones nuevas (SQL sigue 001–046) ni despliegue del webhook (sigue v71).
+> **Backend, leído en producción el 15/12/2026 (solo lectura):** SQL **001–065**, webhook **v89 ACTIVE** (verify_jwt=false), bot y cola activos, guardado directo en `on`, las cuatro tareas de cron activas, cupos de IA 100/200 con límite por cliente 15/25, y retención activa a 30 días. Publicación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Última publicación observada". Contrato de release: mínimo 065.
 >
-> **Observaciones verificadas 05/11:** historial productivo 001–046 aplicado (`db push --linked`, solo 045 y 046), webhook v71 ACTIVE (verify_jwt=false), PWA version.json bb14ace67e5e5e5003316d68bf822fafe4f8489a en GitHub Pages. CI aprobado en PR #81 (Frontend, Webhook, PostgreSQL, Ensayo de release). Smoke: POST sin firma, `worker` y `client-push` sin secreto o con secreto incorrecto responden 401. Secretos Edge VAPID_PUBLIC_KEY/PRIVATE_KEY/SUBJECT cargados (sin revelar valores); cron `pesito-client-push` activo; cola v2 habilitada, sin leases activos.
+> **Qué falta:** la única lista de pendientes es la sección **16.2**. Las menciones a "pendiente", "en rama" o "sin publicar" en secciones fechadas o en otros documentos son historia.
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
@@ -15,7 +15,7 @@
 **Estado:** **publicado** (PR #170, PWA 5653343). Solo PWA; sin SQL ni webhook. Pedido del propietario (14/12/2026):
 
 - **Botón de WhatsApp del encabezado:** abre el chat con el bot (`https://wa.me/<whatsapp_bot_phone>`, sin texto prellenado); sin número del bot no se muestra. Antes abría soporte.
-- **Ajustes → Ayuda** (pestaña nueva): botón "Escribir a soporte" (`support_phone`, o el número del bot si falta, con el mensaje de ayuda y el correo de la cuenta) y preguntas frecuentes en `<details>`. Las preguntas sobre guardado al toque y DESHACER se sumaron al activar el guardado directo para todos (rama `docs/publicacion-065`, sin publicar).
+- **Ajustes → Ayuda** (pestaña nueva): botón "Escribir a soporte" (`support_phone`, o el número del bot si falta, con el mensaje de ayuda y el correo de la cuenta) y preguntas frecuentes en `<details>`. Las preguntas sobre guardado al toque y DESHACER se sumaron al activar el guardado directo para todos (PR #171, publicado).
 - **Resumen:** el rótulo "TU RESUMEN" pasa a ser la marca; el saludo es "Hola, {nombre}" sin el emoji 👋. La tarjeta de balance usa el mismo fondo blanco y borde que Gastos e Ingresos.
 - **Marca en dos colores (decisión del propietario):** en todo texto visible de la PWA, "Hormi" va en naranja `--accent` (`#c4420f`) y "Guita" en `--ink`, para asociar el naranja con Hormi. Componente `src/BrandName.tsx` (`<BrandName />`, `withBrand(texto)` para textos de constantes, `onDark` hereda el color sobre fondos de color). También en la pantalla de carga (`index.html` y `Splash.tsx`, clase `hormiguita-splash__hormi`). No aplica a `alt`, `aria-label`, `title`, `<title>`, mensajes de WhatsApp ni correos.
 - **Selector de mes:** `src/MonthPicker.tsx` reemplaza el `<select>`: grilla de 12 meses por año, meses sin datos en gris, futuros sin datos deshabilitados, años limitados al rango con datos; Escape, clic afuera y flechas.
@@ -114,7 +114,11 @@
 
 `docs/operaciones/INCIDENTES.md`: primeros pasos de diagnóstico (solo lectura), interruptores de menor a mayor (pausar un carril de IA, bajar límites, "Respuestas a clientes" en pausa, apagar la recepción), escenarios (bot caído, costo de IA, spam, filtración de credenciales con dónde vive y cómo rotar cada una, cuenta admin comprometida, rollback de PWA/bot/migración, pérdida o exposición de datos) y plantilla de registro. No autoriza acciones en producción.
 
-## Retención del contenido de WhatsApp — activada el 26/11/2026 (tarea 2.7, LEG-06)
+## Retención del contenido de WhatsApp — 30 días desde el 15/12/2026
+
+**Vigente:** `retention_enabled=true` y `retention_days=30` en producción, por decisión del propietario del 15/12/2026 (antes 90; solo configuración, sin migración). Detalle en `docs/operaciones/MONITOREO_Y_RETENCION.md`. El registro que sigue es el de la activación original.
+
+### Activación original — 26/11/2026 (tarea 2.7, LEG-06)
 
 Decisión del propietario: **90 días**. `whatsapp_ops_config.retention_enabled=true` y `retention_days=90` en producción (cambio de configuración autorizado, sin migración). El cron `pesito-whatsapp-retention` (minuto 17) redacta el payload, la interpretación, la respuesta y el error de los mensajes v2 terminados con más de 90 días, sin tocar movimientos, borradores ni pendientes. Al activarla había 0 mensajes elegibles (el más viejo es del 15/10/2026). Detalle en `docs/operaciones/MONITOREO_Y_RETENCION.md`.
 
@@ -220,9 +224,9 @@ Decisión del propietario: **90 días**. `whatsapp_ops_config.retention_enabled=
 - Producción (17/11/2026): TOTP inscripto por el propietario desde la PWA publicada; 052 aplicada; 1 admin y 0 admins sin TOTP verificado.
 - El ensayo de release ejecuta el contrato de renovación con aal2 y comprueba el rechazo con aal1 (`scripts/release-renewal-contract.mjs`).
 
-## Configuración del agente y barrera de Supabase — 06/11/2026 (en rama)
+## Configuración del agente y barrera de Supabase — integrada el 07/11/2026
 
-**Estado:** en rama `chore/claude-config`, **sin integrar en `main`**. Es un cambio interno de herramientas: no altera la PWA, el SQL, el webhook ni producción, y no cambia credenciales ni el vínculo de Supabase.
+**Estado:** **integrada** en `main` por PR #85 (07/11/2026). Es un cambio interno de herramientas: no altera la PWA, el SQL, el webhook ni producción, y no cambia credenciales ni el vínculo de Supabase.
 
 - **Carpeta de trabajo:** las sesiones de Claude Code para Pesito se abren en la raíz de `chatbot-gastos`. Así se cargan desde el inicio `CLAUDE.md`, `.claude/settings.json` y el hook.
   - `CLAUDE.md` y `docs/contexto/TECNOLOGIAS_PESITO.md` quedan versionados.
@@ -277,7 +281,7 @@ Decisiones del propietario (05/11/2026): los avisos llegan **al celular como not
 
 Al cargar múltiples importes para un mismo servicio o concepto en una misma frase (ej. «Gasté 10800 y 11300 en Uber», «10800 y 11300 en Uber» o «5000, 8000 y 10000 en supermercado»), el parser determinista local asignaba «Gasto general» o derivaba a IA, la cual dejaba los primeros importes con «Concepto pendiente» (`missing_fields: ['description']`). Esto bloqueaba la confirmación (`confirm_draft_group` rechaza borradores con campos faltantes) y generaba acumulación de ítems al intentar reenviar el concepto.
 
-**Solución en rama `feat/shared-concept-multi-amount`:**
+**Solución (PR #79):**
 1. En `supabase/functions/whatsapp-webhook/local-movements.ts`:
    - En `parseDeterministicMovements`, cuando una frase compuesta contiene partes con importes y exactamente un concepto explícito para el grupo (sea final o inicial), propaga ese concepto y su categoría a los importes que habían quedado genéricos o pelados.
    - Si no hay ningún concepto explícito y hay importes pelados (ej. «100 y 200»), o si hay múltiples conceptos distintos con importes huérfanos («100 super, 200 nafta y 300»), rechaza determinísticamente para no inventar ni adivinar.
@@ -289,13 +293,13 @@ Al cargar múltiples importes para un mismo servicio o concepto en una misma fra
 
 *Estado:* Publicado y verificado en producción el 03/11/2026. PR #79 integrada en `main` (`641a7a1b64a36337bd85b2983958e828ad079a83`), webhook v69 ACTIVE desplegado en Supabase y verificado con smoke test.
 
-## Corrección en rama: normalización de prefijo móvil argentino en despacho de renovación BE-19 — 03/11/2026
+## Corrección publicada: normalización de prefijo móvil argentino en despacho de renovación BE-19 — 03/11/2026
 
 Durante la prueba de aceptación de BE-19 en producción (caso real de un cliente; identidad omitida), tras aplicar la migración 044 el trabajador tomó la notificación pero la entrega hacia Meta Cloud API falló en 5 intentos consecutivos, quedando en `state = 'failed'` («No se pudo enviar · revisar»).
 
 **Causa raíz:** En `supabase/functions/whatsapp-webhook/index.ts`, `deliverRenewalNotices` invocaba `sendWhatsAppText` con `{ exactRecipient: true }`. En `meta-client.ts`, esta opción desactivaba la resolución de la variante argentina (`to.replace(/^549/, "54")`). Meta Cloud API rechaza llamadas `POST /messages` a destinos argentinos con prefijo `549...` retornando HTTP 400 Bad Request, exigiendo el formato internacional sin el `9` (`54...`). Al impedirse el uso de la variante, cada intento arrojó HTTP 400 hasta agotar los 5 reintentos permitidos.
 
-**Solución en rama `fix/renewal-argentina-recipient-delivery`:**
+**Solución (PR #77):**
 1. En `index.ts`, pasar `sendWhatsAppText` directamente a `deliverRenewalNotices` (igual que en los avisos operacionales y respuestas ordinarias del bot).
 2. En `meta-client.ts`, retirar la opción restrictiva `exactRecipient` asegurando que todo envío pruebe la variante argentina ante un rechazo de Meta.
 3. En `tests/renewal-delivery.test.ts`, verificar que `sendWhatsAppText` intente `54...` si `549...` recibe HTTP 400.
@@ -303,7 +307,9 @@ Durante la prueba de aceptación de BE-19 en producción (caso real de un client
 
 *Estado:* Publicado y verificado en producción el 03/11/2026. PR #77 integrada en `main` (`3bc7b40d0ee2bb19e79ab8af3eb86b4904c977b1`), webhook v68 ACTIVE desplegado, PWA publicada en GitHub Pages. Tras reiniciar el aviso afectado (identificador omitido) en la base de datos, el despachador lo tomó y entregó con éxito en 1 intento (`notice_state: 'sent'`), visualizándose en el panel como «Código enviado».
 
-## Mantenimiento de GitHub Actions — 02/11/2026, PR #9
+## Mantenimiento de GitHub Actions — 02/11/2026, PR #9 (registro histórico)
+
+**Integrada** en `main` el 02/11/2026. Después, la PR #158 (07/12/2026) llevó `actions/setup-node` a 7.2.0. Las versiones vigentes están en `.github/workflows/deploy-pages.yml`.
 
 La actualización de Dependabot cambia únicamente las herramientas del workflow de pruebas y publicación; no incorpora funciones de producto. El propietario autorizó integrar la PR #9 el 02/11. Esta nota acompaña la propuesta: el merge y la publicación se acreditan por separado con la [PR #9](https://github.com/ThomasMariani11/chatbot-gastos/pull/9), su ejecución sobre main y el version.json público.
 
@@ -323,19 +329,21 @@ Se conservan Node de .node-version para la aplicación, Deno fijado, cuatro cont
 
 ## BE-19 publicado — pago confirmado y código nominativo de renovación
 
-**30/10/2026.** Publicado en producción técnica bajo autorización expresa del propietario. PR #74 integrado en `main` (`800e82101a1d4c5269ae32179e7169ed6bd005c3`), SQL 043 aplicado (`001–043`), webhook Edge v67 ACTIVE y PWA publicada en GitHub Pages. [Validación BE-19](../planes/VALIDACION_BE_19.md) y [evidencia](evidencias/BE_19_DESPLIEGUE_2026-10-30.json). Aceptación manual realizada por el propietario el 10/11/2026.
+**30/10/2026.** Publicado en producción técnica bajo autorización expresa del propietario. PR #74 integrado en `main` (`800e82101a1d4c5269ae32179e7169ed6bd005c3`), SQL 043 aplicado (`001–043`), webhook Edge v67 ACTIVE y PWA publicada en GitHub Pages. [Validación BE-19](../planes/VALIDACION_BE_19.md) y [evidencia](../planes/evidencias/BE_19_DESPLIEGUE_2026-10-30.json). Aceptación manual realizada por el propietario el 10/11/2026.
 
 ## Corrección de importes múltiples publicada — 30/10/2026
 
-La prueba manual BE-22 sobre v65 falló en la corrección doble de importes: una guarda local devolvía aclaración antes de la RPC 042. En codex/fix-bulk-amount-corrections se reconoce el mensaje completo con dos o más importes explícitos, sin IA y sin aceptar una parte si otro dato/destino es inválido. Comprobación texto→procesador→SQL y reintento agregada; 1.129 pruebas locales aprobadas. PR #73 integrada en main 7dd418e y cuatro controles CI #290 aprobados, incluido Deno completo en Linux. Tras la aprobación específica del propietario se desplegó Edge v66 ACTIVE desde 7dd418e a las 11:28 Argentina. Los 26 archivos descargados coinciden con el commit; PWA comprobada en 7dd418e. Cola habilitada sin pausa, tres pendientes conservados, perfiles/movimientos y SQL sin cambios; rutas no autorizadas 401. Aceptación cerrada en el alcance probado: el propietario copió ambos importes corregidos (150/250, tercero 303), luego la baja conjunta de 1 y 3 conservando el número 2; confirmó el cierre. Lectura SQL posterior acreditó CANCELAR y RESUMEN procesados, marca de envío del resumen vacío, cero grupos/ítems pendientes del propietario y movimientos definitivos sin cambios. Evidencia: docs/planes/evidencias/BE_22_ACEPTACION_2026-10-30.json. El siguiente bloque BE-19 está implementándose en rama; su publicación sigue pendiente. Evidencia: docs/planes/evidencias/BE_22_IMPORTES_DESPLIEGUE_2026-10-30.json. Ver docs/planes/VALIDACION_BE_22_IMPORTES_MULTIPLES.md.
+La prueba manual BE-22 sobre v65 falló en la corrección doble de importes: una guarda local devolvía aclaración antes de la RPC 042. En codex/fix-bulk-amount-corrections se reconoce el mensaje completo con dos o más importes explícitos, sin IA y sin aceptar una parte si otro dato/destino es inválido. Comprobación texto→procesador→SQL y reintento agregada; 1.129 pruebas locales aprobadas. PR #73 integrada en main 7dd418e y cuatro controles CI #290 aprobados, incluido Deno completo en Linux. Tras la aprobación específica del propietario se desplegó Edge v66 ACTIVE desde 7dd418e a las 11:28 Argentina. Los 26 archivos descargados coinciden con el commit; PWA comprobada en 7dd418e. Cola habilitada sin pausa, tres pendientes conservados, perfiles/movimientos y SQL sin cambios; rutas no autorizadas 401. Aceptación cerrada en el alcance probado: el propietario copió ambos importes corregidos (150/250, tercero 303), luego la baja conjunta de 1 y 3 conservando el número 2; confirmó el cierre. Lectura SQL posterior acreditó CANCELAR y RESUMEN procesados, marca de envío del resumen vacío, cero grupos/ítems pendientes del propietario y movimientos definitivos sin cambios. Evidencia: docs/planes/evidencias/BE_22_ACEPTACION_2026-10-30.json. El bloque siguiente, BE-19, se publicó ese mismo día (PR #74). Evidencia: docs/planes/evidencias/BE_22_IMPORTES_DESPLIEGUE_2026-10-30.json. Ver docs/planes/VALIDACION_BE_22_IMPORTES_MULTIPLES.md.
 
 ## Registro histórico de la publicación inicial — 30/10/2026
 
 Solo 042 aplicada y whatsapp-webhook v65 desplegado desde d2d05df, tras cinco comprobaciones locales y ensayo completo en CI #289 del mismo commit. Texto SQL registrado igual por SHA-256 al original; 26 archivos descargados de Edge iguales al candidato. PWA ya publicada e identidad pública comprobada. Pausa de cola 10:43:54–10:44:43 Argentina; restaurada. Ocho pendientes v1 históricos conservados y cero trabajos activos v2. Ambas rutas no autorizadas respondieron 401.
 
-Perfiles, vencimientos, movimientos, invitaciones y recibos conservaron sus huellas. Proveedores, claves, cupos, costos, roles y decisiones aplazadas sin cambios; retención desactivada. Falta prueba manual de acciones múltiples. Luego se propone BE-19, sin implementar. Ver docs/planes/VALIDACION_RELEASE_042_PRODUCCION.md y su evidencia.
+Perfiles, vencimientos, movimientos, invitaciones y recibos conservaron sus huellas. Proveedores, claves, cupos, costos, roles y decisiones aplazadas sin cambios; retención desactivada en ese momento. La prueba manual de acciones múltiples se cerró ese mismo día y BE-19 se publicó después. Ver docs/planes/VALIDACION_RELEASE_042_PRODUCCION.md y su evidencia.
 
 ## Revisión documental histórica de planes — 29/10/2026
+
+> Estado a esa fecha, ya superado: FE-14 se cerró el 30/11/2026 y la retención está activa. Lo vigente está en 16.2.
 
 Se reconciliaron ambos planes con base funcional ecba420 (PR #67) y migraciones 001–041, separando incorporaciones, pendientes y registros históricos. No se agregan funcionalidades ni se certifica un despliegue. BE-22/042 se conserva como avance posterior del checkout, con publicación productiva **sin verificar en esta tarea**.
 
@@ -380,9 +388,9 @@ El documento no se autogenera ante cualquier edición: su mantenimiento es oblig
 
 ## 1. Producto y objetivos
 
-**Pesito**, también identificado históricamente como **ChatBot Gastos** o `chatbot-gastos`, es una aplicación de finanzas personales que permite registrar y consultar gastos e ingresos desde una web instalable y desde WhatsApp. Los dos canales trabajan sobre la misma base de datos.
+**HormiGuita** (antes **Pesito**; también **ChatBot Gastos** o `chatbot-gastos`) es una aplicación de finanzas personales que permite registrar y consultar gastos e ingresos desde una web instalable y desde WhatsApp. Los dos canales trabajan sobre la misma base de datos.
 
-La propuesta es reducir el esfuerzo de registrar operaciones: escribir un texto, mandar un audio o enviar una foto de un comprobante, revisar lo que entendió el bot y confirmar. La PWA permite cargar/editar directamente y consultar resumen mensual, categorías, presupuesto y cuotas.
+La propuesta es reducir el esfuerzo de registrar operaciones: escribir un texto, mandar un audio o enviar una foto de un comprobante. Una carga simple por texto se guarda al toque; el resto se revisa y se confirma. La PWA permite cargar/editar directamente y consultar resumen mensual, categorías, presupuesto y cuotas.
 
 No es una cuenta bancaria, un procesador de pagos ni un servicio que mueva dinero. Los saldos provienen de los movimientos registrados en Pesito. No hay sincronización bancaria automática acreditada por la implementación revisada.
 
@@ -390,7 +398,7 @@ No es una cuenta bancaria, un procesador de pagos ni un servicio que mueva diner
 
 - Registrar gastos e ingresos con poca fricción.
 - Admitir uno o varios movimientos en un mensaje o en varios mensajes seguidos.
-- Revisar y corregir lo interpretado por WhatsApp antes de guardarlo.
+- Guardar al toque lo simple (con DESHACER) y revisar antes de guardar lo interpretado por IA, los audios, las fotos y las listas.
 - Consultar balance, presupuesto, categorías y cuotas por mes.
 - Separar pesos argentinos y dólares estadounidenses.
 - Ofrecer una experiencia móvil clara, amigable y en español con voseo argentino.
@@ -424,9 +432,9 @@ El propietario es Thomas. La comprobación agregada del bloque de alta encontró
 1. **Costo adicional objetivo: USD 0** en la beta. No activar planes ni facturación por iniciativa del asistente.
 2. El bot usa el **número de prueba de Meta**, según la última revisión documentada. No cambiarlo a un número propio sin revisar autorización y costos.
 3. Groq es la vía de IA de la beta. No cambiar proveedores, modelos, claves o cupos sin acordarlo.
-4. **Hosting y cabeceras HTTP pendientes de INF-13: etapa final**. Conservar la CSP actual.
+4. **Hosting y cabeceras HTTP pendientes de INF-13: al lanzar**, junto con el dominio propio. Conservar la CSP actual.
 5. **Backups INF-08: aplazados al final**. No reactivar la preparación Google Cloud/Drive ni presentarla como backup cloud operativo.
-6. **Retención 30/90: preparada pero desactivada**. No habilitar purgas sin autorización específica.
+6. **Retención activa:** 30 días para el contenido de los mensajes y 90 para métricas y avisos (ver 13.3). No cambiar plazos ni ejecutar limpiezas a mano sin autorización específica.
 7. Ensayos ficticios y aislados. No inyectar fallos ni enviar pruebas a clientes reales sin autorización.
 8. No modificar movimientos confirmados, vencimientos históricos o códigos consumidos como atajo para resolver un problema.
 9. Publicar PWA, aplicar migraciones y desplegar webhook son operaciones distintas.
@@ -438,7 +446,9 @@ El propietario es Thomas. La comprobación agregada del bloque de alta encontró
 - Registro con nombre, apellido, correo, contraseña, repetición de contraseña e invitación.
 - Validación orientativa del código mientras se escribe, con espera breve y control de respuestas antiguas.
 - Una respuesta de un código anterior no debe pintar como válido el código nuevo; las solicitudes superadas se cancelan.
-- Ingreso con correo/contraseña o enlace de acceso por correo —magic link/OTP de Supabase—.
+- Ingreso con correo y contraseña. El ingreso con enlace por correo se quitó el 19/11/2026 (PR #117).
+- Recuperación de contraseña con un código que llega por correo.
+- Contraseña de al menos 8 caracteres, con mayúsculas, minúsculas y números (`src/passwordPolicy.ts`, igual que en Supabase Auth). El alta exige confirmar el correo.
 - Estados visibles para carga de sesión, carga del perfil y errores.
 - Alta Auth/perfil/configuración/categorías/invitación atómica mediante SQL; no depende de una segunda escritura de perfil que deba completar el navegador.
 - Ante una respuesta de red perdida, conserva el formulario y orienta a comprobar acceso/correo antes de repetir con otra invitación.
@@ -453,22 +463,24 @@ Confirmación y entrega de correo dependen de la configuración de Auth y del se
 | Inicio / Resumen | `#resumen`. |
 | Movimientos | `#movimientos`. |
 | Cuotas | `#cuotas`. |
-| Ajustes | `#settings`. |
-| Administración | `#admin`, con rol autorizado. |
+| Ajustes | `#settings`; lista de secciones (ver 3.6). |
+| Administración | `#admin`, con rol autorizado y segundo factor (TOTP). |
 
 Se usan estado React, hashes e historial del navegador. No es una app basada en React Router o Next.js. Incluye navegación inferior móvil, accesos de escritorio y gestos para volver en los flujos correspondientes.
 
-**Barra lateral de escritorio (en rama `fix/aviso-y-estado-bot`, 07/11/2026):** muestra dos líneas independientes.
+**Barra lateral de escritorio (PR #88, 07/11/2026):** muestra dos líneas independientes.
 - **Bot:** estado global, según `system_config.bot_active`, con la misma regla que el panel admin y las RPC: solo `"false"` lo pausa. Muestra "Bot funcionando" o "Bot en pausa".
 - **WhatsApp:** vínculo de la cuenta, según `whatsapp_links.status` y `app_settings.whatsapp_responses_enabled`. Muestra "WhatsApp vinculado" (con respuestas activadas o desactivadas) o "WhatsApp sin vincular".
 
 `bot_active` se lee en la misma consulta de `system_config` que los teléfonos (sin consultas nuevas), con caché de 2 minutos. Antes, una sola línea decía "Bot habilitado · WhatsApp activo" a partir del vínculo de la cuenta. Configuración sigue mostrando el número desde `profiles.phone_number`; el vínculo real (040) actualiza ambos datos.
 
-**Avisos tras guardar (misma rama):** "Movimiento guardado." y los demás avisos de éxito se ocultan solos a los 5 s y al cambiar de sección (`src/entryNotice.ts`). Los errores siguen visibles hasta el próximo intento.
+**Avisos tras guardar (PR #88):** "Movimiento guardado." y los demás avisos de éxito se ocultan solos a los 5 s y al cambiar de sección (`src/entryNotice.ts`). Los errores siguen visibles hasta el próximo intento.
 
 ### 3.3. Resumen mensual
 
-- Saludo por nombre y selección del mes.
+- Saludo por nombre y selección del mes con una grilla por año (`src/MonthPicker.tsx`).
+- Tarjeta de cierre del mes anterior, los días 1 a 7.
+- Avisos de vencimiento y de días sin registrar, e invitación a activar notificaciones.
 - Selector **ARS / USD**.
 - Totales de gastos, ingresos y balance del período en esa moneda.
 - Presupuesto mensual en ARS y seguimiento del consumo.
@@ -476,7 +488,7 @@ Se usan estado React, hashes e historial del navegador. No es una app basada en 
 - Gráfico de gastos por categoría y detalle ampliado.
 - Últimos movimientos del mes y acceso a la lista completa.
 - Próximas cuotas calculadas con registros realmente existentes.
-- Accesos a cargar, Ajustes, instalación/vinculación y administración si corresponde.
+- Accesos a cargar, Ajustes, instalación/vinculación, chat con el bot y administración si corresponde.
 - Estados de carga, vacío, error y refresco; al cambiar de mes no debe presentar cifras viejas como datos del mes nuevo.
 
 **Semántica:** balance mensual = ingresos menos gastos de la misma moneda. Presupuesto restante = presupuesto ARS menos gastos ARS. No equivale al saldo real de una cuenta bancaria ni integra una conversión de USD.
@@ -511,40 +523,36 @@ El formulario manual guarda desde la PWA. No exige la revisión conversacional d
 
 ### 3.6. Ajustes
 
-- Estado/vencimiento de membresía o acceso sin vencimiento.
-- Abrir conversación para renovar por WhatsApp.
-- Canjear invitación/renovación.
-- Editar nombre y apellido.
-- Conservar el borrador de nombre al navegar y ante refrescos del perfil.
-- Detectar conflictos entre edición local y datos remotos y permitir decidir qué conservar.
-- Cerrar sesión mediante confirmación.
-- Solicitar código de vínculo y abrir WhatsApp con `VINCULAR <código>` preparado; el usuario debe enviarlo.
-- Abrir chat y pausar/reanudar respuestas automáticas para su cuenta.
-- Instalar la PWA o ver instrucciones según navegador.
-- Acceder al panel de control si el rol lo permite.
+Lista de secciones al estilo iOS (PR #160) con cinco entradas; el administrador ve además **Panel de Control** (PR #161).
+
+- **Cuenta:** estado y vencimiento de la membresía, renovación por WhatsApp, canje de código, nombre y apellido, e instalación de la PWA.
+- **WhatsApp:** número vinculado, código de vínculo con `VINCULAR <código>` preparado (lo envía el usuario), abrir el chat y pausar o reanudar las respuestas.
+- **Avisos:** notificaciones push en el dispositivo, recordatorios para registrar movimientos y resumen del mes.
+- **Privacidad ("Tus datos"):** exportar los movimientos a CSV y borrar la cuenta.
+- **Ayuda:** contacto con soporte y preguntas frecuentes.
+
+El borrador de nombre se conserva al navegar y ante refrescos del perfil; si hay conflicto con datos remotos, la persona decide qué conservar. Cerrar sesión pide confirmación y da de baja las notificaciones del dispositivo.
 
 Los campos históricos de autorización de mensajes pagos o fecha de corte no constituyen un bloqueo universal de facturación.
 
 ### 3.7. Soporte por WhatsApp
 
-FE-23 / PR #67 agrega un **icono de WhatsApp en la barra superior del Dashboard**, con etiqueta accesible y foco visible.
+Desde el 14/12/2026 (PR #170) el soporte está en **Ajustes → Ayuda**, y el ícono de WhatsApp del encabezado abre el chat con el bot. Reemplaza el diseño de FE-23 / PR #67, que ponía el soporte en el encabezado.
 
-- Usa `support_phone` de `system_config`, con respaldo en el número del bot.
-- Sanitiza el teléfono y construye un enlace `wa.me` con texto inicial de ayuda.
-- El enlace externo usa `noopener noreferrer`.
-- Abre una conversación; no manda automáticamente el mensaje.
-- El propietario excluyó agregar este mismo icono nuevo en Ajustes. Los enlaces de renovación/chat ya existentes allí son otra funcionalidad.
+- Soporte usa `support_phone` de `system_config`, con respaldo en el número del bot, y un texto inicial con el correo de la cuenta.
+- El ícono del encabezado usa el número del bot, sin texto; sin número no se muestra.
+- Los teléfonos se sanitizan para armar el enlace `wa.me`. Abrir una conversación no manda ningún mensaje.
 
-### 3.8. Catálogo base de categorías
+### 3.8. Catálogo de categorías
 
-El alta inicial prepara 16 categorías separadas por tipo:
+Catálogo fijo e igual para todas las cuentas: **31 categorías** (FE-24 / BE-20, migración 047). El cliente no crea, renombra ni borra categorías, por decisión del propietario.
 
-| Tipo | Categorías iniciales |
+| Tipo | Categorías |
 | --- | --- |
-| Gasto | Alimentación, Transporte, Vivienda, Servicios, Salud, Educación, Ocio, Compras, Impuestos, Deudas, Otros. |
-| Ingreso | Sueldo, Freelance, Ventas, Rendimientos, Otros. |
+| Gasto (22) | Alimentación, Transporte, Vivienda, Servicios, Salud, Educación, Ocio, Compras, Impuestos, Deudas, Otros, Restaurantes y delivery, Suscripciones, Auto, Hogar, Tecnología, Cuidado personal, Deporte, Mascotas, Hijos, Viajes, Regalos y donaciones. |
+| Ingreso (9) | Sueldo, Freelance, Ventas, Rendimientos, Otros, Alquileres, Reintegros, Regalos, Jubilación y asignaciones. |
 
-Tienen identidad, propietario, color, icono y estado activo. Seleccionar o clasificar con estas categorías no equivale a disponer de una pantalla completa de creación de categorías personalizadas; esa ampliación está pendiente.
+Color e ícono salen del nombre (`src/categoryVisuals.ts`, `src/Icons.tsx`). Detalle en 16.3.
 
 ## 4. Cuotas y reglas financieras
 
@@ -596,17 +604,19 @@ Se suman y cuentan las cuotas existentes programadas desde el corte:
 ### 5.1. Vincular teléfono y cuenta
 
 1. Desde una sesión autorizada se solicita código al backend.
-2. Se generan seis dígitos y se guarda su hash, con diez minutos de vigencia.
+2. Se genera un código `XXXX-XXXX-XXXX` y se guarda su hash, con diez minutos de vigencia (SEC-01, migración 054).
 3. La PWA prepara `VINCULAR <código>` y abre el chat.
 4. El usuario envía el comando.
 5. El backend valida código, expiración, acceso, intentos y concurrencia.
 6. El vínculo y los cambios de propietario se aplican atómicamente.
 
-040 agrega protección de intentos fallidos. El código no se consume si el vínculo falla por un conflicto transitorio. Invitación de membresía y código de vínculo son cosas diferentes.
+040 agrega protección de intentos fallidos y 054 reemplaza el código de seis dígitos, que ya no se acepta. Vincular o desvincular genera un aviso push al dueño de la cuenta. El código no se consume si el vínculo falla por un conflicto transitorio. Invitación de membresía y código de vínculo son cosas diferentes.
 
 ### 5.2. Entradas y propuesta
 
-Acepta textos, audios y fotos; uno o varios gastos, ingresos o ambos; varios mensajes rápidos y combinaciones de formatos.
+Acepta textos, audios y fotos; uno o varios gastos, ingresos o ambos; varios mensajes rápidos y combinaciones de formatos. Con una foto solo se cargan gastos: no puede confirmar, cancelar ni corregir (SEC-05).
+
+**Guardado directo (064, activo para todas las cuentas desde el 14/12/2026):** un solo movimiento simple que entiende el parser local ("Café 2500") se guarda sin lista ni CONFIRMAR, y la respuesta ofrece DESHACER. Criterio exacto en "Guardado directo y DESHACER", al comienzo del documento. Audio, foto, IA, varios movimientos, cuotas o datos faltantes siguen con lista y CONFIRMAR. Si hay presupuesto del mes, la respuesta agrega cuánto queda (065).
 
 Ejemplo ficticio:
 
@@ -614,7 +624,7 @@ Ejemplo ficticio:
 Gasté 15000 en supermercado, 4000 en nafta y cobré 80000 por diseño.
 ```
 
-Respuesta conceptual:
+Respuesta conceptual de una lista (el formato actual está en 16.4):
 
 ```text
 Tenés 3 movimientos para revisar:
@@ -647,14 +657,16 @@ Conceptos breves: “Supermercado”, no toda la frase original con importe y me
 | --- | --- |
 | `RESUMEN`, `pendientes`, `ver lista` | Lista pendiente; no es el balance mensual. |
 | `CONFIRMAR` | Guarda la versión revisada si satisface las guardas. |
+| `DESHACER` | Anula el último guardado directo, hasta 24 horas después. |
 | `sí`, `ok`, `dale`, `listo` | Alias de confirmación, con las mismas guardas. |
 | `CANCELAR`, `no`, `cancelar todo` | Descarta el borrador según su estado. |
 | `El 2 fue de 5000` | Corrige el importe del ítem 2; no crea otro gasto. |
+| `El 2 es ingreso` | Cambia el tipo entre gasto e ingreso. |
 | `El 1 fue farmacia` | Corrección de concepto; si resulta ambigua pide aclaración. |
 | `Quitá el 2`, `sacame el 2` | Quita ese ítem sin cambiar los otros números. |
 | `Cancela el 5 y el 6`, `Cancela 4.5.6`, `Quitá el 2 y el 3` | Bajas múltiples atómicas sin desfasar números (BE-22, migración 042). |
 | `Cancela el 6` | Reconocido como comando/intención de baja; no se convierte en gasto de $6 (BE-22). |
-| `El 1: es comida \n El 2: gaseosa` | Correcciones múltiples multilínea interpretadas en lote por IA (BE-22). |
+| `El 1: es comida \n El 2: gaseosa` | Correcciones múltiples en un mensaje; se aplican todas o ninguna (061). |
 | `RETOMAR` | Resuelve continuar una lista antigua. |
 | `DESCARTAR` | Resuelve descartar la lista antigua y libera el mensaje nuevo según el flujo. |
 | `hola`, `ayuda`, `comandos` | Ayuda de uso. |
@@ -682,7 +694,7 @@ Una consulta explícita con cifras no es un gasto. Un gasto que dice “transfer
 
 ### 6.1. Qué tipo de sistema es
 
-Combina parsers deterministas, prompts/esquemas, proveedores externos, normalización y persistencia SQL. No tiene acreditados modelo propio entrenado, fine-tuning, base vectorial un agente autónomo general que decida negocios.
+Combina parsers deterministas, prompts/esquemas, proveedores externos, normalización y persistencia SQL. No tiene acreditados modelo propio entrenado, fine-tuning, base vectorial ni un agente autónomo general que decida negocios.
 
 “Local” significa reglas del servidor sin llamada a IA; no significa que el mensaje de WhatsApp se procese enteramente en el celular.
 
@@ -712,14 +724,16 @@ Son nombres configurados, no una certificación de catálogo/disponibilidad actu
 - No describir Google como respaldo gratuito automático operativo.
 - Ciertos textos pueden recuperarse por una regla determinista segura; si no, se pide texto/aclaración.
 
-### 6.4. Cuotas propias de Pesito
+### 6.4. Cupos propios de IA
 
-| Recurso | Cupo diario compartido |
-| --- | ---: |
-| Extracciones complejas/fotos vía Qwen | 100. |
-| Transcripciones vía Whisper | 200. |
+Valores leídos en producción el 15/12/2026. Se editan desde el panel, así que manda lo que muestre el panel.
 
-- Compartidos entre usuarios, no por persona.
+| Recurso | Cupo diario compartido | Límite diario por cliente |
+| --- | ---: | ---: |
+| Extracciones complejas/fotos vía Qwen | 100 | 15 |
+| Transcripciones vía Whisper | 200 | 25 |
+
+- El cupo compartido es de todos los usuarios; el límite por cliente evita que uno lo agote (SEC-04). El administrador está exento del límite por cliente.
 - Reinicio a medianoche de Argentina.
 - Avisos en el panel al 75% y 90%.
 - Reserva SQL antes de HTTP; los fallos pueden consumir reserva de forma conservadora.
@@ -757,6 +771,8 @@ Existieron incidentes históricos de Gemini con 503 y esperas; motivaron límite
 | Intento de mensaje | 60 segundos compartidos. |
 | Supabase/RPC | 5 segundos por petición. |
 | Envío WhatsApp | 10 segundos compartidos. |
+| Mensajes por número vinculado | 20 por minuto (SEC-06). |
+| Mensajes por número no vinculado | 5 por minuto y 30 en 24 horas. |
 | Actores en paralelo | Máximo 2. |
 | Ventana para iniciar trabajos | 45 segundos por invocación. |
 
@@ -771,9 +787,11 @@ Se controlan bytes realmente recibidos, no solo Content-Length. Un MIME admitido
 | Pestaña | Funcionalidades |
 | --- | --- |
 | Clientes | Lista, búsqueda/filtros, estado, vencimiento, métricas de activos/próximos a vencer, extensión/renovación y pausa/reactivación. |
-| Invitaciones | Generar, listar, copiar y gestionar códigos con duración/estado; eliminar según el flujo permitido. |
-| Bot | Cola, procesamiento, revisión manual, incidentes, métricas, cupo IA y avisos técnicos. |
+| Invitaciones | Generar en el servidor (vencen a los 7 días sin usar), listar, copiar y anular códigos. |
+| Bot | Cola, procesamiento, revisión manual, incidentes, métricas, cupo de IA (global y por cliente, editable), avisos técnicos y errores de la app. |
 | Ajustes | Número del bot, soporte y alias/instrucciones de pago según controles disponibles. |
+
+El panel exige el segundo factor (TOTP) del administrador: las RPC rechazan una sesión `aal1` (SEC-03, migración 052).
 
 Clientes e invitaciones: **20 filas por página** en presentación. La configuración relacionada se reúne en una consulta a `system_config`.
 
@@ -859,11 +877,13 @@ Cambiar solo React o solo el parser puede romper una regla coordinada con SQL. H
 - `index.ts`: HTTP, firmas, dependencias, workers y rutas auxiliares.
 - `queue.ts`: leases, checkpoint, aplicación, finalización y recuperación.
 - `processor.ts`: preparación y decisión del mensaje.
-- `renewals.ts` (BE-19 en rama): comando explícito, recibo de pago y envío de outbox; sin IA ni nuevas rutas HTTP. Usa el trabajador y recuperación existentes.
-- `src/SubscriptionPayments.tsx` / `paymentRenewals.ts` (en rama): solicitudes paginadas, confirmación del pago y despertar posterior al commit.
+- `renewals.ts` (BE-19): comando explícito, recibo de pago y envío de outbox; sin IA ni nuevas rutas HTTP. Usa el trabajador y recuperación existentes.
+- `src/SubscriptionPayments.tsx` / `src/paymentRenewals.ts` (PWA): solicitudes paginadas, confirmación del pago y despertar posterior al commit.
 - `context-repository.ts`: vínculo, identidad, perfil y configuración/contexto.
 - `meta-client.ts`: Meta, firma, envío y descarga de media.
 - `gemini.ts` / `groq.ts`: adaptadores y esquemas de IA.
+- `client-push.ts` / `web-push.ts`: despacho y cifrado de notificaciones push.
+- `link-code.ts`, `category-rules.ts`, `bot-messages.ts`, `monthly-summary.ts`, `secrets.ts`: código de vínculo, palabras clave de categorías, textos del bot, resumen mensual y comparación segura de secretos.
 - `helpers.ts`: fachada compatible con contratos/imports previos.
 - Módulos específicos de comandos, parser, montos hablados, descripciones, correcciones, faltantes, resumen, métricas y fallos.
 
@@ -885,7 +905,11 @@ Las lecturas de contexto independientes se paralelizan. Las claves comerciales d
 | Recibos PWA | `pwa_entry_requests`, `installment_plan_requests` | Altas/planes idempotentes. |
 | Recibos de renovación | `admin_subscription_requests` | Ajustes administrativos existentes. |
 | Pagos con código (043, publicado) | `subscription_renewal_requests`, `subscription_renewal_notices`; `invitation_codes.renewal_user_id` | Solicitud, pago, destinatario, código y entrega duradera. Sin acceso directo de clientes/backend por tablas; RPC autorizadas. |
-| IA | `ai_quota_policy`, `ai_quota_days`, `ai_quota_reservations` | Política, contador y reserva previa a HTTP. |
+| IA | `ai_quota_policy`, `ai_quota_days`, `ai_quota_user_days`, `ai_quota_reservations` | Política, contadores global y por cliente, y reserva previa a HTTP. |
+| Guardado directo | `whatsapp_direct_saves` | Registro para DESHACER (064). |
+| Notificaciones push | `push_subscriptions`, `client_notifications` | Dispositivos suscriptos y bandeja idempotente (046). |
+| Auditoría y bajas | `admin_audit_log`, `payment_archive`, `client_error_reports` | Cambios de administración, pagos disociados de cuentas borradas y errores de la app. |
+| Reclasificación | `category_reclass_rules`, `category_reclass_log` | Reglas y registro reversible (048). |
 | Operación | `whatsapp_ops_config`, `whatsapp_ops_metrics`, `whatsapp_ops_alerts`, `whatsapp_ops_notifications` | Incidentes, métricas y avisos técnicos. |
 
 ### 9.2. Campos y estados importantes
@@ -903,8 +927,8 @@ Contadores, alertas y filas de revisión no son movimientos financieros.
 | Grupo | Funciones |
 | --- | --- |
 | Acceso | `has_active_subscription`, `is_admin`, `check_invitation_code`. |
-| Alta | `bootstrap_user` como trigger de Auth, no RPC pública de reparación. |
-| Membresía | `redeem_invitation_code`, `admin_renew_subscription` y puente privado de identidad. |
+| Alta y baja | `bootstrap_user` como trigger de Auth, no RPC pública de reparación; `delete_my_account`. |
+| Membresía | `redeem_invitation_code`, `admin_create_invitation_code`, `admin_renew_subscription` y puente privado de identidad. |
 | Vínculo | `request_whatsapp_link_code`; aplicación durable de vinculación. |
 | PWA | `submit_pwa_entry`. |
 | Planes | `get_installment_plan`, `mutate_installment_plan`. |
@@ -912,7 +936,10 @@ Contadores, alertas y filas de revisión no son movimientos financieros.
 | Cola | `enqueue_whatsapp_messages`, `claim_whatsapp_actor`, `next_whatsapp_job`, `checkpoint_whatsapp_job`, `apply_whatsapp_job`, `finish_whatsapp_job`, `fail_whatsapp_job`. |
 | Worker/resumen | `whatsapp_summary_snapshot`, `mark_whatsapp_summary_sent`, `release_whatsapp_actor`, `due_whatsapp_actors`. |
 | Finanzas | `whatsapp_monthly_summary`, `monthly_summary`. |
-| IA | `reserve_whatsapp_ai_quota`, `whatsapp_ai_quota_dashboard`. |
+| IA | `reserve_whatsapp_ai_quota`, `whatsapp_ai_quota_dashboard`, `admin_update_ai_quota_policy`. |
+| Guardado directo | `whatsapp_direct_action`, `whatsapp_direct_save_enabled`, `whatsapp_budget_line`, `whatsapp_group_budget_line` (auxiliares internas). |
+| Push | `save_push_subscription`, `delete_push_subscription`, `enqueue_client_notifications`, `claim_client_notifications`, `finish_client_notification`, `dispatch_client_push`. |
+| Errores de la app | `report_client_error`, `client_error_summary`. |
 | Operación | `whatsapp_ops_dashboard`, `whatsapp_ops_issue_details`, `configure_whatsapp_ops_alerts`, `acknowledge_whatsapp_ops_alert`, `prune_whatsapp_ops_content`. |
 
 Consultar firma y permisos en la última migración que redefine cada función. Que figure aquí no significa que todos los roles puedan ejecutarla.
@@ -924,6 +951,7 @@ Consultar firma y permisos en la última migración que redefine cada función. 
 | `GET /functions/v1/whatsapp-webhook` | Handshake Meta con verify token. |
 | `POST /functions/v1/whatsapp-webhook` | Firma HMAC sobre cuerpo original. |
 | `POST ...?action=worker` | Worker privado, exige su secreto. |
+| `POST ...?action=client-push` | Despacho de notificaciones push; exige el mismo secreto. |
 | `POST ...?action=test-send` | Envío administrativo controlado; no ruta pública libre. |
 
 Se despliega `verify_jwt=false` porque Meta no envía JWT de Supabase. **No significa sin autenticación:** cada vía tiene su protección propia.
@@ -1010,7 +1038,8 @@ Meta puede aceptar un envío y perderse el acuse. La protección de escritura no
 - Categoría, plan y movimiento deben pertenecer a la identidad autorizada.
 - La firma de Meta se verifica sobre el cuerpo original.
 - Gemini recibe la clave en header, no en la URL.
-- Ocultar el panel en React no sustituye permisos del servidor.
+- Ocultar el panel en React no sustituye permisos del servidor; `is_admin()` exige además una sesión con segundo factor.
+- El repositorio de GitHub es público: no incluir datos personales ni detalles de hallazgos de seguridad abiertos.
 
 ### 11.2. Logs versus persistencia
 
@@ -1047,7 +1076,7 @@ La cola conserva contenido necesario para procesar y recuperar. “Sin texto en 
 ### 12.2. Actualización protegida
 
 - Consulta de versión publicada y coordinación de SW.
-- Aviso de nueva versión y actualización explícita.
+- Actualización automática en un momento seguro (PR #151): al abrir o volver a la app antes de tocarla, o tras 1 minuto sin uso. El aviso con botón aparece solo si en 30 minutos no hubo un momento seguro.
 - No recargar sobre un formulario activo sin protección.
 - Bloqueadores para borradores, guardados, modales y flujos pendientes.
 - Borrador de Ajustes conservado al navegar dentro de la sesión.
@@ -1081,15 +1110,16 @@ No inferir infraestructura contratada de Prometheus, Grafana, Sentry u otra plat
 
 - Recuperación de cola: programación por minuto en su migración.
 - Observación de salud: programación por minuto.
-- Limpieza operativa: job/función preparados, sujetos al flag de habilitación.
+- Retención (`pesito-whatsapp-retention`, minuto 17 de cada hora): activa desde el 26/11/2026.
+- Notificaciones push (`pesito-client-push`, minuto 7 de cada hora): vencimiento, recordatorios de registro, resumen del mes y avisos de vínculo.
 
-No cada tick implica una invocación Edge con trabajo. Estos cron no son recordatorios comerciales a clientes.
+No cada tick implica una invocación Edge con trabajo.
 
 ### 13.3. Retención
 
-Preparada una política 30/90: retirar contenido original de mensajes terminados después de 30 días y métricas/avisos terminados después de 90, preservando movimientos, pendientes y datos necesarios para deduplicar según contrato.
+**Activa en producción.** Retira el contenido original de los mensajes terminados después de **30 días** (desde el 15/12/2026; antes 90) y las métricas y avisos terminados después de 90. Preserva movimientos, borradores, pendientes y los datos necesarios para deduplicar, incluido el número de teléfono. Corre cada hora, de a 500 mensajes.
 
-**Debe permanecer desactivada.** No activar ni purgar por este documento. Deshabilitar después no recupera contenido retirado.
+El contenido retirado no se recupera, aunque se desactive después. Cambiar plazos o ejecutar la limpieza a mano requiere autorización específica. Estado y evidencia en `docs/operaciones/MONITOREO_Y_RETENCION.md`.
 
 ### 13.4. Backups
 
@@ -1124,6 +1154,7 @@ Usar `npm ci`; no regenerar lockfile sin razón.
 | Meta | `META_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_GRAPH_API_VERSION`. |
 | Worker | `WHATSAPP_WORKER_SECRET` y transporte privado de recuperación. |
 | IA | `GROQ_API_KEY`, `GEMINI_API_KEY`, según gate y selección ya descritos. |
+| Push | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; la pública también en `config/environments.json`. |
 
 Local exige loopback y configuración explícita; no hereda producción silenciosamente. No copiar `.env` ni credenciales como contexto para otro asistente.
 
@@ -1138,6 +1169,9 @@ npm test
 npm run test:sql
 npm run test:release:guards
 npm run build
+
+# Qué haría el bot con cada frase, sin red ni base:
+npm run probar:frases
 
 # Requiere PostgreSQL y variables del ensayo local descartable:
 npm run test:concurrency
@@ -1165,7 +1199,7 @@ Los ensayos rechazan destinos remotos. No quitar guardas para conectarlos a prod
 
 ### 14.4. CI/CD
 
-Las cinco acciones de GitHub mantenidas por Dependabot se actualizan en PR #9; versiones y evidencia previa se detallan al comienzo del documento. El runtime interno de esas herramientas es independiente del Node fijado para compilar/probar Pesito. Se conserva el workflow de publicación desde main con sus cuatro controles.
+Dependabot mantiene las acciones de GitHub, fijadas por SHA. El runtime interno de esas herramientas es independiente del Node fijado para compilar y probar la app.
 
 `.github/workflows/deploy-pages.yml` ejecuta:
 
@@ -1180,7 +1214,7 @@ El quinto job, **Publicar**, publica Pages desde `main` cuando corresponde y apr
 
 ### 14.5. Cobertura
 
-Tests de UI/dominio con Vitest/jsdom, SQL real con PGlite, carreras PostgreSQL y Supabase completo local. Las revisiones recientes superan las mil pruebas; el total cambia y no garantiza ausencia de fallos.
+Tests de UI/dominio con Vitest/jsdom, SQL real con PGlite, carreras PostgreSQL y Supabase completo local. Al 15/12/2026: 117 archivos y 1.930 pruebas de `npm test`, todas aprobadas en local; el total cambia y no garantiza ausencia de fallos.
 
 Hay casos de RLS/propiedad, monedas/centavos, cuotas, triggers fallidos/rollback, reintentos, confirmaciones simultáneas, listas viejas, 20+1, respuestas perdidas, multimedia/timeouts, componentes reales y proveedores simulados.
 
@@ -1197,8 +1231,10 @@ No es cobertura 100%, auditoría universal ni todos los teléfonos. FE-21/BE-17 
 7. Verificar fuentes/ACL, historial, versión pública/SW/bundle y salud.
 8. Conservar un runtime de rollback compatible con el esquema expandido y las guardas vigentes.
 
-**Contrato candidato 044 (fix despacho renovación BE-19):** mínimo 044, rollback fijado en c12657269abb06755d00fa1969dc49bc34e9b410 (mínimo 043), conservando 044. Corrige el bloqueo en claim_subscription_renewal_notice por emisor null en ops_config mediante sincronización desde system_config.whatsapp_bot_phone y fallback defensivo.
-**Contrato BE-19 previo (043):** mínimo 043, rollback fijado en 7dd418e367a797e8406c6cfe1acedeeba22c5258 (mínimo 042). El arnés añade pago/código/canje con datos ficticios y concurrencia; compatibilidad del stack completo pendiente de acreditar en CI. El runtime anterior no despacha esta nueva bandeja: preservarla y usar una corrección hacia adelante para recuperar entregas, sin copiar/reinterpretar mensajes ni restaurar SQL. Ver DEPLOY_Y_ROLLBACK.md y VALIDACION_BE_19.md.
+**Contrato vigente (14/12/2026):** mínimo **065**, rollback `f7278e6` (mínimo 062), según `config/environments.json`. Los contratos que siguen son históricos; el detalle de todos está en `DEPLOY_Y_ROLLBACK.md`.
+
+**Contrato histórico 044 (fix despacho renovación BE-19):** mínimo 044, rollback fijado en c12657269abb06755d00fa1969dc49bc34e9b410 (mínimo 043), conservando 044. Corrige el bloqueo en claim_subscription_renewal_notice por emisor null en ops_config mediante sincronización desde system_config.whatsapp_bot_phone y fallback defensivo.
+**Contrato histórico 043 (BE-19):** mínimo 043, rollback fijado en 7dd418e367a797e8406c6cfe1acedeeba22c5258 (mínimo 042). El arnés añade pago/código/canje con datos ficticios y concurrencia; compatibilidad del stack completo pendiente de acreditar en CI. El runtime anterior no despacha esta nueva bandeja: preservarla y usar una corrección hacia adelante para recuperar entregas, sin copiar/reinterpretar mensajes ni restaurar SQL. Ver DEPLOY_Y_ROLLBACK.md y VALIDACION_BE_19.md.
 
 **Contrato histórico incorporado (PR #71; publicado 30/10/2026):** candidato mínimo 042 por las operaciones múltiples de BE-22; rollback fijado en ecba42024d413ef05a2a4d1abeb04bdbb97e869e, mínimo 041. Ambos mínimos se contrastan con inventarios completos y SQL compartido sin modificar. El arnés exige tres filas: rollback sobre 041, candidato sobre 042 y rollback conservando la base 042. Incluye RPC reales, reintentos de envío sin reinterpretar/duplicar y controles de errores seguros/expiración. La matriz completa aprobó en CI #285/PR #71 sobre el código 3690a92: rollback sobre 041, candidato sobre 042 y rollback conservando 042. Ver `docs/planes/VALIDACION_CONTRATO_RELEASE_041_042.md` y su evidencia saneada. Un manifiesto o un mínimo numérico no certifica compatibilidad por sí solo; el CI tampoco acredita una publicación o el estado de producción. Antes de volver a un runtime anterior se exige quietud; no se promete compatibilidad de checkpoints múltiples BE-22 en vuelo. La tarea original del contrato no modificó producción. En la operación autorizada del 30/10 se aplicó 042 y se publicó v65 sin cambiar archivos de migraciones previas; PWA verificada en d2d05df. El rollback sigue acreditado por ensayo aislado, no por ejecución productiva.
 
@@ -1210,18 +1246,19 @@ No afirmar que ya hay:
 - Checkout, cobros recurrentes o pasarela de pago integrada.
 - Cotizaciones, conversión automática o monedas fuera de ARS/USD.
 - Contabilidad fiscal o declaraciones impositivas.
-- Exportación general de usuario a PDF/CSV/Excel, salvo un flujo futuro implementado y probado.
-- Gestión completa de categorías personalizadas: tener tabla `categories` no acredita esa feature.
-- Notificación automática de renovación al cliente.
-- Recordatorios proactivos o resúmenes periódicos a todos los clientes.
-- Centro completo de preferencias/avisos de cliente ni push por el solo hecho de ser PWA. (FE-25 publicado el 05/11/2026 agrega avisos en el Resumen, notificaciones push opt-in y un interruptor de recordatorios; no es un centro completo de avisos.)
+- Exportación a PDF o Excel. Sí existe la exportación de movimientos a CSV.
+- Categorías personalizadas por cliente (descartadas por el propietario).
+- Planes Personal y Emprendedor, prueba gratuita o topes de cargas por plan: son una propuesta sin implementar.
+- Política de privacidad o términos y condiciones dentro de la app.
+- Avisos a clientes iniciados por el bot en WhatsApp. Los recordatorios, el vencimiento y el resumen del mes llegan por push, solo a quien activó las notificaciones, y en el Resumen.
+- Staging alojado o número propio de WhatsApp.
 - Operación financiera completa offline o backups por instalar la app.
 - Backups externos activos con RPO/restore certificados.
 - Modelo propio entrenado, OCR offline propio o agente autónomo general.
 - Gratuidad indefinida o capacidad ilimitada de proveedores.
 - Compatibilidad universal o certificación completa de accesibilidad.
 
-`src/main.tsx` todavía llama al bloqueo de zoom de `src/disableZoom.ts`. FE-14 pide permitir el zoom y sigue siendo un asunto a revisar. Contraste/modal accesible no lo resuelve por extensión.
+El zoom está bloqueado a propósito (`src/disableZoom.ts`): FE-14 se cerró así por decisión del propietario el 30/11/2026.
 
 ## 16. Mejoras recientes y pendientes
 
@@ -1246,27 +1283,41 @@ No afirmar que ya hay:
 | BE-22 / PR #68 y #73 | SQL 042 y webhook v66 publicados/verificados 30/10. Correcciones múltiples explícitas de importe resueltas localmente sin IA, con validación completa. Aceptación manual cerrada para importes múltiples, bajas estables y cancelación sin guardar; evidencia del 30/10. |
 | BE-19 / PR #74 | Publicado y verificado 30/10/2026: SQL 043, Edge v67 y PWA 800e821. Solicitud RENOVAR por WhatsApp, confirmación administrativa con duración configurable, código nominativo y outbox duradera con ventana Meta 23h55m sin IA. Canje único en Ajustes. Aceptación manual realizada el 10/11/2026. |
 
+| FE-24 / BE-20 | Catálogo de 31 categorías, 08/11/2026 (16.3). |
+| FE-25, FE-26, NOTIF-01 | Avisos en el Resumen y push, 05 y 06/11/2026; probados en Android e iPhone. |
+| NOTIF-02 | Resumen de fin de mes, 10/11/2026; el propietario confirmó el 13/12/2026 que llega (16.6). |
+| BE-21 | Avisos por WhatsApp: descartado por el propietario; reemplazado por push. |
+| FE-14 | Cerrado el 30/11/2026: el zoom queda bloqueado. Si se publica en las tiendas, revisar el tamaño de letra del sistema. |
+| FE-21 / BE-17 | Cobertura transversal, cerrada el 10/11/2026. Sin E2E en navegador real ni medición de cobertura. |
+| Auditoría: Fases 1, 2 (parcial) y 4 | SEC-01 a SEC-07, guía de incidentes, retención, borrado y exportación de cuenta, y endurecimiento (058–060), del 17 al 30/11/2026. Lo que falta está en 16.2. |
+| INF-14 | Retención activada el 26/11/2026 a 90 días; contenido a 30 días desde el 15/12/2026 (13.3). |
+| Marca | HormiGuita, 12/12/2026 (PR #164). Reemplaza los logos del chanchito (MARCA-01 y MARCA-02). |
+| 061 a 065 | Correcciones todo o nada, marca en SQL, palabras clave, guardado directo con DESHACER y presupuesto restante; publicadas entre el 04 y el 14/12/2026. |
+
 Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garantías y límites; no asumir que un refactor los reemplazó por completo.
 
-### 16.2. Pendientes y decisiones
+### 16.2. Pendientes vigentes (única lista)
 
-| ID | Propuesta | Falta |
+**Revisada el 15/12/2026** contra el código de `main`, los PR, los registros de publicación y una lectura de producción (migraciones, webhook, interruptores, cupos, cron y retención). No hay desarrollos integrados sin publicar. Todo lo que sigue espera una decisión o un trámite del propietario.
+
+| ID | Pendiente | Qué falta |
 | --- | --- | --- |
-| BE-19 (aceptación) | Prueba manual de pago confirmado y código nominativo. | **Cerrado 10/11/2026:** RENOVAR, pago confirmado en el panel, código recibido por WhatsApp y canjeado en Ajustes. |
-| FE-24 / BE-20 | Categorías ampliadas (catálogo fijo de 31). | Publicado 08/11/2026 (PR #89, 61fa83d; SQL 001–048; webhook v72; 16 movimientos reclasificados). Aceptación manual del propietario 09/11/2026. Alcance redefinido: sin categorías propias del cliente ni límite por usuario. Ver 16.3. |
-| FE-25 | Avisos en el Resumen y preferencias. | Publicado 05/11/2026 (PR #81, bb14ace). Aceptación manual en Android (06/11/2026) e iPhone instalado (10/11/2026). |
-| NOTIF-01 (push) | Notificaciones push al celular. | Publicado 05/11/2026 (046 + webhook v71). Recibido en el celular del propietario el 06/11/2026 (prueba manual). Probado en iPhone con la PWA instalada el 10/11/2026. |
-| BE-21 (WhatsApp) | Avisos por WhatsApp. | Descartado por ahora por el propietario: plantilla Meta paga fuera de 24 h. |
-| FE-26 | Invitación a activar notificaciones desde el Resumen. | Publicado 06/11/2026 (PR #83, 8e3d4bc). |
-| MARCA-01 | Logo: chanchito vectorial con moneda dorada. | Integrado y publicado (PR #110, d8077bf, 18/11/2026): `public/favicon.svg` maestro, `brand/pesito-maskable.svg`, PNG 192/512/180 regenerados y `icon-maskable-512.png` nuevo (manifest con `any` y `maskable` separados); encabezado del Dashboard usa el logo en lugar de la "P". `og.png` sin cambios. |
-| MARCA-02 | Aviso de ícono nuevo en iPhone. | Publicado (PR #113, 18/11/2026): tarjeta en el Resumen solo en iPhone/iPad con la app instalada; botón «Abrir en navegador» con `x-safari-https://` (iOS 17+, no documentado), probado con éxito en el iPhone de un cliente; se oculta en el dispositivo con la clave `pesito:aviso-icono-nuevo`; vence el 01/01/2027. Integrada en `main` por PR #114 (`1790365`), y luego reemplazada por el aviso de HormiGuita (PR #164): versión destacada (fondo verde de marca, comparación ícono anterior → nuevo con `public/icon-anterior.png`, pasos numerados, botón principal blanco y cierre «Ya lo hice»). |
-| NOTIF-02 | Resumen de fin de mes. | Publicado el 10/11/2026 (PR #97, SQL 051, webhook v75, PWA 6a768f9). Primer envío real el 01/12/2026. **Aceptado:** el propietario confirmó el 13/12/2026 que el resumen del mes llega. Ver 16.6. |
-| FE-14 | Zoom accesible. | **Cerrado por decisión del propietario (30/11/2026):** el zoom queda bloqueado para que se sienta como una app nativa (riesgo ACC-01 aceptado). Si se publica en las tiendas, revisar el tamaño de letra del sistema. Ver `DEPLOY_Y_ROLLBACK.md`. |
-| FE-21 / BE-17 | Cobertura transversal. | Cerradas el 10/11/2026 (rama `test/fe21-be17-cierre`): dominio único en el Resumen, pruebas de Paywall, diálogos, IA y cuota de IA, e inventario por dominio. Límites: sin E2E en navegador real ni medición de cobertura. |
-| INF-13 pendiente | Hosting/headers/framing. | Aplazado al final por el propietario. |
-| INF-08 | Backups/restore. | Aplazado al final; solución, costo y ensayo por acordar. |
-| INF-14 activación | Retención 30/90. | Preparada pero false; decisión específica antes de retirar contenido. |
-| SEC-TOKEN (lanzamiento) | Token de la CLI de Supabase fuera de la PC. | Decisión del propietario del 07/11/2026: sigue guardado en el Administrador de credenciales de Windows hasta el lanzamiento público. Al lanzar hay que: revocar el token actual; crear uno de deploy y guardarlo en un gestor de contraseñas; ejecutar `npx --yes supabase@2.120.0 logout`; desplegar pegando el token en `SUPABASE_ACCESS_TOKEN` solo en esa terminal, sin abrir `claude` desde ella. Ver `DEPLOY_Y_ROLLBACK.md` → "Barreras locales del agente". |
+| INF-08 / OPS-02 | **Backups y restauración.** No hay copias fuera de la propia base. | Elegir solución y costo (Supabase Pro o copia propia cifrada) y ensayar una restauración. Conviene resolverlo primero. |
+| LEGAL | Política de privacidad, términos y condiciones de contratación. No existen en la app. | Redacción con un asesor; después, pantallas y aceptación en el alta. |
+| PLANES | Planes Personal y Emprendedor, con topes de cargas. | Diseñar e implementar. Ver `PLANES_Y_PRECIOS.md`. |
+| COBRO | Cobro de suscripciones. Hoy el pago se verifica a mano. | Decidir si se integra Mercado Pago; confirmar la situación fiscal con un contador. |
+| NÚMERO | Número propio de WhatsApp. El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | Trámite en Meta con medio de pago, nombre visible y foto. Revisar el emisor aprobado de renovaciones. |
+| INF-13 / SEC-08 | Hosting con cabeceras HTTP propias, dominio propio, repositorio privado y correo transaccional. | Decidido para el lanzamiento (19 y 25/11/2026); opción evaluada: Cloudflare Pages. |
+| OPS-03 / SEC-17 | Staging alojado. | Decidir costo. SEC-17 espera ese entorno. |
+| SEC-TOKEN | Token de la CLI de Supabase fuera de la PC. | Al lanzar: revocar el actual, crear uno de deploy en un gestor de contraseñas, ejecutar `npx --yes supabase@2.120.0 logout` y desplegar con `SUPABASE_ACCESS_TOKEN` solo en esa terminal, sin abrir `claude` desde ella. Ver `DEPLOY_Y_ROLLBACK.md` → "Barreras locales del agente". |
+| RENOVACIÓN | Confirmar un aviso o código de renovación real con el número de prueba nuevo. | Se comprueba en el próximo uso. Ver `INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md`. |
+
+**Para evaluar, sin decisión:** publicar en App Store y Play Store, precios de IA al crecer e Instagram de la marca.
+
+**Reglas de esta lista**
+
+- Es la única fuente de pendientes. Al cerrar algo, quitarlo de acá y sumarlo a 16.1 en el mismo PR.
+- Antes de responder "qué falta", contrastar cada fila con el código, los PR y el registro de publicación. Si depende de configuración de producción, leerla o aclarar que no se comprobó.
 
 **Seguimiento BE-02 cerrado — 29/10/2026:** el propietario identificó como prueba el único código consumido sin usuario y aprobó explícitamente su borrado por UUID. Se eliminó exactamente ese registro en producción mediante una transacción con controles de referencias y filas afectadas. Un SELECT independiente confirmó ausencia y cero códigos consumidos sin usuario; perfiles, vencimientos, movimientos y recibos conservaron sus huellas. No hubo reasignación, corrección de vencimientos, migración ni despliegue. Ver `docs/planes/VALIDACION_FE_06_BE_02.md` y `docs/planes/evidencias/INVITACION_PRUEBA_ELIMINADA_2026-10-29.json`. Los estados abiertos en antecedentes fechados son históricos.
 
@@ -1280,18 +1331,18 @@ Leer cada bloque completo y evidencia reciente; no tomar el encabezado históric
 
 **Seguimiento 04/12/2026:** en la prueba del propietario funcionaron "el 2 es ingreso" y "es un ingreso"; "el 2 de 300" pedía aclaración. Corregido en PR #153 (webhook **v86**, b3abf0c): el monto también se acepta con "de", "son", "sale" o "salió". "no" sigue siendo un comando de cancelar por decisión del propietario.
 
-**Publicado:** PR #151 en `main` (`faefbba`), PWA en GitHub Pages (`version.json` = faefbba), webhook **v85 ACTIVE** con smoke 401 en `/`, `worker` y `client-push`; SQL 001–060 sin cambios. Pendiente la prueba del propietario en WhatsApp y en la PWA instalada. Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
+**Publicado:** PR #151 en `main` (`faefbba`), PWA en GitHub Pages (`version.json` = faefbba), webhook **v85 ACTIVE** con smoke 401 en `/`, `worker` y `client-push`; SQL 001–060 sin cambios. El propietario probó el cambio de tipo en WhatsApp el 04/12/2026 (seguimiento de arriba). Sin migraciones nuevas (la 037 ya admitía `kind` en `edit_pending_draft_item`).
 
 - **Resumen (PWA):** se quitaron los textos de detalle bajo Balance, Presupuesto mensual, Gastos por categoría y Últimos movimientos.
 - **Resumen del mes (`MonthCloseCard` + `summary.css`):** encabezado con subtítulo, una tarjeta por moneda con 3 columnas fijas (Gastos/Ingresos/Balance), colores por signo, variación del gasto en rojo si sube y verde si baja, presupuesto como etiqueta; en escritorio, monedas lado a lado y acciones a la derecha. Revisado en navegador local con datos ficticios a 375, 768 y 1280 px.
 - **Bot — tipo gasto ↔ ingreso:** el parser determinístico entiende "el 2 es ingreso", "el 2 era un gasto", "cambiá/pasá el 2 a ingreso", "el 2: ingreso" y, con un único pendiente, "es un ingreso" / "pasalo a gasto" (con varios pendientes pide el número: `kindWithoutNumber`). La IA puede devolver `kind` en `edit`/`edits`; Groq ya no rechaza ediciones solo de tipo. Ayuda del bot con la línea del tipo.
-- **Bot — listas largas:** ya se podía corregir cualquier posición (hasta 20). Ahora un mismo mensaje admite varias correcciones de distinto campo ("el 15 categoría Salud y el 16 es ingreso"); una cláusula inválida o repetida invalida todo el mensaje. Observación: en SQL (042) las ediciones múltiples cuentan éxito si se aplica al menos una (comportamiento previo, sin cambios).
+- **Bot — listas largas:** ya se podía corregir cualquier posición (hasta 20). Ahora un mismo mensaje admite varias correcciones de distinto campo ("el 15 categoría Salud y el 16 es ingreso"); una cláusula inválida o repetida invalida todo el mensaje. En ese momento SQL (042) contaba éxito con una sola edición aplicada; desde la 061 se aplican todas o ninguna.
 - **PWA — actualización automática (`pwaUpdateCoordinator`):** consulta `version.json` cada 2 min y al volver a la app; aplica la versión nueva sola al abrir/volver antes de interactuar o tras 1 min sin tocarla, nunca con formularios, diálogos, foco en un campo o sin conexión. El aviso con botón aparece solo si en 30 min no hubo un momento seguro. Fallos silenciosos reintentan a los 2 min.
 - **Verificado:** `npm run lint`, `npm test` (109 archivos, 1759 pruebas) y `npm run build`. **Sin verificar:** chequeo de tipos con Deno del webhook (Deno no instalado localmente), prueba con Supabase local (Docker apagado), comportamiento real en iOS/Android instalada.
 
 ### 16.6. Resumen de fin de mes (NOTIF-02) — publicado 10/11/2026
 
-**Publicado:** PR #97 en `main` (`6a768f9`), PWA en GitHub Pages, SQL **001–051** aplicado, webhook **v75 ACTIVE**. Probado antes en Supabase local con datos ficticios y fecha simulada (tarjeta, "Ver noviembre", interruptor, 360 px). Prueba del push en el iPhone del propietario (10/11/2026, autorizada, solo su cuenta): avisos `monthly_summary` de octubre y septiembre y un recordatorio de control, recibidos; el primero (16:54) lo entregó Apple recién a las 17:00 junto con los otros (urgencia "normal", entrega diferida esperable). La tarjeta se acepta el 01/12/2026. Primer envío real el 01/12/2026 a las 10 h ART.
+**Publicado:** PR #97 en `main` (`6a768f9`), PWA en GitHub Pages, SQL **001–051** aplicado, webhook **v75 ACTIVE**. Probado antes en Supabase local con datos ficticios y fecha simulada (tarjeta, "Ver noviembre", interruptor, 360 px). Prueba del push en el iPhone del propietario (10/11/2026, autorizada, solo su cuenta): avisos `monthly_summary` de octubre y septiembre y un recordatorio de control, recibidos; el primero (16:54) lo entregó Apple recién a las 17:00 junto con los otros (urgencia "normal", entrega diferida esperable). Primer envío real previsto para el 01/12/2026 a las 10 h ART; el propietario confirmó el 13/12/2026 que el resumen llega.
 
 **Estado previo (registro):** rama `feat/notif-02-resumen-mensual`. Contrato de release: mínimo **051**, rollback a `26673fdc16a3ef02e5df384533e934c798acee14` con mínimo **050**. Diseño en `docs/superpowers/specs/2026-11-10-notif-02-resumen-mensual-design.md`.
 
@@ -1338,10 +1389,18 @@ Estado a 08/11/2026: **publicado.** PR #89 integrado en `main` (`61fa83d`), PWA 
 | --- | --- |
 | `README.md` | Introducción, arquitectura y comandos; completar con código/runbooks. |
 | `PLAN_IMPLEMENTACION_SAAS.md` | Plan original SaaS; no es el estado actual completo. |
-| `src/main.tsx` | Arranque React, estilos, actualización PWA y bloqueo de zoom actual. |
+| `src/main.tsx` | Arranque React, estilos, actualización PWA y bloqueo de zoom. |
 | `src/App.tsx` | Sesión, perfil, acceso, navegación y pantallas diferidas. |
 | `src/Login.tsx`, `src/registration.ts` | Acceso/registro y mensajes seguros. |
-| `src/Dashboard.tsx` | Resumen, movimientos, cuotas, formularios y soporte. |
+| `src/Dashboard.tsx` | Resumen, movimientos, cuotas, formularios y acceso al bot. |
+| `src/MonthPicker.tsx`, `src/MonthCloseCard.tsx`, `src/monthCloseRules.ts` | Selector de mes y tarjeta de cierre del mes. |
+| `src/BrandName.tsx`, `src/Splash.tsx`, `src/useSplashHold.ts` | Marca en dos colores y pantalla de inicio. |
+| `src/AccountDataCard.tsx`, `src/accountData.ts` | Exportación a CSV y borrado de cuenta. |
+| `src/AdminMfaGate.tsx`, `src/adminMfa.ts` | Segundo factor del administrador. |
+| `src/errorReporting.ts`, `src/ClientErrorsSummary.tsx` | Reporte y resumen de errores de la app. |
+| `src/passwordPolicy.ts`, `src/categoryVisuals.ts`, `src/entryNotice.ts`, `src/sidebarStatus.ts` | Regla de contraseñas, visuales de categorías, avisos de guardado y estado de la barra lateral. |
+| `src/SubscriptionPayments.tsx`, `src/paymentRenewals.ts` | Solicitudes de renovación en el panel. |
+| `src/IconNotice.tsx`, `src/iconNoticeRules.ts` | Aviso de ícono nuevo en iPhone, hasta el 01/06/2027. |
 | `src/ClientNotices.tsx`, `src/clientNoticeRules.ts` | Avisos de vencimiento y recordatorio de registro en el Resumen (FE-25). |
 | `src/pushNotifications.ts`, `src/PushNotificationsRow.tsx` | Permiso y suscripción Web Push del dispositivo (FE-25). |
 | `src/PushPrompt.tsx`, `src/pushPromptRules.ts` | Invitación a activar notificaciones en el Resumen (FE-26). |
@@ -1349,7 +1408,7 @@ Estado a 08/11/2026: **publicado.** PR #89 integrado en `main` (`61fa83d`), PWA 
 | `src/dashboardData.ts`, `src/dashboardLoader.ts` | Lecturas, caché, contexto, paginación y descarte de resultados viejos. |
 | `src/installmentPlans.ts`, `src/installmentPresentation.ts` | Contrato de planes y presentación de cuotas reales. |
 | `src/pwaEntries.ts` | Intentos idempotentes de alta y comprobación posterior. |
-| `src/Settings.tsx`, `src/profileDraft.ts`, `src/useProfileDraft.ts` | Cuenta, membresía, integración y borrador personal. |
+| `src/Settings.tsx`, `src/profileDraft.ts`, `src/useProfileDraft.ts` | Cuenta, WhatsApp, avisos, privacidad, ayuda y borrador personal. |
 | `src/AdminPanel.tsx` | Clientes, invitaciones, bot y configuración. |
 | `src/BotOperations.tsx`, `src/AiQuotaUsage.tsx` | Incidentes, métricas y cupo compartido. |
 | `src/subscription.ts`, `src/subscriptionRenewals.ts` | Acceso y renovación segura/idempotente. |
@@ -1376,6 +1435,7 @@ Los siguientes módulos del bot se ubican bajo `supabase/functions/whatsapp-webh
 | `spoken-amounts.ts`, `movement-description.ts` | Normalización de números hablados y conceptos breves. |
 | `draft-normalization.ts`, `draft-corrections.ts`, `draft-edit.ts`, `draft-completion.ts`, `draft-summary.ts` | Lista pendiente, corrección, faltantes y resumen. |
 | `groq.ts`, `gemini.ts`, `meta-client.ts` | Integraciones y adaptadores externos. |
+| `bot-messages.ts`, `category-rules.ts`, `link-code.ts`, `monthly-summary.ts`, `renewals.ts`, `secrets.ts` | Textos, categorías, vínculo, resumen mensual, renovaciones y secretos. |
 | `limits.ts`, `failures.ts`, `logging.ts` | Límites, fallos tipados y logs controlados. |
 | `operations.ts`, `issue-details.ts`, `ai-quota.ts`, `admin-send.ts` | Métricas, incidentes, reservas y envío autorizado. |
 | `helpers.ts` | Fachada de compatibilidad. |
@@ -1390,12 +1450,15 @@ Otras rutas:
 | `scripts/release-runtime-probe.mjs`, `scripts/release-sql-contract.mjs` | Probes locales de procesamiento/cola/RPC y protecciones 039–041; transporte externo denegado en el probe de runtime. |
 | `.github/workflows/deploy-pages.yml` | Cuatro gates y Pages. |
 | `config/environments.json`, `.node-version`, `.supabase-version` | Destinos, contrato y herramientas. |
-| `docs/planes/PLAN_MEJORAS_PROYECTO.md` | Auditorías y backlog, incluidos registros históricos. |
+| `docs/planes/PLAN_MEJORAS_PROYECTO.md` | Registro histórico de bloques FE/BE/INF. Los pendientes vigentes están en 16.2. |
 | `docs/planes/PLAN_MEJORAS_VISUALES.md` | Plan visual dado por cerrado en sus bloques, con límites de aceptación. |
 | `docs/planes/VALIDACION_*.md`, `docs/planes/evidencias/` | Qué se probó/publicó, cómo y cuándo. |
 | `docs/operaciones/DEPLOY_Y_ROLLBACK.md` | Publicación y recuperación compatible. |
 | `docs/operaciones/COSTOS_Y_CUPOS.md` | Restricciones beta y observaciones fechadas. Desde el 30/11/2026 incluye el cobro de Meta por mensajes de servicio (desde el 01/10/2026, con 1.000 gratuitos por mes por número) y las comisiones de Mercado Pago. |
-| `docs/operaciones/PLANES_Y_PRECIOS.md` | Planes Personal y Emprendedor acordados el 02/12/2026 (topes de cargas por WhatsApp, precios y cálculo de costos) y la decisión de guardado directo para cargas simples. **Sin implementar:** hasta que se diseñe e implemente, sigue vigente la confirmación explícita para todo. |
+| `docs/operaciones/PLANES_Y_PRECIOS.md` | Planes Personal y Emprendedor acordados el 02/12/2026 (topes de cargas por WhatsApp, precios y cálculo de costos) y la decisión de guardado directo. El guardado directo está publicado (064); **los planes y el cobro están sin implementar**. |
+| `docs/operaciones/INCIDENTES.md` | Guía de incidentes: diagnóstico, interruptores y escenarios. |
+| `docs/operaciones/PLANTILLAS_CORREO.md` | Correos de Supabase Auth; se cargan a mano. |
+| `docs/superpowers/specs/`, `docs/superpowers/plans/` | Diseños y planes por tarea; registro histórico, no estado vigente. |
 | `docs/operaciones/INCIDENTE_2026-12-02_NUMERO_DE_PRUEBA.md` | Incidente del 02/12/2026: Meta eliminó el número de prueba sin aviso; el 03/12/2026 se reemplazó por otro número de prueba (registro, suscripción de la app y secreto `WHATSAPP_PHONE_NUMBER_ID`). Sin cambios de código. El procedimiento quedó en `INCIDENTES.md`. |
 | `docs/operaciones/LIMITES_MULTIMEDIA.md` | Tamaños, MIME, tiempos y recuperación. |
 | `docs/operaciones/MONITOREO_Y_RETENCION.md` | Operación, alertas y retención. |
@@ -1415,7 +1478,7 @@ Otras rutas:
 ### 18.1. Prompt de arranque sugerido
 
 ```text
-Estoy desarrollando Pesito, una PWA de finanzas personales integrada con WhatsApp.
+Estoy desarrollando HormiGuita (antes Pesito), una PWA de finanzas personales integrada con WhatsApp.
 Adjunto el contexto completo del producto y su implementación.
 
 Usalo para entender el proyecto. No supongas que podés ejecutar comandos,
@@ -1448,19 +1511,20 @@ Este documento no reemplaza el diff o los archivos concretos al producir código
 
 ### 18.3. Glosario
 
-| Término | Significado en Pesito |
+| Término | Significado en HormiGuita |
 | --- | --- |
 | Movimiento | Registro de un gasto o ingreso; no una transferencia bancaria ejecutada. |
 | Borrador/lista pendiente | Propuesta conversacional todavía no confirmada. |
 | Grupo | Identidad de una lista o de un plan, según el dominio. No intercambiar ambos IDs. |
 | Plan | Compra dividida en cuotas con cabecera técnica y filas programadas. |
+| Guardado directo | Guardar al toque un movimiento simple del parser local, con DESHACER durante 24 h. |
 | Confirmación | Autorización de guardar una revisión vigente; no simple detección de la palabra “sí”. |
 | Recibo idempotente | Evidencia SQL de una solicitud y su resultado para comprobar reintentos. |
 | Lease | Exclusión temporal/token de worker; vence y no debe permitir escrituras de un worker viejo. |
 | Checkpoint | Interpretación/decisión persistida para no repetir extracción o efecto tras un fallo. |
 | RPC | Función SQL expuesta bajo un contrato y permisos específicos. |
 | RLS | Aislamiento de filas y operaciones por identidad/rol. |
-| Retención | Política de retiro de contenido, distinta de backup y actualmente desactivada. |
+| Retención | Política de retiro de contenido, distinta de backup. Activa: 30 días para el contenido de los mensajes. |
 
 ---
 
@@ -1516,6 +1580,25 @@ Lista generada desde el repositorio de referencia. Una migración puede redefini
 | 044 | `supabase/migrations/044_sync_bot_sender_and_renewals.sql` |
 | 045 | `supabase/migrations/045_client_reminder_preferences.sql` |
 | 046 | `supabase/migrations/046_client_push_notifications.sql` |
+| 047 | `supabase/migrations/047_extended_categories.sql` |
+| 048 | `supabase/migrations/048_category_reclassification.sql` |
+| 049 | `supabase/migrations/049_friendlier_bot_messages.sql` |
+| 050 | `supabase/migrations/050_friendlier_bot_messages_2.sql` |
+| 051 | `supabase/migrations/051_monthly_summary_notifications.sql` |
+| 052 | `supabase/migrations/052_admin_requires_mfa.sql` |
+| 053 | `supabase/migrations/053_server_invitation_codes.sql` |
+| 054 | `supabase/migrations/054_whatsapp_link_strong_code.sql` |
+| 055 | `supabase/migrations/055_ai_quota_per_user.sql` |
+| 056 | `supabase/migrations/056_whatsapp_rate_limit.sql` |
+| 057 | `supabase/migrations/057_account_deletion.sql` |
+| 058 | `supabase/migrations/058_fase4_sql_hardening.sql` |
+| 059 | `supabase/migrations/059_client_error_reports.sql` |
+| 060 | `supabase/migrations/060_admin_guard_and_audit_retention.sql` |
+| 061 | `supabase/migrations/061_atomic_bulk_draft_edits.sql` |
+| 062 | `supabase/migrations/062_brand_hormiguita.sql` |
+| 063 | `supabase/migrations/063_category_keywords.sql` |
+| 064 | `supabase/migrations/064_whatsapp_direct_save.sql` |
+| 065 | `supabase/migrations/065_whatsapp_budget_remaining.sql` |
 
 ### 19.1. Tablas públicas declaradas
 
@@ -1551,8 +1634,19 @@ Inventario de creación, no de permisos efectivos actuales; no incluye los esque
 | `public.whatsapp_queue_control` | `020_durable_whatsapp_queue.sql` |
 | `public.whatsapp_user_leases` | `020_durable_whatsapp_queue.sql` |
 | `public.whatsapp_worker_state` | `020_durable_whatsapp_queue.sql` |
+| `public.push_subscriptions` | `046_client_push_notifications.sql` |
+| `public.client_notifications` | `046_client_push_notifications.sql` |
+| `public.category_reclass_rules` | `048_category_reclassification.sql` |
+| `public.category_reclass_log` | `048_category_reclassification.sql` |
+| `public.ai_quota_user_days` | `055_ai_quota_per_user.sql` |
+| `public.payment_archive` | `057_account_deletion.sql` |
+| `public.admin_audit_log` | `058_fase4_sql_hardening.sql` |
+| `public.client_error_reports` | `059_client_error_reports.sql` |
+| `public.whatsapp_direct_saves` | `064_whatsapp_direct_save.sql` |
 
-### 19.2. Fuentes y alcance de esta entrega
+### 19.2. Fuentes y alcance
+
+**Revisión del 15/12/2026:** cuerpo, inventarios y pendientes contrastados con el código de `main` (`dbf1cb3`), las migraciones 001–065, los PR hasta el #171 y los registros de publicación. De producción se leyeron `version.json`, el historial de migraciones, la versión del webhook, los interruptores, los cupos, el cron y los conteos de la retención. Lo que sigue describe la entrega original.
 
 Preparado a partir de README, package/configuración, pantallas, módulos del bot, reglas/límites, migraciones 001–042, pruebas y documentos de operación/validación. Código publicado comprobado en commit `7dd418e` (incluye PR #73), SQL 042 y Edge v66 el 30/10/2026.
 

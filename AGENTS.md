@@ -27,6 +27,8 @@ Antes de dar por terminado un cambio:
    producción, conservar la última observación fechada y explicitar el límite.
 6. Incluir el contexto junto con el cambio en la misma propuesta/commit/PR cuando
    corresponda. Tras verificar un despliegue, dejar también su estado documentado.
+   La única lista de pendientes es la sección 16.2 del contexto: al cerrar o publicar
+   algo, actualizarla en el mismo PR y corregir los demás documentos que lo mencionen.
 7. Preservar ediciones locales o concurrentes: revisar el diff y fusionar el contenido;
    no regenerar ni sobrescribir el documento ciegamente.
 8. No incorporar claves, tokens, contraseñas, teléfonos, conversaciones, comprobantes

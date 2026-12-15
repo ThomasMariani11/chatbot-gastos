@@ -1,6 +1,6 @@
 # Guardado directo por WhatsApp + DESHACER
 
-> Diseño aprobado por el propietario el 13/12/2026. Estado: **en rama** `feat/guardado-directo`; sin publicar.
+> Diseño aprobado por el propietario el 13/12/2026. Estado: **publicado el 14/12/2026** (PR #169, SQL 064, webhook v89), activo para todas las cuentas.
 
 ## Contexto
 
