@@ -83,7 +83,7 @@ En este repo se prueba con el navegador integrado (`preview_start pesito-local` 
 - Preservar atomicidad, idempotencia y validaciones en la base de datos, además de las comprobaciones del cliente.
 - Revisar permisos `GRANT`/`REVOKE`, identidad y `search_path` en RPC `SECURITY DEFINER`; no ampliar acceso a `anon` o `authenticated` por conveniencia.
 - No editar migraciones ya aplicadas para alterar producción. Preparar una migración nueva y compatible cuando corresponda.
-- La fuente técnica registra migraciones 001–046 aplicadas en producción como observación fechada; comprobar el estado antes de cualquier operación autorizada.
+- El registro de publicación indica migraciones 001–065 aplicadas en producción (14/12/2026); comprobar el estado antes de cualquier operación autorizada.
 - No ejecutar `db reset --linked`, migraciones down ni `config push`.
 - Las operaciones remotas de Supabase requieren la aprobación del propietario en el diálogo del hook `.claude/hooks/guard-supabase.mjs`; no intentar sortearlo. Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Barreras locales del agente".
 - No tocar la cola ni los jobs históricos v1 pendientes.
@@ -138,5 +138,6 @@ npm run test:release
 - No desplegar, fusionar para publicar, aplicar migraciones remotas ni modificar secretos o cron productivos sin autorización explícita.
 - La configuración documentada del webhook usa `--no-verify-jwt --use-api`; no ejecutarla ni cambiar su autenticación sin revisar el runbook y las protecciones específicas de cada ruta.
 - Mantener actualizado `docs/contexto/CONTEXTO_PESITO_PARA_CLAUDE.md` con los cambios del proyecto.
+- La única lista de pendientes es la sección 16.2 de ese contexto. Antes de responder qué falta, contrastarla con el código, los PR y los registros de publicación; no tomar pendientes de planes, diseños ni registros fechados. Al cerrar algo, actualizarla en el mismo PR.
 - Distinguir siempre: trabajo en rama, integrado en `main`, PWA publicada, migración aplicada y webhook desplegado. Un build local o CI aprobado no acredita publicación.
 - Explicar el rollback compatible antes de una publicación autorizada. No asumir que revertir la PWA revierte también SQL o webhook.

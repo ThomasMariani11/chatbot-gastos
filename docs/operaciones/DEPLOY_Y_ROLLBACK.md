@@ -2,6 +2,8 @@
 
 ## Última publicación observada — 14/12/2026 (mejoras de la PWA; 063, 064 y 065)
 
+**Después de esta publicación:** la PR #171 (documentación y preguntas de Ayuda) dejó la PWA en **dbf1cb3**, con CI de `main` en verde y `version.json` leído el 15/12/2026; SQL y webhook sin cambios. El 15/12/2026 se bajó la retención de mensajes a 30 días, solo configuración (`MONITOREO_Y_RETENCION.md`).
+
 PWA **565334361ffec423dc4c6eeecbec5dd7368de032** (PR #170), SQL **001–065** y webhook **v89 ACTIVE** (verify_jwt=false), desplegado desde ese mismo commit. Orden ejecutado con autorización del propietario:
 1. Merge de las PR #169 y #170; CI de `main` en verde (run 49445796240, incluye Publicar) y Pages con `version.json` = 5653343.
 2. `db push --linked --dry-run` (solo 063, 064 y 065) → `db push --linked`.
@@ -20,7 +22,7 @@ PWA **164c1fae4263e3a83de36b64d2daa677974ee4a2** (PR #167; solo PWA), SQL **001�
 3. CI de `main` en verde: Frontend, Webhook, PostgreSQL, ensayo de release y Publicar.
 4. Pages con `version.json` = 164c1fa y CSS publicado con `--bg:#eaf5f9`, `--button-primary-bg:#1f6f8b` y `--accent:#c4420f`.
 
-Revisión previa en la vista local con Supabase local y cuentas ficticias: resumen, movimientos, modales, Avisos y panel de administración, en escritorio y a 375 px. **Rollback:** PWA a 4715f50, sin cambios de datos. **Pendiente del propietario:** volver a cargar las plantillas de correo en Supabase (`PLANTILLAS_CORREO.md`).
+Revisión previa en la vista local con Supabase local y cuentas ficticias: resumen, movimientos, modales, Avisos y panel de administración, en escritorio y a 375 px. **Rollback:** PWA a 4715f50, sin cambios de datos. El propietario volvió a cargar las plantillas de correo en Supabase el 13/12/2026 (`PLANTILLAS_CORREO.md`).
 
 ## Registro histórico — 12/12/2026 (062: cambio de marca a HormiGuita)
 
@@ -287,7 +289,7 @@ Rama `feat/sec-04-cupo-ia-por-cliente`: mínimo **055**, rollback fijado en **2a
 
 **Concurrencia real (28/11/2026):** `tests/durable-queue-concurrency.mjs` (job PostgreSQL del CI) aplica la 055 y lanza dos reservas simultáneas de dos mensajes del mismo cliente con límite 1: pasa una y la otra recibe `user_exhausted`; la misma reserva repetida en paralelo no suma dos veces.
 
-## Contrato candidato 054 (SEC-01, vinculación de WhatsApp) — 17/11/2026
+## Contrato 054 (SEC-01, vinculación de WhatsApp) — publicado el 18/11/2026 (histórico)
 
 Rama `feat/sec-01-vinculacion-robusta`: mínimo **054**, rollback fijado en **7d07b1791eb17d8c3b8d089f30ccdd32b6282d6f** (`main` con SQL 053 y la PWA de #106; mínimo **053**).
 
@@ -314,7 +316,7 @@ El job Frontend corre `node scripts/audit-gate.mjs` en lugar de `npm audit --aud
 
 **Excepciones vigentes:** ninguna. La única que hubo, GHSA-fc5q-39xc-vjpf en `picomatch` (ReDoS, <=4.0.7, aprobada el 17/11/2026 con vencimiento el 18/12/2026), se quitó el 30/11/2026: GitHub retiró el aviso el 18/11/2026 y `npm audit` ya no lo reporta. No agregar excepciones sin aprobación explícita del propietario.
 
-## Contrato candidato 053 (SEC-02, códigos de invitación en el servidor) — 17/11/2026
+## Contrato 053 (SEC-02, códigos de invitación en el servidor) — publicado el 17/11/2026 (histórico)
 
 Rama `feat/sec-02-codigos-servidor`: mínimo **053**, rollback fijado en **d350e08412a10aa71a552adc73381654b05b0c3e** (`main` con la PWA publicada de SEC-03; mínimo **052**).
 
@@ -335,7 +337,7 @@ Rama `feat/sec-02-codigos-servidor`: mínimo **053**, rollback fijado en **d350e
 
 **Rollback:** conservar 053. La PWA anterior (d350e08) funciona salvo "Crear código", que queda rechazado hasta republicar la versión con la RPC. Nunca hacer un down.
 
-## Contrato candidato 052 (SEC-03, MFA del administrador) — 16/11/2026
+## Contrato 052 (SEC-03, MFA del administrador) — publicado el 17/11/2026 (histórico)
 
 Rama `feat/admin-mfa`: mínimo **052**, rollback fijado en **0a297029cbccba136495a3ad0959032924155806** (`main` con la PWA y el webhook v75 publicados; mínimo **051**).
 
@@ -362,31 +364,31 @@ Rama `feat/admin-mfa`: mínimo **052**, rollback fijado en **0a297029cbccba13649
 - **Recuperación si el administrador pierde el factor** (decisión del propietario, 16/11/2026): eliminarlo desde el panel de Supabase (Authentication → Users → el usuario → MFA) y volver a inscribirlo desde la app.
 - **Si el panel queda inaccesible por otra causa:** una migración nueva que restaure la definición anterior de `is_admin()`. Nunca hacer un down.
 
-## Contrato candidato 051 (NOTIF-02, resumen de fin de mes) — 10/11/2026
+## Contrato 051 (NOTIF-02, resumen de fin de mes) — publicado el 10/11/2026 (histórico)
 
 Rama `feat/notif-02-resumen-mensual`: mínimo **051**, rollback fijado en **26673fdc16a3ef02e5df384533e934c798acee14** (main publicado, webhook v74; mínimo **050**). 051 es expansiva: agrega `app_settings.monthly_summary_enabled` (default true), admite `monthly_summary` en `client_notifications.kind` y redefine `enqueue_client_notifications` y `claim_client_notifications` (esta última devuelve además `period_key`; mismos permisos que 046). Orden: **webhook → SQL 051 → PWA**. El webhook nuevo funciona con el SQL anterior (nunca recibe `monthly_summary`) y, en el orden previsto, ningún webhook viejo recibe el tipo nuevo; la PWA va al final porque lee la columna nueva. Rollback: conservar 051; volver PWA y webhook a 26673fd / v74. Antes de revertir el webhook a v74, con autorización del propietario, marcar como `skipped` los avisos `pending` con `kind = 'monthly_summary'` (v74 los enviaría con el texto de vencimiento). Apagar el cron `pesito-client-push` también pausa los avisos de vencimiento y registro. Publicado el 10/11/2026 (ver arriba).
 
-## Contrato candidato 050 (segunda tanda de textos del bot) — 10/11/2026
+## Contrato 050 (segunda tanda de textos del bot) — publicado el 10/11/2026 (histórico)
 
 Rama `feat/mensajes-bot-cercanos-2`: mínimo **050**, rollback fijado en **70b057661d752a184e1f143d977fffe3f62290a7** (main publicado: PWA 4ba7f79 + docs, webhook v73; mínimo **049**). 050 solo reemplaza textos de respuesta en `apply_whatsapp_job` (confirmar, cancelar, retomar/descartar, vinculación, categoría inexistente), `confirm_draft_group` (motivos de "No pude guardar la lista") y `register_subscription_renewal` (RENOVAR); aborta sin cambios si alguna función no tiene exactamente los textos esperados. Orden: 050 → webhook → PWA (la PWA no cambia en lo funcional). Rollback: conservar 050 (el runtime anterior funciona igual con los textos SQL nuevos). Publicado el 10/11/2026 (ver arriba).
 
-## Contrato candidato 049 (textos del bot más cercanos) — 09/11/2026
+## Contrato 049 (textos del bot más cercanos) — publicado el 09/11/2026 (histórico)
 
 Rama `feat/mensajes-bot-cercanos`: mínimo **049**, rollback fijado en **fbbad78d801d6f9869f07b4776b776198d486435** (main publicado: PWA 61fa83d + docs, webhook v72; mínimo **048**). 049 solo reemplaza textos de respuesta en `apply_whatsapp_job`, `next_whatsapp_job` y `whatsapp_over_limit_reply` (reemplazo verificado del texto anterior, sin cambiar lógica ni permisos); aborta sin cambios si la definición vigente no contiene exactamente los textos esperados. Orden: 049 → webhook → PWA (la PWA no cambia en lo funcional). Rollback: conservar 049 (el runtime anterior funciona igual; solo verá los textos nuevos en las respuestas generadas por SQL). Sin aplicar ni publicar.
 
-## Contrato candidato 048 (FE-24 / BE-20 categorías) — 07/11/2026
+## Contrato 048 (FE-24 / BE-20 categorías) — publicado el 08/11/2026 (histórico)
 
-Contrato candidato en rama `feat/categorias-ampliadas`: mínimo **048**, rollback fijado en **f7e74d684ebbad41589e15c1a14e7ab7e8146207** (#88, mínimo **046**). 047 es expansiva (catálogo de categorías ampliado y alta con 31); 048 solo instala la reclasificación reversible (tablas `category_reclass_rules` / `category_reclass_log` y funciones `category_reclass_target`, `category_reclass_candidates`, `category_reclass_preview`, `category_reclass_apply`, `category_reclass_revert`), sin cron nuevo ni datos reclasificados. Como el mínimo del contrato es 048, el orden de publicación es: 047 + 048 → webhook → PWA → vista previa → revisión del propietario → aplicar la reclasificación (con nueva autorización). Rollback: conservar 047/048 y sus datos (sin down); la reclasificación se deshace únicamente con `category_reclass_revert`. Si #88 (f7e74d6) no fue publicado, el propietario debe elegir el último commit publicado como rollback antes de publicar. Sin aplicar ni publicar.
+Contrato de la rama `feat/categorias-ampliadas` (PR #89): mínimo **048**, rollback fijado en **f7e74d684ebbad41589e15c1a14e7ab7e8146207** (#88, mínimo **046**). 047 es expansiva (catálogo de categorías ampliado y alta con 31); 048 solo instala la reclasificación reversible (tablas `category_reclass_rules` / `category_reclass_log` y funciones `category_reclass_target`, `category_reclass_candidates`, `category_reclass_preview`, `category_reclass_apply`, `category_reclass_revert`), sin cron nuevo ni datos reclasificados. Como el mínimo del contrato es 048, el orden de publicación es: 047 + 048 → webhook → PWA → vista previa → revisión del propietario → aplicar la reclasificación (con nueva autorización). Rollback: conservar 047/048 y sus datos (sin down); la reclasificación se deshace únicamente con `category_reclass_revert`. Si #88 (f7e74d6) no fue publicado, el propietario debe elegir el último commit publicado como rollback antes de publicar. Sin aplicar ni publicar.
 
-## Contrato candidato 046 (FE-25 / NOTIF-01 push) — 05/11/2026
+## Contrato 046 (FE-25 / NOTIF-01 push) — publicado el 05/11/2026 (histórico)
 
 Publicado el 05/11/2026 (ver cabecera). Contrato: mínimo **046**, rollback fijado en **769b5b37937f26f4b92d9ca9610827c9c022c8c0** (mínimo 044). Orden sugerido: (1) generar un par VAPID; guardar `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` y `VAPID_SUBJECT` como secretos Edge y la pública en `config/environments.json → production.vapidPublicKey`; (2) aplicar 045 y 046; (3) desplegar el webhook; (4) publicar la PWA. Sin VAPID el webhook responde 503 a `client-push` y los avisos quedan pendientes; sin la clave pública en la PWA el control de notificaciones no se muestra. Rollback: conservar 045/046 y sus datos; para frenar envíos, `select cron.unschedule('pesito-client-push')`. El runtime anterior no conoce la ruta: el cron recibiría un error, no envía nada. Aplicado y publicado el 05/11/2026.
 
 ## Contrato candidato 045 (FE-25 avisos de cliente) — 05/11/2026 (reemplazado por 046)
 
-Contrato candidato en rama `feat/fe25-avisos-cliente`: mínimo **045**, rollback fijado en **769b5b37937f26f4b92d9ca9610827c9c022c8c0** (main con webhook v69), mínimo **044**. 045 solo agrega `app_settings.client_reminders_enabled` (default true). La PWA nueva oculta recordatorio e interruptor si la columna no existe, y el runtime anterior no la lee: aplicar 045 antes o después de publicar la PWA es compatible. Rollback: conservar 045 y sus datos; no hacer down. Sin cambios en el webhook. Sin aplicar ni publicar.
+Contrato de la rama `feat/fe25-avisos-cliente` (PR #81): mínimo **045**, rollback fijado en **769b5b37937f26f4b92d9ca9610827c9c022c8c0** (main con webhook v69), mínimo **044**. 045 solo agrega `app_settings.client_reminders_enabled` (default true). La PWA nueva oculta recordatorio e interruptor si la columna no existe, y el runtime anterior no la lee: aplicar 045 antes o después de publicar la PWA es compatible. Rollback: conservar 045 y sus datos; no hacer down. Sin cambios en el webhook. Sin aplicar ni publicar.
 
-## Contrato de release 044 (fix despacho renovación BE-19) — 03/11/2026
+## Contrato 044 (fix despacho renovación BE-19) — publicado el 03/11/2026 (histórico)
 
 Contrato candidato: mínimo **044**, rollback fijado en **c12657269abb06755d00fa1969dc49bc34e9b410** (PR #75), mínimo **043**.
 Corrige el bloqueo en `claim_subscription_renewal_notice` originado por `verified_test_sender_digits` en NULL en `public.whatsapp_ops_config`.
@@ -395,7 +397,7 @@ Al aplicar 044 a producción, el cron recuperador tomará automáticamente los a
 
 ## Contrato de release BE-19 (043) — registro histórico
 
-Contrato vigente: mínimo **043**, rollback de runtime **7dd418e367a797e8406c6cfe1acedeeba22c5258**, mínimo **042**. Se mantiene SQL 043 y los datos al volver al runtime v66. Migraciones 001–042 intactas; la configuración no acredita aplicación productiva. El ensayo debe cubrir rollback/042, candidato/043 y rollback/043; sobre 043 repite pago, código nominativo, envío simulado y canje con fixtures, conservando ACL y acumulación. Compatibilidad completa todavía pendiente de ensayo CI; pruebas SQL en memoria no la sustituyen.
+Contrato de ese momento: mínimo **043**, rollback de runtime **7dd418e367a797e8406c6cfe1acedeeba22c5258**, mínimo **042**. Se mantiene SQL 043 y los datos al volver al runtime v66. Migraciones 001–042 intactas; la configuración no acredita aplicación productiva. El ensayo debe cubrir rollback/042, candidato/043 y rollback/043; sobre 043 repite pago, código nominativo, envío simulado y canje con fixtures, conservando ACL y acumulación. Compatibilidad completa todavía pendiente de ensayo CI; pruebas SQL en memoria no la sustituyen.
 
 Publicación futura, con controles y autorización específica:
 
@@ -410,6 +412,8 @@ Rollback: no ejecutar down/reset ni borrar pago, código, bandeja o mensajes. De
 [Validación y límites de BE-19](../planes/VALIDACION_BE_19.md).
 
 ## Contrato histórico de release — 29/10/2026 (reemplazado en el candidato BE-19)
+
+> Texto del 29/10/2026; "actual" y "vigente" se refieren a esa fecha.
 
 El paquete actual requiere **042**: BE-22 envía listas de ediciones/bajas que 041 no aplica completas. El rollback fijado es **ecba42024d413ef05a2a4d1abeb04bdbb97e869e** (PR #67), con mínimo **041**. Se leen de `config/environments.json`; no son una lectura del entorno productivo ni aplican SQL.
 
@@ -435,7 +439,7 @@ El ensayo conserva las guardas anteriores de loopback, Docker local, variables y
 
 ### Registro histórico — contrato del 27/10/2026
 
-Producción: **035, webhook v59 y PR #46/ebdd6ee**, publicados y aceptados. El mínimo y rollback se leen de config/environments.json: **d62f42af4a15c25ba941e48b8da579fc0f0f2071**, manteniendo 035 y el corte diario. Las referencias de 027/BE-08 a commits anteriores son históricas y no sirven como rollback del cupo actual. Retención desactivada; prepararla/probarla no autoriza activarla. [INF-15](../planes/VALIDACION_INF_15.md), [retención INF-14](../planes/VALIDACION_INF_14_RETENCION.md).
+Producción: **035, webhook v59 y PR #46/ebdd6ee**, publicados y aceptados. El mínimo y rollback se leen de config/environments.json: **d62f42af4a15c25ba941e48b8da579fc0f0f2071**, manteniendo 035 y el corte diario. Las referencias de 027/BE-08 a commits anteriores son históricas y no sirven como rollback del cupo actual. Retención desactivada en esa fecha (activa desde el 26/11/2026). [INF-15](../planes/VALIDACION_INF_15.md), [retención INF-14](../planes/VALIDACION_INF_14_RETENCION.md).
 
 ## Mapa actual
 
@@ -569,7 +573,7 @@ No reenviar trabajos v1 fallidos ni eliminar pendientes para que los conteos que
 
 ## Instalación nueva y migraciones posteriores
 
-- Instalación vacía: aplicar **todas las migraciones completas en orden (001–042; historial productivo verificado el 30/10/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
+- Instalación vacía: aplicar **todas las migraciones completas en orden (001–065; historial productivo verificado el 14/12/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
 - Instalación existente: comparar el historial real con los archivos y sus hashes; aplicar únicamente las migraciones nuevas aprobadas, sin reescribir las ya aplicadas. Si hay deriva, parar y revisarla.
 - Preparar primero la expansión compatible del esquema; validar permisos, índices y dependencias antes de publicar el consumidor. Cualquier cambio destructivo requiere otro plan, no un down automático.
 - Antes de usar CLI remoto, verificar el contenido de supabase/.temp/project-ref coincide exactamente con ystyatotldslfmucvgsq. link solo cuando corresponda y nunca en el workdir local. Mantener SSL y restricciones de red; no abrir 0.0.0.0/0 ni resetear contraseña por un problema de conexión.
@@ -589,7 +593,7 @@ npx --yes supabase@2.120.0 functions deploy whatsapp-webhook --project-ref ystya
 
 --use-api permite empaquetado remoto sin Docker. Desplegar únicamente esta función; no ejecutar config push ni cambiar Auth/secrets globalmente. La config local de Deno se llama deno.ci.json para evitar cambiar el empaquetado de producción.
 
-Verificar versión nueva ACTIVE, JWT false, HMAC y secreto worker conservados. Confirmar existencia (sin revelar valores) de los seis secretos citados en la guía, Vault whatsapp_worker_secret y cron. Un POST vacío sin firma debe dar 401; worker sin x-worker-secret también 401. Un código 200 sin procesar mensajes no prueba el negocio: la aceptación manual con cuenta propia/autorizada sigue siendo necesaria cuando cambie el comportamiento.
+Verificar versión nueva ACTIVE, JWT false, HMAC y secreto worker conservados. Confirmar existencia (sin revelar valores) de los secretos citados en la guía, Vault whatsapp_worker_secret y cron. Un POST vacío sin firma debe dar 401; worker sin x-worker-secret también 401. Un código 200 sin procesar mensajes no prueba el negocio: la aceptación manual con cuenta propia/autorizada sigue siendo necesaria cuando cambie el comportamiento.
 
 La cola actual ya está activa: **no apagarla en una publicación documental o compatible**. Si el cambio requiere una ventana de quietud, registrar enabled previo, deshabilitar recepción v2 y esperar a que terminen trabajos y leases activos antes del cambio. Mientras esté apagada, el webhook responde 503 al intentar persistir y Meta puede reintentar; mantener esa ventana acotada y comprobar reintentos según su política. No anunciar éxito ni confirmar mensajes no revisados. Activar solo después de validar versiones y registrar el estado final.
 
@@ -608,7 +612,7 @@ La cola actual ya está activa: **no apagarla en una publicación documental o c
 4. Si la compatibilidad no permite coexistencia, registrar estado de cola, deshabilitarla en una ventana acotada, esperar procesamiento y leases, cambiar solo el código y restaurar enabled al estado previo tras validar. Conservar trabajos pendientes para el nuevo worker. No reconstruir la cola, revertir efectos financieros ni reenviar respuestas entregadas.
 5. SQL: conservar migraciones expansivas compatibles; ante error usar una migración correctiva nueva y probada. **No ejecutar down, db reset --linked ni restaurar una base productiva como rollback de aplicación.** Una reversión de datos exige un plan específico, fuera de este procedimiento.
 6. Repetir smoke 401/200 autorizado en aislado, revisar permisos/historial, verificar que un registro existente permanece y que las respuestas no se duplican. En producción validar únicamente con lecturas agregadas y cuenta autorizada.
-7. Registrar resultado o parar si la versión anterior no pasa contra el esquema vigente; corregir hacia adelante. La restauración y recuperación de desastres siguen pendientes en INF-08, al final del plan.
+7. Registrar resultado o parar si la versión anterior no pasa contra el esquema vigente; corregir hacia adelante. La restauración y recuperación de desastres siguen pendientes (INF-08).
 
 El ensayo automatizado prueba primero el rollback sobre su mínimo exacto en un stack descartable independiente; después conserva el mismo esquema expandido durante candidato y rollback. Sirve ambos webhooks con el runtime local y compila/sirve ambas PWA; además ejecuta sus módulos reales de procesamiento/cola contra RPC locales, con envío simulado y bloqueo de tráfico externo en ese probe. Comprueba identidad de SW/version y persistencia del movimiento sintético. No es un ensayo de restauración, cron productivo o entrega real por Meta.
 
@@ -657,7 +661,7 @@ Aplicar 033 antes de integrar el candidato cuyo mínimo es 033, tras revisar su 
 
 No requiere deploy de whatsapp-webhook: sus llamadas no cambian. La migración no modifica filas ni reejecuta mensajes; cuando los usuarios retomen sus listas, el flujo actualizado podrá procesar los retenidos y pedir nueva confirmación. Verificar después la definición exacta, historial y cola/cron. El ensayo de 25 horas se realiza exclusivamente en base descartable; no envejecer borradores de clientes.
 
-Mantener 033 al volver a PWA/Edge compatibles; no reponer metadatos antiguos de confirmación ni quitar la protección para volver a una versión anterior del código. La retención sigue desactivada y los backups permanecen aplazados. [Pruebas, aceptación y límites](../planes/VALIDACION_BE_07.md).
+Mantener 033 al volver a PWA/Edge compatibles; no reponer metadatos antiguos de confirmación ni quitar la protección para volver a una versión anterior del código. Los backups permanecen aplazados. [Pruebas, aceptación y límites](../planes/VALIDACION_BE_07.md).
 
 **Registro 26/10/2026:** 033 aplicada y registrada atómicamente; definición de apply_whatsapp_job exactamente coincidente y atributos conservados. PR #42/1688c7b publicada con los cinco controles de main aprobados. Edge v56 y su bundle conservados; salud de cola/cron y PWA comprobadas. [Evidencia de publicación y límites](../planes/VALIDACION_BE_07.md#publicación-y-cierre-autorizados--26102026).
 

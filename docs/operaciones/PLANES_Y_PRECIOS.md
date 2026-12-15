@@ -1,6 +1,6 @@
-# Planes y precios de Pesito
+# Planes y precios de HormiGuita
 
-**Estado:** propuesta comercial acordada con el propietario el 02/12/2026. **No está implementada**: la PWA, el SQL y el webhook todavía no distinguen planes, no cuentan cargas por plan y siguen pidiendo confirmación explícita para todo movimiento cargado por WhatsApp. Este documento no autoriza cambios en producción, en proveedores ni en facturación.
+**Estado:** propuesta comercial acordada con el propietario el 02/12/2026. **Los planes no están implementados**: la PWA, el SQL y el webhook todavía no distinguen planes ni cuentan cargas por plan. El guardado directo, que era condición del precio, está publicado y activo para todas las cuentas desde el 14/12/2026. Este documento no autoriza cambios en producción, en proveedores ni en facturación.
 
 Costos de referencia: [COSTOS_Y_CUPOS.md](COSTOS_Y_CUPOS.md) (Meta y Mercado Pago, revisados el 30/11/2026).
 
@@ -28,7 +28,7 @@ El propietario decidió el 02/12/2026 reemplazar la confirmación explícita por
 - **Guardado directo:** el parser local interpreta el movimiento con seguridad (por ejemplo, "café 2500"). El bot guarda y responde una sola vez, ofreciendo **DESHACER**.
 - **Revisión con confirmación:** interviene la IA (audio, foto o texto complejo), hay varios importes o falta un dato. Se mantiene el flujo actual.
 
-**13/12/2026 — diseñado e implementado en la rama `feat/guardado-directo` (sin publicar).** Criterio de "simple", DESHACER, interruptor y orden de publicación en `docs/superpowers/specs/2026-12-13-guardado-directo-design.md` y `DEPLOY_Y_ROLLBACK.md` → "Contrato 064". Resumen: un solo movimiento del parser local, con importe y concepto, sin cuotas; importes de ARS 100 a 5.000.000 sin centavos (US$ 1 a 5.000); sin fecha futura ni dudas de tipo; DESHACER anula el último durante 24 h. Hasta prender el interruptor sigue vigente la confirmación explícita para todo. Para probar frases sin red: `npm run probar:frases`.
+**Publicado el 14/12/2026 (PR #169, SQL 064, webhook v89), con el interruptor en `on` para todas las cuentas.** Criterio de "simple", DESHACER, interruptor y orden de publicación en `docs/superpowers/specs/2026-12-13-guardado-directo-design.md` y `DEPLOY_Y_ROLLBACK.md` → "Contrato 064". Resumen: un solo movimiento del parser local, con importe y concepto, sin cuotas; importes de ARS 100 a 5.000.000 sin centavos (US$ 1 a 5.000); sin fecha futura ni dudas de tipo; DESHACER anula el último durante 24 h. Todo lo demás sigue con lista y CONFIRMAR. Para probar frases sin red: `npm run probar:frases`.
 
 ## Cálculo
 
@@ -85,7 +85,7 @@ Los topes mensuales (150 y 330) son las cargas que el precio cubre sin pérdida 
 
 ## Pendiente antes de cobrar
 
-1. Diseñar e implementar el guardado directo (ver más arriba).
+1. ~~Diseñar e implementar el guardado directo.~~ Hecho el 14/12/2026.
 2. Diseñar e implementar los planes: plan por usuario, contador atómico de cargas por día y por mes, control en el webhook antes de interpretar y aviso al llegar al tope.
 3. Integrar el cobro con Mercado Pago. Hoy no existe.
 4. Pasar a un número propio de WhatsApp con medio de pago en Meta. El número de prueba admite 5 destinatarios y tiene 4 ocupados (30/11/2026). Al darlo de alta, poner `HormiGuita` como nombre visible y el logo como foto de perfil: con el número de prueba no se puede, porque Meta no permite editar su perfil (13/12/2026). Se hace en Meta Business Suite → Configuración → Cuentas de WhatsApp → número → Perfil de teléfono.

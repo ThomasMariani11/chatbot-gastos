@@ -34,7 +34,7 @@ La suite de npm test incluye tests/draft-rpc-permissions.test.ts. Carga las migr
 
 Para ejecutarla por separado: npm test -- tests/draft-rpc-permissions.test.ts, después de npm ci.
 
-El alcance, las limitaciones de la fixture y el procedimiento de publicación pendiente están en [Validación de INF-01 / BE-01](docs/planes/VALIDACION_INF_01_BE_01.md).
+El alcance, las limitaciones de la fixture y el procedimiento de publicación están en [Validación de INF-01 / BE-01](docs/planes/VALIDACION_INF_01_BE_01.md).
 
 ## Controles antes de publicar
 
@@ -52,4 +52,4 @@ Desarrollo requiere Supabase local explícito; no hereda producción. Ver [puest
 
 Objetivo del propietario: USD 0 para cuatro usuarios. [Controles efectivos, cuentas verificadas y límites](docs/operaciones/COSTOS_Y_CUPOS.md). Los planes Free y el número de prueba no equivalen a capacidad ilimitada; los campos antiguos de autorización/corte de app_settings no bloquean costos. No activar planes, emisores o proveedores alternativos sin revisar facturación y autorización.
 
-El contador compartido INF-15 (100 solicitudes complejas/fotos y 200 transcripciones/día; avisos 75%/90%) está publicado y aceptado en 035 + webhook v59 + PR #46 (27/10/2026). Los comandos y textos resueltos localmente no consumen. Ver [contrato, validación y orden de despliegue](docs/planes/VALIDACION_INF_15.md).
+El contador compartido INF-15 (100 solicitudes complejas/fotos y 200 transcripciones/día; avisos 75%/90%) está publicado desde el 27/10/2026. Desde el 25/11/2026 hay además un límite diario por cliente (SEC-04), y ambos se editan en el panel. Los comandos y textos resueltos localmente no consumen. Ver [contrato, validación y orden de despliegue](docs/planes/VALIDACION_INF_15.md).
