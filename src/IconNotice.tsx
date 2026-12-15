@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icons';
+import { BrandName } from './BrandName';
 import { browserUrl, dismissIconNotice, readIconNoticeDismissed, shouldShowIconNotice } from './iconNoticeRules';
 import { isIos, isStandalone } from './pushNotifications';
 
@@ -40,7 +41,7 @@ export function IconNotice({ env, now = Date.now, appUrl }: Props) {
           <img className="icon-notice-new" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Ícono nuevo" width={58} height={58} />
           <span className="icon-notice-badge">Nuevo</span>
         </div>
-        <strong className="icon-notice-title">HormiGuita estrenó ícono</strong>
+        <strong className="icon-notice-title"><BrandName onDark /> estrenó ícono</strong>
         <p>¿Todavía ves el chanchito? Actualizalo en 3 pasos:</p>
         <ol>
           <li>Tocá <b>Abrir en navegador</b></li>

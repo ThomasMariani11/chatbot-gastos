@@ -40,7 +40,7 @@ export function Splash({ leaving = false }: { leaving?: boolean }) {
           </g>
         </g>
       </svg>
-      <span className="hormiguita-splash__name">HormiGuita</span>
+      <span className="hormiguita-splash__name"><span className="hormiguita-splash__hormi">Hormi</span>Guita</span>
       <span className="hormiguita-splash__track">
         <span className="hormiguita-splash__bar" style={{ animationDelay: barDelay }} />
       </span>

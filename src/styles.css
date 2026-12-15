@@ -3065,3 +3065,13 @@ button:active:not(:disabled),
 .bot-ops-limits label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .bot-ops-limits input { width: 110px; min-height: 36px; padding: 6px 8px; border: 1px solid #d6e6ed; border-radius: 9px; font-size: 14px; }
 .bot-ops-limits .bot-ops-warning { flex-basis: 100%; margin: 0; }
+
+/* Marca: "Hormi" en naranja y "Guita" en negro (decisión del propietario, 14/12/2026). */
+.brand-name { white-space: nowrap; }
+.brand-name-hormi { color: var(--accent); }
+.brand-name-guita { color: var(--ink); }
+/* Sobre fondos oscuros o botones con texto claro, el nombre hereda el color. */
+.brand-name.brand-name-inherit .brand-name-hormi,
+.brand-name.brand-name-inherit .brand-name-guita { color: inherit; }
+.dashboard-brand-eyebrow { font-size: 15px !important; letter-spacing: -.2px; }
+.auth-brand-eyebrow { font-size: 22px !important; letter-spacing: -.4px; }

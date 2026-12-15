@@ -5,7 +5,8 @@
 .app-shell .top-actions { flex-shrink: 0; }
 .app-shell .summary-grid { grid-template-columns: 1fr 1fr; }
 .summary-grid .summary-card { min-width: 0; }
-.summary-grid .summary-card.balance { grid-column: 1 / -1; padding: 24px; background: #eef6f9; border-color: #dedad3; }
+/* El balance comparte el fondo blanco y el borde de Gastos e Ingresos (14/12/2026). */
+.summary-grid .summary-card.balance { grid-column: 1 / -1; padding: 24px; }
 .summary-card.balance .metric-icon { background: #d8eaf1; color: var(--mint-dark); }
 .summary-grid .summary-card.balance > strong { font-size: clamp(26px, 4vw, 40px); line-height: 1.2; overflow-wrap: anywhere; }
 .summary-grid .summary-card > strong { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -1644,3 +1645,61 @@ details[open] > summary .admin-summary-chevron {
 .account-delete-dialog ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; }
 .account-delete-dialog label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .account-delete-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Selector de mes en grilla por año (14/12/2026). Reemplaza el <select> del encabezado. */
+.month-picker { position: relative; flex: 0 0 auto; }
+.month-picker-trigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-width: 150px; height: 40px; padding: 0 12px;
+  border: 1px solid #d6e6ed; border-radius: 12px; background: #fff;
+  color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 8px #1f6f8b0d;
+}
+.month-picker-trigger svg { color: var(--mint-dark); transition: transform .15s ease; }
+.month-picker-trigger[aria-expanded="true"] { border-color: var(--button-primary-bg); }
+.month-picker-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.month-picker-trigger:focus-visible,
+.month-picker-year-nav:focus-visible,
+.month-picker-month:focus-visible { outline: 3px solid var(--celeste); outline-offset: 2px; }
+.month-picker-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  width: 272px; padding: 14px;
+  background: #fff; border: 1px solid #d6e6ed; border-radius: 16px;
+  box-shadow: 0 14px 34px #1f6f8b26;
+}
+.month-picker-year { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.month-picker-year strong { font-size: 16px; color: var(--ink); }
+.month-picker-year-nav {
+  width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: #f1f7fa; color: var(--mint-dark); font-size: 20px; font-weight: 800; cursor: pointer;
+}
+.month-picker-year-nav:disabled { opacity: .35; cursor: default; }
+.month-picker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.month-picker-month {
+  height: 42px; border: 1px solid transparent; border-radius: 10px;
+  background: #f1f7fa; color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.month-picker-month.is-empty { background: transparent; color: var(--muted); font-weight: 600; }
+.month-picker-month.is-current { border-color: var(--celeste); }
+.month-picker-month.is-selected { background: var(--button-primary-bg); border-color: var(--button-primary-bg); color: #fff; }
+.month-picker-month[aria-disabled="true"] { color: #b3c2c9; background: transparent; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .month-picker-month:not(.is-selected):not([aria-disabled="true"]):hover,
+  .month-picker-year-nav:not(:disabled):hover { background: #e3f1f7; }
+}
+@media (max-width: 560px) {
+  .month-picker-trigger { min-width: 0; font-size: 16px; }
+  .month-picker-panel { position: fixed; top: auto; bottom: 88px; left: 12px; right: 12px; width: auto; }
+  .month-picker-month { height: 48px; }
+}
+
+/* Ajustes → Ayuda: preguntas frecuentes (14/12/2026). */
+.settings-faq h3 { margin: 0 0 8px; }
+.settings-faq details { border-top: 1px solid #e3eef3; }
+.settings-faq details:first-of-type { border-top: 0; }
+.settings-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--ink); cursor: pointer; list-style: none; }
+.settings-faq summary::-webkit-details-marker { display: none; }
+.settings-faq summary::after { content: '+'; flex-shrink: 0; color: var(--mint-dark); font-size: 20px; font-weight: 800; }
+.settings-faq details[open] summary::after { content: '−'; }
+.settings-faq summary:focus-visible { outline: 3px solid var(--celeste); outline-offset: 2px; border-radius: 6px; }
+.settings-faq details p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.55; }

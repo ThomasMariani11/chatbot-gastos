@@ -9,6 +9,7 @@ import { InstallAppModal } from './InstallAppModal';
 import { useSwipeBack } from './useSwipeBack';
 import { PushNotificationsRow } from './PushNotificationsRow';
 import { AccountDataCard } from './AccountDataCard';
+import { BrandName } from './BrandName';
 
 export type UserProfile = {
   id: string;
@@ -34,7 +35,7 @@ type Props = {
   onRefreshProfile?: () => void;
 };
 
-type SettingsTab = 'cuenta' | 'whatsapp' | 'avisos' | 'privacidad';
+type SettingsTab = 'cuenta' | 'whatsapp' | 'avisos' | 'privacidad' | 'ayuda';
 
 function formatPhone(phone: string | null): string {
   if (!phone) return 'Sin vincular';
@@ -281,12 +282,24 @@ export function Settings({
     ? `https://wa.me/${targetRenewalPhone}?text=${renewalText}`
     : `https://wa.me/?text=${renewalText}`;
 
-  const avisosAvailable = remindersEnabled !== null || summaryEnabled !== null;
+  // Ayuda (14/12/2026): el contacto con soporte se movió del encabezado del Resumen a esta pestaña.
+  const supportTarget = (supportPhone || botPhone).replace(/\D/g, '');
+  const supportText = encodeURIComponent(
+    userEmail
+      ? `¡Hola! Necesito ayuda con mi cuenta de HormiGuita (${userEmail}).`
+      : '¡Hola! Necesito ayuda con mi cuenta de HormiGuita.',
+  );
+  const supportWhatsAppUrl = supportTarget
+    ? `https://wa.me/${supportTarget}?text=${supportText}`
+    : `https://wa.me/?text=${supportText}`;
+
+  const avisosAvailable =remindersEnabled !== null || summaryEnabled !== null;
   const settingsSections = ([
     ['cuenta', 'Cuenta', 'user'],
     ['whatsapp', 'WhatsApp', 'whatsapp'],
     ['avisos', 'Avisos', 'bell'],
     ['privacidad', 'Privacidad', 'shield'],
+    ['ayuda', 'Ayuda', 'help'],
   ] as const).filter(([id]) => id !== 'avisos' || avisosAvailable);
   const currentTitle = settingsSections.find(([id]) => id === tab)?.[1];
   // Las secciones quedan montadas aunque no se vean: no se pierde lo que se estaba escribiendo.
@@ -361,7 +374,7 @@ export function Settings({
 
           {subscriptionInfo.isLifetime ? (
             <p className="settings-card-subtitle">
-              Tu cuenta cuenta con acceso ilimitado y permanente a todas las funciones de HormiGuita.
+              Tu cuenta cuenta con acceso ilimitado y permanente a todas las funciones de <BrandName />.
             </p>
           ) : (
             <div className="settings-subscription-details">
@@ -441,7 +454,7 @@ export function Settings({
         <article className="settings-panel">
           <h3>Mis Datos Personales</h3>
           <p className="settings-card-subtitle">
-            Tu nombre se usará en el saludo de bienvenida y para identificar tu cuenta en HormiGuita.
+            Tu nombre se usará en el saludo de bienvenida y para identificar tu cuenta en <BrandName />.
           </p>
 
           <form onSubmit={handleSaveName} className="settings-profile-form">
@@ -495,9 +508,9 @@ export function Settings({
         {canInstall && (
           <article className="settings-panel settings-compact-row">
             <div className="settings-compact-copy">
-              <h3>Instalar HormiGuita en tu celular</h3>
+              <h3>Instalar <BrandName /> en tu celular</h3>
               <p>
-                Instalá HormiGuita en tu pantalla de inicio para entrar más rápido y en pantalla completa.
+                Instalá <BrandName /> en tu pantalla de inicio para entrar más rápido y en pantalla completa.
               </p>
             </div>
             <button
@@ -631,6 +644,52 @@ export function Settings({
       {/* PESTAÑA: PRIVACIDAD (3.2): exportar movimientos y borrar la cuenta */}
       <section {...panelProps('privacidad')}>
         <AccountDataCard userId={userId} email={userEmail || userProfile?.email || ''} isAdmin={isAdmin} />
+      </section>
+
+      {/* PESTAÑA: AYUDA (14/12/2026): soporte por WhatsApp y preguntas frecuentes */}
+      <section {...panelProps('ayuda')}>
+        <article className="settings-panel settings-compact-row">
+          <div className="settings-compact-copy">
+            <h3>Hablar con soporte</h3>
+            <p>¿Algo no funciona o tenés una duda con tu cuenta? Escribinos por WhatsApp y te respondemos.</p>
+          </div>
+          <a
+            href={supportWhatsAppUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button-secondary"
+          >
+            <Icon name="whatsapp" /> Escribir a soporte
+          </a>
+        </article>
+
+        <article className="settings-panel settings-faq">
+          <h3>Preguntas frecuentes</h3>
+          <details>
+            <summary>¿Cómo cargo un gasto por WhatsApp?</summary>
+            <p>Mandale a Hormi el concepto y el monto, por ejemplo “Café 2500” o “Cobré 300000 de sueldo”. También podés mandar un audio o la foto de un ticket.</p>
+          </details>
+          <details>
+            <summary>¿Qué hago con la lista que me arma el bot?</summary>
+            <p>Si mandás varios movimientos, un audio o una foto, Hormi te muestra una lista. Respondé <strong>CONFIRMAR</strong> para guardarla, <strong>CANCELAR</strong> para descartarla, o corregí con mensajes como “el 2 fue de 250” o “quitá el 2”.</p>
+          </details>
+          <details>
+            <summary>¿Cómo veo cuánto llevo gastado?</summary>
+            <p>En el Resumen de la app ves gastos, ingresos y balance del mes. Por WhatsApp podés preguntarle a Hormi “¿cuánto me queda?” o “balance”.</p>
+          </details>
+          <details>
+            <summary>¿Cómo fijo un presupuesto mensual?</summary>
+            <p>En el Resumen, en la tarjeta “Presupuesto mensual”, cargá cuánto querés gastar en pesos ese mes. La barra te muestra cuánto usaste y cuánto te queda.</p>
+          </details>
+          <details>
+            <summary>Me equivoqué en un movimiento, ¿cómo lo arreglo?</summary>
+            <p>Entrá a Movimientos, tocá el movimiento y editalo o borralo.</p>
+          </details>
+          <details>
+            <summary>¿Cómo activo las notificaciones?</summary>
+            <p>En Ajustes → Avisos activá las notificaciones de este celular. En iPhone, primero instalá la app en la pantalla de inicio.</p>
+          </details>
+        </article>
       </section>
 
       <InstallAppModal
