@@ -1,4 +1,5 @@
 import { Icon } from './Icons';
+import { BrandName } from './BrandName';
 import { useUpdateBlocker } from './PwaUpdates';
 import { FormEvent, useEffect, useState } from 'react';
 import { supabase } from './supabase';
@@ -128,7 +129,7 @@ export function Paywall({
             <p className="eyebrow" style={{ color: '#8a4d08' }}>CUENTA PAUSADA</p>
             <h1>Acceso suspendido ⏸️</h1>
             <p>
-              Tu acceso a HormiGuita se encuentra temporalmente en pausa. Si creés que se trata de un error o deseás reactivarlo, comunicate por WhatsApp.
+              Tu acceso a <BrandName /> se encuentra temporalmente en pausa. Si creés que se trata de un error o deseás reactivarlo, comunicate por WhatsApp.
             </p>
           </>
         ) : isPending ? (
@@ -136,7 +137,7 @@ export function Paywall({
             <p className="eyebrow" style={{ color: 'var(--mint-dark)' }}>ACTIVACIÓN REQUERIDA</p>
             <h1>Activá tu cuenta <Icon name="key" /></h1>
             <p>
-              HormiGuita es un servicio privado. Para comenzar a usar la aplicación, ingresá tu código de invitación o solicitalo por WhatsApp.
+              <BrandName /> es un servicio privado. Para comenzar a usar la aplicación, ingresá tu código de invitación o solicitalo por WhatsApp.
             </p>
           </>
         ) : (
@@ -146,7 +147,7 @@ export function Paywall({
             <p>
               {subscriptionUntil
                 ? `Tu período de acceso finalizó el ${formatExpiration(subscriptionUntil)}.`
-                : 'Tu período de acceso a HormiGuita ha finalizado.'}{' '}
+                : <>Tu período de acceso a <BrandName /> ha finalizado.</>}{' '}
               Renová tu membresía para seguir registrando tus gastos por WhatsApp y accediendo a tu panel.
             </p>
           </>

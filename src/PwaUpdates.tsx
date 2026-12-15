@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { PwaUpdater } from './pwaUpdateCoordinator';
 import './pwaUpdates.css';
+import { BrandName } from './BrandName';
 const UpdateContext = createContext<PwaUpdater | null>(null);
 export function useUpdateBlocker(blocked: boolean, reason = 'Guardá o cerrá lo que estás editando para actualizar.') {
   const updater = useContext(UpdateContext);
@@ -18,7 +19,7 @@ export function PwaUpdates({ updater, children }: { updater: PwaUpdater; childre
     {children}
     {state.prompt && <aside className="pwa-update-notice" aria-label="Actualización de HormiGuita">
       <div role="status" aria-live="polite">
-        <strong>Hay una nueva versión de HormiGuita</strong>
+        <strong>Hay una nueva versión de <BrandName /></strong>
         <p>{state.reason || 'Actualizá cuando quieras. La pantalla se va a recargar.'}</p>
         {state.error && <p className="pwa-update-error">{state.error}</p>}
       </div>

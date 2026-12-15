@@ -112,7 +112,7 @@ vi.mock('../src/supabase', () => ({
   },
 }));
 
-describe('FE-23: Símbolo de WhatsApp para soporte solo en Dashboard', () => {
+describe('WhatsApp: el encabezado abre el chat con el bot y soporte vive en Ajustes → Ayuda', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -133,92 +133,84 @@ describe('FE-23: Símbolo de WhatsApp para soporte solo en Dashboard', () => {
     container.remove();
   });
 
-  it('muestra el símbolo de WhatsApp para soporte en el encabezado del Dashboard con el teléfono sanitizado', async () => {
-    await act(async () => {
-      root.render(
-        h(Dashboard, {
-          userId: 'user-support-1',
-          userEmail: 'cliente@pesito.test',
-          userProfile: {
-            id: 'user-support-1',
-            email: 'cliente@pesito.test',
-            first_name: 'Ana',
-            last_name: 'Gómez',
-            role: 'client',
-            subscription_status: 'active',
-            subscription_until: '2026-12-31T00:00:00Z',
-            phone_number: '5491100001111',
-          },
-          onOpenSettings: vi.fn(),
-          onSignOut: vi.fn(),
-        }),
-      );
-    });
-
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 30));
-    });
-
-    const supportLink = container.querySelector<HTMLAnchorElement>('.top-actions a.support-whatsapp-btn');
-    expect(supportLink).not.toBeNull();
-    expect(supportLink?.getAttribute('aria-label')).toBe('Contactar a soporte por WhatsApp');
-    expect(supportLink?.getAttribute('target')).toBe('_blank');
-    expect(supportLink?.getAttribute('rel')).toContain('noopener');
-    expect(supportLink?.href).toContain('https://wa.me/5491199998888?text=');
-    expect(decodeURIComponent(supportLink?.href ?? '')).toContain('cliente@pesito.test');
-    expect(supportLink?.querySelector('svg')).not.toBeNull();
+  const profile = (id: string, email: string) => ({
+    id,
+    email,
+    first_name: 'Ana',
+    last_name: 'Gómez',
+    role: 'client' as const,
+    subscription_status: 'active' as const,
+    subscription_until: '2026-12-31T00:00:00Z',
+    phone_number: '5491100001111',
   });
 
-  it('usa whatsapp_bot_phone como fallback si support_phone está vacío y NO muestra el botón en Ajustes', async () => {
-    mockConfig.support_phone = '';
-
-    await act(async () => {
-      root.render(
-        h(Dashboard, {
-          userId: 'user-support-fallback',
-          userEmail: 'fallback@pesito.test',
-          onOpenSettings: vi.fn(),
-          onSignOut: vi.fn(),
-        }),
-      );
-    });
-
+  async function settle() {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 30));
     });
+  }
 
-    const supportLink = container.querySelector<HTMLAnchorElement>('.top-actions a.support-whatsapp-btn');
-    expect(supportLink).not.toBeNull();
-    expect(supportLink?.href).toContain('https://wa.me/5491112345678?text=');
-
-    const draft = new ProfileDraft('user-support-fallback', async () => ({ id: 'user-support-fallback' }));
-    // Ahora renderizar Settings y comprobar que .support-whatsapp-btn NO existe en Ajustes
+  async function renderSettings(userId: string, email: string) {
+    const draft = new ProfileDraft(userId, async () => ({ id: userId }));
     await act(async () => {
       root.render(
         h(Settings, {
-          userId: 'user-support-fallback',
-          userEmail: 'fallback@pesito.test',
-          userProfile: {
-            id: 'user-support-fallback',
-            email: 'fallback@pesito.test',
-            first_name: 'Ana',
-            last_name: 'Gómez',
-            role: 'client',
-            subscription_status: 'active',
-            subscription_until: '2026-12-31T00:00:00Z',
-            phone_number: '5491100001111',
-          },
+          userId,
+          userEmail: email,
+          userProfile: profile(userId, email),
           nameDraft: { draft, state: draft.snapshot() },
           onBack: vi.fn(),
         }),
       );
     });
+    await settle();
+  }
 
+  const supportLinkIn = (scope: ParentNode) =>
+    Array.from(scope.querySelectorAll<HTMLAnchorElement>('a')).find((a) => a.textContent?.includes('Escribir a soporte'));
+
+  it('el botón del encabezado abre el chat con el bot, sin texto prellenado ni número de soporte', async () => {
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 30));
+      root.render(
+        h(Dashboard, {
+          userId: 'user-support-1',
+          userEmail: 'cliente@pesito.test',
+          userProfile: profile('user-support-1', 'cliente@pesito.test'),
+          onOpenSettings: vi.fn(),
+          onSignOut: vi.fn(),
+        }),
+      );
     });
+    await settle();
 
-    expect(container.querySelector('.support-whatsapp-btn')).toBeNull();
-    expect(container.querySelector('[aria-label="Contactar a soporte por WhatsApp"]')).toBeNull();
+    const botLink = container.querySelector<HTMLAnchorElement>('.top-actions a.support-whatsapp-btn');
+    expect(botLink).not.toBeNull();
+    expect(botLink?.getAttribute('aria-label')).toBe('Abrir el chat con HormiGuita en WhatsApp');
+    expect(botLink?.getAttribute('target')).toBe('_blank');
+    expect(botLink?.getAttribute('rel')).toContain('noopener');
+    expect(botLink?.getAttribute('href')).toBe('https://wa.me/5491112345678');
+    expect(botLink?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('Ajustes → Ayuda abre soporte con el teléfono sanitizado y el correo de la cuenta', async () => {
+    await renderSettings('user-support-2', 'cliente@pesito.test');
+
+    const panel = container.querySelector('#settings-panel-ayuda');
+    expect(panel).not.toBeNull();
+    const supportLink = supportLinkIn(panel!);
+    expect(supportLink).toBeDefined();
+    expect(supportLink?.getAttribute('target')).toBe('_blank');
+    expect(supportLink?.getAttribute('rel')).toContain('noopener');
+    expect(supportLink?.href).toContain('https://wa.me/5491199998888?text=');
+    expect(decodeURIComponent(supportLink?.href ?? '')).toContain('cliente@pesito.test');
+    expect(panel!.querySelectorAll('details').length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('sin support_phone, Ayuda usa el número del bot', async () => {
+    mockConfig.support_phone = '';
+    await renderSettings('user-support-fallback', 'fallback@pesito.test');
+
+    const supportLink = supportLinkIn(container.querySelector('#settings-panel-ayuda')!);
+    expect(supportLink?.href).toContain('https://wa.me/5491112345678?text=');
   });
 });

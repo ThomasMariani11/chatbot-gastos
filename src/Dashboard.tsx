@@ -37,6 +37,8 @@ import { ClientNotices } from './ClientNotices';
 import { MonthCloseCard } from './MonthCloseCard';
 import { PushPrompt } from './PushPrompt';
 import { IconNotice } from './IconNotice';
+import { BrandName, withBrand } from './BrandName';
+import { MonthPicker } from './MonthPicker';
 import { sidebarStatus, type BotService } from './sidebarStatus';
 import { ENTRY_ALREADY_SAVED, ENTRY_NOTICE_TTL_MS, ENTRY_REMOVED_BEFORE, ENTRY_REPLAYED, ENTRY_SAVED, isTransientEntryNotice } from './entryNotice';
 import type { UserProfile } from './Settings';
@@ -119,7 +121,7 @@ export const MOVEMENTS_PAGE_SIZE = 50;
 
 
 export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSignOut, isAdmin, onOpenAdmin }: Props) {
-  // Solo el primer nombre para el saludo de bienvenida ("Hola, María 👋")
+  // Solo el primer nombre para el saludo de bienvenida ("Hola, María")
   const firstName = useMemo(() => {
     if (userProfile?.first_name?.trim()) {
       return userProfile.first_name.trim();
@@ -167,27 +169,14 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
   const [isConnectingWa, setIsConnectingWa] = useState(false);
   const [onboardingWaMsg, setOnboardingWaMsg] = useState<string | null>(null);
   const [waBotNumber, setWaBotNumber] = useState<string>('');
-  const [supportPhone, setSupportPhone] = useState<string>('');
   const [waLinkReady, setWaLinkReady] = useState<{ url: string; code: string } | null>(null);
   const queryCache = useMemo(() => createDashboardQueryCache(userId), [userId]);
 
-  const supportWhatsAppUrl = useMemo(() => {
-    const rawPhone =
-      supportPhone ||
-      waBotNumber ||
-      queryCache.supportPhone?.value ||
-      queryCache.botPhone?.value ||
-      '';
-    const cleanPhone = rawPhone.replace(/\D/g, '');
-    const supportText = encodeURIComponent(
-      userEmail
-        ? `¡Hola! Necesito ayuda con mi cuenta de HormiGuita (${userEmail}).`
-        : '¡Hola! Necesito ayuda con mi cuenta de HormiGuita.',
-    );
-    return cleanPhone
-      ? `https://wa.me/${cleanPhone}?text=${supportText}`
-      : `https://wa.me/?text=${supportText}`;
-  }, [supportPhone, waBotNumber, queryCache.supportPhone?.value, queryCache.botPhone?.value, userEmail]);
+  // El botón de WhatsApp del encabezado abre el chat con el bot; soporte está en Configuración → Ayuda.
+  const botWhatsAppUrl = useMemo(() => {
+    const cleanPhone = (waBotNumber || queryCache.botPhone?.value || '').replace(/\D/g, '');
+    return cleanPhone ? `https://wa.me/${cleanPhone}` : null;
+  }, [waBotNumber, queryCache.botPhone?.value]);
 
   async function handleConnectWhatsApp() {
     setIsConnectingWa(true);
@@ -548,7 +537,6 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
         setBotState(snapshot.botState);
         setBotService(snapshot.botService);
         setWaBotNumber(snapshot.botPhone);
-        setSupportPhone(snapshot.supportPhone ?? snapshot.botPhone);
         setInstallmentPlans(computedPlans);
         setDataContext(loadContext);
         setReadView({ context: loadContext, status: 'ready', refreshing: false });
@@ -860,7 +848,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
 
   return <main className="app-shell">
     <aside className="sidebar">
-      <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" /><span>HormiGuita</span></div>
+      <div className="brand"><img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" /><BrandName /></div>
       <nav aria-label="Navegación principal">
         <a className={`nav-item ${activeSection === '#resumen' ? 'active' : ''}`} aria-current={activeSection === '#resumen' ? 'page' : undefined} href="#resumen"><span><IconHome /></span>Resumen</a>
         <a className={`nav-item ${activeSection === '#movimientos' ? 'active' : ''}`} aria-current={activeSection === '#movimientos' ? 'page' : undefined} href="#movimientos"><span><IconMovements /></span>Movimientos</a>
@@ -908,30 +896,32 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             </>
           ) : (
             <>
-              <p className="eyebrow">TU RESUMEN</p>
-              <h1>Hola, {firstName} <span>👋</span></h1>
+              <p className="eyebrow dashboard-brand-eyebrow"><BrandName /></p>
+              <h1>Hola, {firstName}</h1>
               <p>Así vienen tus finanzas este mes.</p>
             </>
           )}
         </div>
         <div className="top-actions">
-          <a
-            href={supportWhatsAppUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="support-whatsapp-btn"
-            aria-label="Contactar a soporte por WhatsApp"
-            title="Contactar a soporte por WhatsApp"
-          >
-            <Icon name="whatsapp" size={20} />
-          </a>
-          <select aria-label="Mes" value={month} onChange={(event) => setMonth(event.target.value)}>
-            {availableMonths.map((m) => (
-              <option key={m} value={m}>
-                {labelForMonth(m)}
-              </option>
-            ))}
-          </select>
+          {botWhatsAppUrl && (
+            <a
+              href={botWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="support-whatsapp-btn"
+              aria-label="Abrir el chat con HormiGuita en WhatsApp"
+              title="Abrir el chat con HormiGuita en WhatsApp"
+            >
+              <Icon name="whatsapp" size={20} />
+            </a>
+          )}
+          <MonthPicker
+            value={month}
+            onChange={setMonth}
+            monthsWithData={availableMonths}
+            currentMonth={currentMonth}
+            labelForMonth={labelForMonth}
+          />
         </div>
       </header>
 
@@ -957,7 +947,7 @@ export function Dashboard({ userId, userEmail, userProfile, onOpenSettings, onSi
             </a>
           )}
           {onboardingWaMsg && (
-            <p className="onboarding-note">{onboardingWaMsg}</p>
+            <p className="onboarding-note">{withBrand(onboardingWaMsg)}</p>
           )}
         </section>
       )}

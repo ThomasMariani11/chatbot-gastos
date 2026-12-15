@@ -10,6 +10,17 @@
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
+## Mejoras de la PWA del 14/12/2026 — en rama `feat/mejoras-ui`
+
+**Estado:** **en rama**, sin integrar ni publicar. Solo PWA; sin SQL ni webhook. Pedido del propietario (14/12/2026):
+
+- **Botón de WhatsApp del encabezado:** abre el chat con el bot (`https://wa.me/<whatsapp_bot_phone>`, sin texto prellenado); sin número del bot no se muestra. Antes abría soporte.
+- **Ajustes → Ayuda** (pestaña nueva): botón "Escribir a soporte" (`support_phone`, o el número del bot si falta, con el mensaje de ayuda y el correo de la cuenta) y preguntas frecuentes en `<details>`. No menciona DESHACER porque el guardado directo (063/064) todavía no está integrado.
+- **Resumen:** el rótulo "TU RESUMEN" pasa a ser la marca; el saludo es "Hola, {nombre}" sin el emoji 👋. La tarjeta de balance usa el mismo fondo blanco y borde que Gastos e Ingresos.
+- **Marca en dos colores (decisión del propietario):** en todo texto visible de la PWA, "Hormi" va en naranja `--accent` (`#c4420f`) y "Guita" en `--ink`, para asociar el naranja con Hormi. Componente `src/BrandName.tsx` (`<BrandName />`, `withBrand(texto)` para textos de constantes, `onDark` hereda el color sobre fondos de color). También en la pantalla de carga (`index.html` y `Splash.tsx`, clase `hormiguita-splash__hormi`). No aplica a `alt`, `aria-label`, `title`, `<title>`, mensajes de WhatsApp ni correos.
+- **Selector de mes:** `src/MonthPicker.tsx` reemplaza el `<select>`: grilla de 12 meses por año, meses sin datos en gris, futuros sin datos deshabilitados, años limitados al rango con datos; Escape, clic afuera y flechas.
+- **Pendiente aparte:** aviso de presupuesto restante en las respuestas del bot (migración 065, depende de 063/064), propuesto como tarea separada.
+
 ## Cambio de marca a HormiGuita — publicado 12/12/2026
 
 **Estado:** **publicado.** PR #164 en `main` (`ad37357`); CI de `main` "Validar y publicar Pesito" en verde (run 49020415086, incluye Publicar en Pages; `version.json` no se consultó en esta sesión). SQL **001–062** aplicado y verificado; webhook **v88 ACTIVE** (verify_jwt=false) con smoke 401 en `/`, `worker` y `client-push`. Detalle en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Última publicación observada". Aceptado por el propietario en WhatsApp el 12/12/2026 (la vinculación respondió "vinculado con HormiGuita"). Pendiente: lo que queda fuera del repo. Motivo del cambio: el nombre "Pesito" ya estaba registrado por otra persona.

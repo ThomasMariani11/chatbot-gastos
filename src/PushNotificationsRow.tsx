@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { disablePush, enablePush, getPushState, type PushState } from './pushNotifications';
+import { withBrand } from './BrandName';
 
 type Props = {
   /** Inyectables para pruebas. */
@@ -47,7 +48,7 @@ export function PushNotificationsRow({ getState = getPushState, enable = enableP
     <div className="settings-bot-switch-row settings-switch-row-standalone">
       <div className="settings-bot-switch-copy">
         <strong>Notificaciones en este celular</strong>
-        <small>{help[state]}</small>
+        <small>{withBrand(help[state])}</small>
         {error && <small className="settings-push-error" role="alert">{error}</small>}
       </div>
       {canToggle && (

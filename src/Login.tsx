@@ -1,4 +1,5 @@
 import { Icon } from './Icons';
+import { BrandName } from './BrandName';
 import { useUpdateBlocker } from './PwaUpdates';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
@@ -345,7 +346,7 @@ export function Login() {
     <main className="auth-page">
       <section className="auth-card">
         <img className="login-icon" src={`${import.meta.env.BASE_URL}icon-192.png`} alt="HormiGuita" />
-        <p className="eyebrow">HORMIGUITA</p>
+        <p className="eyebrow auth-brand-eyebrow"><BrandName /></p>
         <h1>Tu dinero, más simple.</h1>
         <p>
           {mode === 'register'
@@ -621,7 +622,7 @@ export function Login() {
             {/* Ayuda para quienes no tienen código */}
             <div className="auth-no-code-box">
               <strong>¿No tenés un código de invitación?</strong>
-              <p>HormiGuita funciona con acceso exclusivo o membresía privada.</p>
+              <p><BrandName /> funciona con acceso exclusivo o membresía privada.</p>
               <a
                 href={whatsappRequestUrl}
                 target="_blank"

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icons';
+import { withBrand } from './BrandName';
 import { enablePush, getPushState, type PushState } from './pushNotifications';
 import { declinePushPrompt, pushPromptVariant, readPushPromptMemory, type PushPromptMemory } from './pushPromptRules';
 
@@ -83,8 +84,8 @@ export function PushPrompt({ userId, accountCreatedAt, onboardingPending, getSta
       <section className="client-notice client-notice-info" role="region" aria-label="Activar notificaciones">
         <span className="client-notice-icon" aria-hidden="true"><Icon name="bell" size={18} /></span>
         <div className="client-notice-copy">
-          <strong>{text.title}</strong>
-          <small>{text.text}</small>
+          <strong>{withBrand(text.title)}</strong>
+          <small>{withBrand(text.text)}</small>
         </div>
         <div className="client-notice-actions">
           {variant !== 'install' && (
