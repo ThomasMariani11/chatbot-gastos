@@ -1,6 +1,18 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 12/12/2026 (paleta celeste)
+## Última publicación observada — 14/12/2026 (mejoras de la PWA; 063, 064 y 065)
+
+PWA **565334361ffec423dc4c6eeecbec5dd7368de032** (PR #170), SQL **001–065** y webhook **v89 ACTIVE** (verify_jwt=false), desplegado desde ese mismo commit. Orden ejecutado con autorización del propietario:
+1. Merge de las PR #169 y #170; CI de `main` en verde (run 49445796240, incluye Publicar) y Pages con `version.json` = 5653343.
+2. `db push --linked --dry-run` (solo 063, 064 y 065) → `db push --linked`.
+3. Verificación de solo lectura por `db query --linked`: última migración 065; una sola `apply_whatsapp_job`, con `whatsapp_direct_action` y `whatsapp_group_budget_line`; `whatsapp_direct_action` con `whatsapp_budget_line`; las cinco funciones SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated (service_role solo en `apply_whatsapp_job`); RLS activa en `whatsapp_direct_saves`; cola habilitada; `whatsapp_direct_save` = `off`.
+4. Deploy del webhook (v89) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401.
+
+**Rollback:** conservar 063–065 (nunca un down); webhook a v88 (ad37357); PWA a f7278e6. Para apagar el guardado directo: interruptor a `off` (efecto inmediato).
+
+**Aceptación del propietario (14/12/2026):** probó en producción la PWA (botón de WhatsApp, Ayuda, selector de meses) y el bot (guardado directo, DESHACER, lista con CONFIRMAR y presupuesto restante). "Cobré 5000" va a la lista por no tener concepto, según lo previsto. Interruptor `whatsapp_direct_save`: `off` → `admin` → `on` el 14/12/2026, con autorización en cada cambio; activo para todas las cuentas.
+
+## Registro histórico — 12/12/2026 (paleta celeste)
 
 PWA **164c1fae4263e3a83de36b64d2daa677974ee4a2** (PR #167; solo PWA), SQL **001–062** y webhook **v88** sin cambios. El celeste pasa a ser el color principal y el naranja queda para detalles. Se quitan los hovers verdes y los grises beige heredados de Pesito. El botón "Configurar verificación" de la verificación en dos pasos tenía un error previo: le faltaba estilo. Orden ejecutado con autorización del propietario:
 1. CI del PR en verde. El "Ensayo de release" falló una vez en `candidato_webhook_y_pwa` sin código de salida, la misma falla intermitente del 25/11, y pasó al reintentar solo ese job.
@@ -134,7 +146,7 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 065 (presupuesto restante en las respuestas del bot) — en rama, sin publicar
+## Contrato 065 (presupuesto restante en las respuestas del bot) — publicado el 14/12/2026
 
 Sobre la rama de 063/064 (se publican juntas): mínimo **065**, rollback igual que 064 (`f7278e615737985282bf0655050eeda8b24af3a8`, mínimo **062**).
 
@@ -145,7 +157,7 @@ Sobre la rama de 063/064 (se publican juntas): mínimo **065**, rollback igual q
 
 **Rollback:** conservar 065 (nunca un down). Si hiciera falta quitar la línea, una migración nueva que la saque; el webhook v88 y la PWA anterior son compatibles con 065.
 
-## Contrato 064 (guardado directo y DESHACER) — en rama, sin publicar
+## Contrato 064 (guardado directo y DESHACER) — publicado el 14/12/2026 (webhook v89), interruptor en `on`
 
 Rama `feat/guardado-directo`: mínimo **064**, rollback fijado en **f7278e615737985282bf0655050eeda8b24af3a8** (PWA publicada el 13/12/2026; CI de `main` en verde con Publicar; mínimo **062**). Diseño: `docs/superpowers/specs/2026-12-13-guardado-directo-design.md`.
 
