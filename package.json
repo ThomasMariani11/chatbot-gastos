@@ -16,6 +16,7 @@
     "release:manifest": "node scripts/release-manifest.mjs",
     "test:release": "node scripts/rehearse-release.mjs",
     "local:prepare": "node scripts/prepare-local.mjs",
+    "probar:frases": "node scripts/probar-frases.mjs",
     "test:release:guards": "node --test scripts/release-tools.test.mjs"
   },
   "dependencies": {

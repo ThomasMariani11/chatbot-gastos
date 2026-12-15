@@ -4,6 +4,7 @@ import { looksLikeDraftCorrection } from "./draft-corrections.ts";
 import {
   categoryFamily,
   categoryFor,
+  matchingCategories,
   hasLegacyKeyword,
 } from "./category-rules.ts";
 
@@ -23,6 +24,21 @@ const unsupportedCurrency =
   /\b(?:cad|aud|nzd|cop|clp|uyu|mxn|chf|pen|jpy|cny|bob|pyg|vef|ves|dkk|nok|sek|inr|rub|krw|crc|gtq|hnl|nio|dop|cup)\s*\$?\s*\d|\d[\d.,]*\s*(?:cad|aud|nzd|cop|clp|uyu|mxn|chf|pen|jpy|cny|bob|pyg|vef|ves|dkk|nok|sek|inr|rub|krw|crc|gtq|hnl|nio|dop|cup|soles?|bolivianos?|coronas?|yuan(?:es)?)\b/;
 const foreignCurrency =
   /\b(?:pesos?|dolares?)\s+(?:de(?:\s+los)?\s+)?(?:canadienses?|canada|australianos?|australia|neozelandeses?|nueva zelanda|colombianos?|colombia|chilenos?|chile|uruguayos?|uruguay|mexicanos?|mexico|cubanos?|cuba|dominicanos?|republica dominicana)\b|\bdolares?\s+argentinos?\b|\bpesos?\s+estadounidenses?\b/;
+
+// El medio de pago no es parte del concepto: "café con tarjeta" → "café".
+// "tarjeta" sola no se quita ("pago tarjeta" es el pago de la tarjeta).
+const PAYMENT_METHOD =
+  /\s*(?:\b(?:con|en|por|v[ií]a)\s+(?:(?:la|el)\s+)?(?:tarjeta(?:\s+de\s+(?:cr[eé]dito|d[eé]bito))?|d[eé]bito|cr[eé]dito|efectivo|transferencia|mercado\s*pago|mp|qr|visa|master(?:card)?|amex|naranja|cabal)|\b(?:visa|master(?:card)?|amex|naranja|cabal|mp|mercado\s*pago|efectivo|d[eé]bito|cr[eé]dito|qr))\s*$/i;
+const LEADING_ARTICLE = /^(?:el|la|los|las|un|una|unos|unas)\s+/i;
+
+export function cleanConcept(description: string): string {
+  let text = description.trim();
+  for (let previous = ""; previous !== text;) {
+    previous = text;
+    text = text.replace(PAYMENT_METHOD, "").trim();
+  }
+  return text.replace(LEADING_ARTICLE, "").trim();
+}
 
 function validDate(value: string): boolean {
   const date = new Date(`${value}T12:00:00Z`);
@@ -153,12 +169,12 @@ export function parseDeterministicMovement(
     !missingAmount &&
     (!Number.isFinite(amount) || amount <= 0 || amount >= 1e12)
   ) return null;
-  let description = `${text.slice(0, index)} ${
-    text.slice(index + match[0].length)
-  }`
-    .replace(/\s+/g, " ").trim()
-    .replace(/^(?:en|de|por)\s+/i, "")
-    .replace(/\s+(?:en|de|por)$/i, "").trim();
+  let description = cleanConcept(
+    `${text.slice(0, index)} ${text.slice(index + match[0].length)}`
+      .replace(/\s+/g, " ").trim()
+      .replace(/^(?:en|de|por)\s+/i, "")
+      .replace(/\s+(?:en|de|por)$/i, "").trim(),
+  );
   if (
     /\d|[$€£/]/.test(description) ||
     /\b(ars|usd|pesos?|dolar(?:es)?|total|cuotas?)\b/.test(
@@ -200,13 +216,18 @@ export function parseDeterministicMovement(
     description = kind === "expense" ? "Gasto general" : "Ingreso general";
   }
   description = description.charAt(0).toUpperCase() + description.slice(1);
+  let category = categoryFor(description, kind);
+  // "vendí bici" es una venta aunque el concepto no lo diga.
+  if (category === "Otros" && /^vendi\b/.test(income?.[0] ?? "")) {
+    category = "Ventas";
+  }
   return {
     kind,
     description,
     totalAmountArs: missingAmount ? null : amount,
     currency: usd ? "USD" : "ARS",
     occurredOn: dated.occurredOn,
-    category: categoryFor(description, kind),
+    category,
     installments,
     firstInstallmentMonth: installments > 1
       ? dated.occurredOn.slice(0, 7)
@@ -308,3 +329,78 @@ export function parseDeterministicMovements(
 
 export const parseDraftMovements = (text: string, today: string) =>
   parseDeterministicMovements(text, today, true);
+
+// Guardado directo (13/12/2026): lo que se guarda sin lista ni CONFIRMAR.
+// Solo un movimiento del parser local, completo y sin dudas. Ante cualquier
+// duda va a la lista, como antes. Los motivos los muestra el probador de frases.
+export type DirectSaveReason =
+  | "not_local"
+  | "several"
+  | "installments"
+  | "missing"
+  | "generic"
+  | "savings_or_loan"
+  | "ambiguous_kind"
+  | "amount_low"
+  | "amount_cents"
+  | "amount_high"
+  | "future_date";
+export type DirectSaveCheck =
+  | { ok: true; movement: ExtractedMovement }
+  | { ok: false; reason: DirectSaveReason };
+
+export const DIRECT_SAVE_LIMITS = {
+  ARS: { min: 100, max: 5_000_000, cents: false },
+  USD: { min: 1, max: 5_000, cents: true },
+} as const;
+
+const GENERIC_CONCEPTS = new Set([
+  "gasto general",
+  "ingreso general",
+  "concepto pendiente",
+]);
+// Ahorro, inversión y préstamos: no son un gasto o ingreso común.
+const SAVINGS_OR_LOAN =
+  /\b(?:ahorro|ahorros|ahorre|inversion|inversiones|inverti|plazo fijo|fci|prestamo|prestamos|preste|prestaron|deuda con|le debo|me deben)\b/;
+// Un verbo explícito deja claro si es gasto o ingreso.
+const EXPLICIT_KIND =
+  /\b(?:gaste|pague|compre|abone|cargue|cobre|recibi|vendi|me\s+(?:ingreso|ingresaron|pagaron|transfirieron|depositaron|acreditaron))\b/;
+
+export function isSafeForDirectSave(
+  movements: readonly ExtractedMovement[],
+  text: string,
+  today: string,
+): DirectSaveCheck {
+  if (movements.length !== 1) return { ok: false, reason: "several" };
+  const m = movements[0];
+  if (m.installments !== 1) return { ok: false, reason: "installments" };
+  if (
+    m.missingFields.length > 0 || m.totalAmountArs == null ||
+    m.occurredOn == null || !m.description?.trim()
+  ) return { ok: false, reason: "missing" };
+  const concept = normalize(m.description).trim();
+  if (GENERIC_CONCEPTS.has(concept)) return { ok: false, reason: "generic" };
+  const written = normalize(text);
+  if (SAVINGS_OR_LOAN.test(concept) || SAVINGS_OR_LOAN.test(written)) {
+    return { ok: false, reason: "savings_or_loan" };
+  }
+  const opposite = m.kind === "expense" ? "income" : "expense";
+  if (!EXPLICIT_KIND.test(written) && matchingCategories(m.description, opposite).length > 0) {
+    return { ok: false, reason: "ambiguous_kind" };
+  }
+  const limits = DIRECT_SAVE_LIMITS[m.currency];
+  const amount = m.totalAmountArs;
+  if (amount < limits.min) return { ok: false, reason: "amount_low" };
+  if (!limits.cents && Math.round(amount * 100) % 100 !== 0) {
+    return { ok: false, reason: "amount_cents" };
+  }
+  if (amount > limits.max) return { ok: false, reason: "amount_high" };
+  if (m.occurredOn > today) return { ok: false, reason: "future_date" };
+  return { ok: true, movement: m };
+}
+
+export function checkDirectSave(text: string, today: string): DirectSaveCheck {
+  const movements = parseDraftMovements(text, today);
+  if (!movements?.length) return { ok: false, reason: "not_local" };
+  return isSafeForDirectSave(movements, text, today);
+}

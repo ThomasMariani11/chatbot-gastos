@@ -114,6 +114,8 @@ beforeAll(async () => {
     await db.exec(await readFile(new URL(`${f}.sql`, migrationUrl), 'utf8'));
   }
   await db.exec(await migration048());
+  // 063: palabras clave ampliadas; mantiene la paridad byte a byte con category-rules.ts.
+  await db.exec(await readFile(new URL('063_category_keywords.sql', migrationUrl), 'utf8'));
 }, 60000);
 afterAll(async () => { await db.close(); });
 

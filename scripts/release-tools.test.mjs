@@ -48,23 +48,23 @@ test('el motor Docker debe ser local; rechaza contextos TCP o SSH remotos', () =
 });
 
 const migrationRange = count => Array.from({ length: count }, (_, i) => String(i + 1).padStart(3, '0'));
-const contract = { minimumMigration: '062', rollbackCommit: '16bd929e435473b31290ff29e841bbf5b7fdaea5', rollbackMinimumMigration: '061' };
+const contract = { minimumMigration: '065', rollbackCommit: 'f7278e615737985282bf0655050eeda8b24af3a8', rollbackMinimumMigration: '062' };
 
 test('el contrato exige los mínimos exactos de candidato y rollback', () => {
-  assert.deepEqual(validateReleaseContract(contract, migrationRange(62), migrationRange(61)), { candidate: migrationRange(62), rollback: migrationRange(61) });
-  for (const minimumMigration of ['039', '041', '061', 62, null]) {
-    assert.throws(() => validateReleaseContract({ ...contract, minimumMigration }, migrationRange(62), migrationRange(61)));
+  assert.deepEqual(validateReleaseContract(contract, migrationRange(65), migrationRange(62)), { candidate: migrationRange(65), rollback: migrationRange(62) });
+  for (const minimumMigration of ['039', '041', '064', 65, null]) {
+    assert.throws(() => validateReleaseContract({ ...contract, minimumMigration }, migrationRange(65), migrationRange(62)));
   }
-  for (const rollbackMinimumMigration of ['038', '040', '060', null]) {
-    assert.throws(() => validateReleaseContract({ ...contract, rollbackMinimumMigration }, migrationRange(62), migrationRange(61)));
+  for (const rollbackMinimumMigration of ['038', '040', '061', null]) {
+    assert.throws(() => validateReleaseContract({ ...contract, rollbackMinimumMigration }, migrationRange(65), migrationRange(62)));
   }
 });
 
 test('rechaza rollback no fijado y mínimos con inventario posterior al candidato', () => {
   for (const rollbackCommit of ['main', 'a'.repeat(39), 'a'.repeat(40) + '\n', null, {}, 'A'.repeat(40)]) {
-    assert.throws(() => validateReleaseContract({ ...contract, rollbackCommit }, migrationRange(62), migrationRange(61)));
+    assert.throws(() => validateReleaseContract({ ...contract, rollbackCommit }, migrationRange(65), migrationRange(62)));
   }
-  assert.throws(() => validateReleaseContract({ ...contract, rollbackMinimumMigration: '063' }, migrationRange(62), migrationRange(63)));
+  assert.throws(() => validateReleaseContract({ ...contract, rollbackMinimumMigration: '066' }, migrationRange(65), migrationRange(66)));
 });
 
 test('rechaza huecos, duplicados y versiones inválidas sin modificar el inventario', () => {
@@ -76,13 +76,13 @@ test('rechaza huecos, duplicados y versiones inválidas sin modificar el inventa
   assert.deepEqual(input, ['002', '001']);
 });
 
-test('061 no habilita el candidato 062 y una fila final no sustituye el historial completo', () => {
-  assert.throws(() => assertSchemaCoverage(migrationRange(61), migrationRange(62)));
-  assert.throws(() => assertSchemaCoverage(['062'], migrationRange(62)));
-  assert.throws(() => assertSchemaCoverage(migrationRange(62).filter(v => v !== '040'), migrationRange(62)));
-  assert.throws(() => assertSchemaCoverage([...migrationRange(62), '041'], migrationRange(61)));
-  assert.doesNotThrow(() => assertSchemaCoverage(migrationRange(61), migrationRange(61)));
-  assert.doesNotThrow(() => assertSchemaCoverage([...migrationRange(62), '99999999999999'], migrationRange(61)));
+test('064 no habilita el candidato 065 y una fila final no sustituye el historial completo', () => {
+  assert.throws(() => assertSchemaCoverage(migrationRange(64), migrationRange(65)));
+  assert.throws(() => assertSchemaCoverage(['065'], migrationRange(65)));
+  assert.throws(() => assertSchemaCoverage(migrationRange(65).filter(v => v !== '040'), migrationRange(65)));
+  assert.throws(() => assertSchemaCoverage([...migrationRange(65), '041'], migrationRange(62)));
+  assert.doesNotThrow(() => assertSchemaCoverage(migrationRange(62), migrationRange(62)));
+  assert.doesNotThrow(() => assertSchemaCoverage([...migrationRange(65), '99999999999999'], migrationRange(62)));
 });
 
 test('no se acepta SQL compartido alterado ni renombrado para el rollback', () => {
@@ -101,19 +101,19 @@ test('la configuración real cubre las migraciones distribuidas y fija el rollba
   const files = await digestFiles(join(root, 'supabase/migrations'), n => n.endsWith('.sql'));
   assert.equal(configured.rollbackCommit, contract.rollbackCommit);
   assert.equal(configured.rollbackMinimumMigration, contract.rollbackMinimumMigration);
-  assert.doesNotThrow(() => validateReleaseContract(configured, files.map(row => row.file.split('_')[0]), migrationRange(61)));
+  assert.doesNotThrow(() => validateReleaseContract(configured, files.map(row => row.file.split('_')[0]), migrationRange(62)));
 });
 
 test('no se declara compatibilidad si falta una fila o el runtime/esquema no coincide', () => {
   const source = 'a'.repeat(40);
   const rows = [
-    { schemaHead: '061', runtimeCommit: contract.rollbackCommit, passed: true },
-    { schemaHead: '062', runtimeCommit: source, passed: true },
     { schemaHead: '062', runtimeCommit: contract.rollbackCommit, passed: true },
+    { schemaHead: '065', runtimeCommit: source, passed: true },
+    { schemaHead: '065', runtimeCommit: contract.rollbackCommit, passed: true },
   ];
   assert.doesNotThrow(() => assertReleaseMatrix(rows, source, contract));
   assert.throws(() => assertReleaseMatrix(rows.slice(1), source, contract));
-  assert.throws(() => assertReleaseMatrix(rows.map((r, i) => i === 0 ? { ...r, schemaHead: '062' } : r), source, contract));
+  assert.throws(() => assertReleaseMatrix(rows.map((r, i) => i === 0 ? { ...r, schemaHead: '065' } : r), source, contract));
   assert.throws(() => assertReleaseMatrix(rows.map((r, i) => i === 2 ? { ...r, passed: false } : r), source, contract));
   assert.throws(() => assertReleaseMatrix(rows.map((r, i) => i === 2 ? { ...r, runtimeCommit: source } : r), source, contract));
 });

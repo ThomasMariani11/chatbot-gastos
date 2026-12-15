@@ -494,7 +494,8 @@ Deno.test("audio: 503 en ambos modelos conserva checkpoint y pide texto sin rein
       () => Promise.resolve(),
     );
     assert(
-      replacement.kind === "add" &&
+      // Guardado directo (064): un gasto simple sale como direct.
+      replacement.kind === "direct" &&
         (replacement.items as unknown[]).length === 1,
       "Texto de reemplazo no se procesa",
     );
@@ -1068,7 +1069,8 @@ Deno.test("reglas locales reales: cero llamadas a proveedores para comandos, cor
           "Cobré 100 USD por diseño; pagué silla total 12000 en 3 cuotas",
           "add",
         ],
-        ["Ayer gasté 100 en super", "add"],
+        // Guardado directo (064): un movimiento simple sale como direct.
+        ["Ayer gasté 100 en super", "direct"],
         [
           Array.from({ length: 21 }, (_, n) => `Gasté ${n + 1} en super`).join(
             "\n",
@@ -1087,7 +1089,8 @@ Deno.test("reglas locales reales: cero llamadas a proveedores para comandos, cor
         `Ruta inesperada para caso sintético ${kind}`,
       );
       assert(
-        checkpoints === (kind === "add" || body.includes("\n") ? 1 : 0),
+        checkpoints ===
+          (kind === "add" || kind === "direct" || body.includes("\n") ? 1 : 0),
         "Checkpoint no esperado",
       );
     }
@@ -1905,7 +1908,9 @@ Deno.test("BE-05: propuestas con suscripción/saldo conservan importes y tipos s
         currency: string;
       }>;
       assert(
-        result.kind === "add" && items.length === 1 &&
+        // Guardado directo (064): uno simple puede salir como direct; lo que importa es que no se altere.
+        (result.kind === "add" || result.kind === "direct") &&
+          items.length === 1 &&
           items[0].kind === kind && items[0].totalAmountArs === amount &&
           items[0].currency === currency && checkpoints === 1,
         "El clasificador interceptó o alteró la propuesta",
@@ -2249,7 +2254,10 @@ Deno.test("BE-08: completar por texto no agrega otro gasto ni llama a IA", async
         job("Gasté 300 en farmacia"),
         () => Promise.resolve(),
       );
-      assert(addition.kind === "add", "Interceptó un gasto nuevo");
+      assert(
+        addition.kind === "add" || addition.kind === "direct",
+        "Interceptó un gasto nuevo",
+      );
     }
   } finally {
     globalThis.fetch = previous;

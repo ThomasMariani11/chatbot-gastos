@@ -28,7 +28,7 @@ El propietario decidió el 02/12/2026 reemplazar la confirmación explícita por
 - **Guardado directo:** el parser local interpreta el movimiento con seguridad (por ejemplo, "café 2500"). El bot guarda y responde una sola vez, ofreciendo **DESHACER**.
 - **Revisión con confirmación:** interviene la IA (audio, foto o texto complejo), hay varios importes o falta un dato. Se mantiene el flujo actual.
 
-**Pendiente:** diseñar e implementar esta decisión. Hay que definir el criterio de "simple", el comando DESHACER (plazo, idempotencia y efecto en cuotas), la protección contra dobles escrituras y la actualización de la regla de confirmación en `CLAUDE.md`. Hasta entonces sigue vigente la confirmación explícita para todo.
+**13/12/2026 — diseñado e implementado en la rama `feat/guardado-directo` (sin publicar).** Criterio de "simple", DESHACER, interruptor y orden de publicación en `docs/superpowers/specs/2026-12-13-guardado-directo-design.md` y `DEPLOY_Y_ROLLBACK.md` → "Contrato 064". Resumen: un solo movimiento del parser local, con importe y concepto, sin cuotas; importes de ARS 100 a 5.000.000 sin centavos (US$ 1 a 5.000); sin fecha futura ni dudas de tipo; DESHACER anula el último durante 24 h. Hasta prender el interruptor sigue vigente la confirmación explícita para todo. Para probar frases sin red: `npm run probar:frases`.
 
 ## Cálculo
 
