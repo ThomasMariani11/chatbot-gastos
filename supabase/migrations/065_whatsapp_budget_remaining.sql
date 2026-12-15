@@ -129,13 +129,16 @@ begin
     insert into public.whatsapp_direct_saves(user_id, transaction_id, wa_message_id) values (p_user, v_tx, q.wa_message_id);
     v_reply := coalesce(left(nullif(btrim(p_action->>'reply_text'), ''), 1000),
       E'¡Listo! Guardé el movimiento ✅\nSi está mal, respondé *DESHACER*.');
-    -- 065: cuánto queda del presupuesto, si fue un gasto en pesos del mes en curso.
+    -- 065: cuánto queda del presupuesto, si fue un gasto en pesos del mes en curso. Va junto al
+    -- gasto, antes del primer párrafo aparte ("¿Está mal? Respondé *DESHACER*."); si no hay, al final.
     if item->>'kind' = 'expense' and coalesce(item->>'currency', 'ARS') = 'ARS'
        and date_trunc('month', (item->>'occurredOn')::date)
          = date_trunc('month', (clock_timestamp() at time zone 'America/Argentina/Buenos_Aires')::date) then
       v_budget_line := public.whatsapp_budget_line(p_user);
       if v_budget_line is not null then
-        v_reply := v_reply || E'\n' || v_budget_line;
+        v_reply := case when position(E'\n\n' in v_reply) > 0
+          then overlay(v_reply placing E'\n' || v_budget_line || E'\n\n' from position(E'\n\n' in v_reply) for 2)
+          else v_reply || E'\n' || v_budget_line end;
       end if;
     end if;
     if p_open_list then

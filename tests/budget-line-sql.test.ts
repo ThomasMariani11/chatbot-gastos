@@ -119,6 +119,8 @@ describe('065: línea de presupuesto al guardar', { timeout: 180_000 }, () => {
   const apply = async (job: string, action: unknown) => (await db.query<{ result: { effect_applied: boolean; reply_text: string | null } }>(
     'select public.apply_whatsapp_job($1,$2,$3) as result', [job, token, JSON.stringify(action)])).rows[0].result;
   const replyText = '✅ Guardé *Gasto* Café — $ 2.500 · Restaurantes y delivery · hoy\n\n¿Está mal? Respondé *DESHACER*.';
+  // La línea va junto al gasto; la pregunta de DESHACER queda al final.
+  const withLine = (line: string) => replyText.replace('\n\n', `\n${line}\n\n`);
   const direct = (overrides: Record<string, unknown> = {}) => ({
     kind: 'direct',
     items: [{
@@ -210,7 +212,7 @@ describe('065: línea de presupuesto al guardar', { timeout: 180_000 }, () => {
     await setBudget(100000);
     await addExpense(30000);
     const result = await apply(await setupJob(), direct({ totalAmountArs: 2500.5 }));
-    expect(result.reply_text).toBe(`${replyText}\n🎯 Te quedan $ 67.499,50 del presupuesto`);
+    expect(result.reply_text).toBe('✅ Guardé *Gasto* Café — $ 2.500 · Restaurantes y delivery · hoy\n🎯 Te quedan $ 67.499,50 del presupuesto\n\n¿Está mal? Respondé *DESHACER*.');
   }));
 
   it('guardado directo sin presupuesto: respuesta como antes', () => inTransaction(async () => {
@@ -222,7 +224,7 @@ describe('065: línea de presupuesto al guardar', { timeout: 180_000 }, () => {
   it('guardado directo pasado del presupuesto: avisa cuánto se pasó', () => inTransaction(async () => {
     await setBudget(1000);
     const result = await apply(await setupJob(), direct({ totalAmountArs: 2500.5 }));
-    expect(result.reply_text).toBe(`${replyText}\n⚠️ Te pasaste $ 1.500,50 del presupuesto`);
+    expect(result.reply_text).toBe(withLine('⚠️ Te pasaste $ 1.500,50 del presupuesto'));
   }));
 
   it('guardado directo en dólares, de otro mes o de un ingreso: sin línea', () => inTransaction(async () => {
@@ -235,11 +237,17 @@ describe('065: línea de presupuesto al guardar', { timeout: 180_000 }, () => {
     expect((await db.query<{ n: number }>("select count(*)::int n from public.transactions where user_id=$1 and status='confirmed'", [user])).rows[0].n).toBe(3);
   }));
 
+  it('guardado directo con una respuesta sin párrafos: la línea va al final', () => inTransaction(async () => {
+    await setBudget(100000);
+    const result = await apply(await setupJob(), { ...direct(), reply_text: null });
+    expect(result.reply_text).toBe('¡Listo! Guardé el movimiento ✅\nSi está mal, respondé *DESHACER*.\n🎯 Te quedan $ 97.500 del presupuesto');
+  }));
+
   it('guardado directo con lista abierta: la línea va antes del aviso de la lista', () => inTransaction(async () => {
     await setBudget(100000);
     await openGroup([{}]);
     const result = await apply(await setupJob(), direct());
-    expect(result.reply_text).toBe(`${replyText}\n🎯 Te quedan $ 97.500 del presupuesto\n\n📋 Ojo: tenés una lista sin confirmar.\nEscribí RESUMEN para verla.`);
+    expect(result.reply_text).toBe(`${withLine('🎯 Te quedan $ 97.500 del presupuesto')}\n\n📋 Ojo: tenés una lista sin confirmar.\nEscribí RESUMEN para verla.`);
   }));
 
   it('reaplicar el mismo mensaje devuelve la misma respuesta y no guarda dos veces', () => inTransaction(async () => {
