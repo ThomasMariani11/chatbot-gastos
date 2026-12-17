@@ -444,6 +444,7 @@ El propietario es Thomas. La comprobación agregada del bloque de alta encontró
 ### 3.1. Registro e inicio de sesión
 
 - Registro con nombre, apellido, correo, contraseña, repetición de contraseña e invitación.
+- Casilla obligatoria "Acepto los Términos y condiciones y la Política de privacidad" (`src/LegalConsent.tsx`, rama `feat/aceptacion-terminos`, 17/12/2026). Los textos no existen todavía: los enlaces abren un aviso y la aceptación **no se guarda**. No vale como constancia de consentimiento.
 - Validación orientativa del código mientras se escribe, con espera breve y control de respuestas antiguas.
 - Una respuesta de un código anterior no debe pintar como válido el código nuevo; las solicitudes superadas se cancelan.
 - Ingreso con correo y contraseña. El ingreso con enlace por correo se quitó el 19/11/2026 (PR #117).
@@ -1249,7 +1250,7 @@ No afirmar que ya hay:
 - Exportación a PDF o Excel. Sí existe la exportación de movimientos a CSV.
 - Categorías personalizadas por cliente (descartadas por el propietario).
 - Planes Personal y Emprendedor, prueba gratuita o topes de cargas por plan: son una propuesta sin implementar.
-- Política de privacidad o términos y condiciones dentro de la app.
+- Textos de política de privacidad o términos y condiciones dentro de la app, ni registro de su aceptación (la casilla del alta es provisoria).
 - Avisos a clientes iniciados por el bot en WhatsApp. Los recordatorios, el vencimiento y el resumen del mes llegan por push, solo a quien activó las notificaciones, y en el Resumen.
 - Staging alojado o número propio de WhatsApp.
 - Operación financiera completa offline o backups por instalar la app.
@@ -1303,7 +1304,7 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 | ID | Pendiente | Qué falta |
 | --- | --- | --- |
 | INF-08 / OPS-02 | **Backups y restauración.** No hay copias fuera de la propia base. | Elegir solución y costo (Supabase Pro o copia propia cifrada) y ensayar una restauración. Conviene resolverlo primero. |
-| LEGAL | Política de privacidad, términos y condiciones de contratación. No existen en la app. | Redacción con un asesor; después, pantallas y aceptación en el alta. |
+| LEGAL | Política de privacidad, términos y condiciones de contratación. No están publicados en la app. | El 17/12/2026 se redactó un borrador de la política para el abogado (documento privado del propietario, fuera del repo). Faltan: su validación; redactar términos y contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app. |
 | PLANES | Planes Personal y Emprendedor, con topes de cargas. | Diseñar e implementar. Ver `PLANES_Y_PRECIOS.md`. |
 | COBRO | Cobro de suscripciones. Hoy el pago se verifica a mano. | Decidir si se integra Mercado Pago; confirmar la situación fiscal con un contador. |
 | NÚMERO | Número propio de WhatsApp. El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | Trámite en Meta con medio de pago, nombre visible y foto. Revisar el emisor aprobado de renovaciones. |
@@ -1391,7 +1392,7 @@ Estado a 08/11/2026: **publicado.** PR #89 integrado en `main` (`61fa83d`), PWA 
 | `PLAN_IMPLEMENTACION_SAAS.md` | Plan original SaaS; no es el estado actual completo. |
 | `src/main.tsx` | Arranque React, estilos, actualización PWA y bloqueo de zoom. |
 | `src/App.tsx` | Sesión, perfil, acceso, navegación y pantallas diferidas. |
-| `src/Login.tsx`, `src/registration.ts` | Acceso/registro y mensajes seguros. |
+| `src/Login.tsx`, `src/registration.ts`, `src/LegalConsent.tsx` | Acceso/registro, mensajes seguros y casilla de términos y privacidad. |
 | `src/Dashboard.tsx` | Resumen, movimientos, cuotas, formularios y acceso al bot. |
 | `src/MonthPicker.tsx`, `src/MonthCloseCard.tsx`, `src/monthCloseRules.ts` | Selector de mes y tarjeta de cierre del mes. |
 | `src/BrandName.tsx`, `src/Splash.tsx`, `src/useSplashHold.ts` | Marca en dos colores y pantalla de inicio. |

@@ -9,6 +9,7 @@ vi.mock('../src/supabase', () => ({ supabase: { rpc: api.rpc, from: api.from, au
 vi.mock('../src/PwaUpdates', () => ({ useUpdateBlocker: vi.fn() }));
 let root: Root, node: HTMLDivElement;
 async function input(selector: string, value: string) { const el = node.querySelector<HTMLInputElement>(selector)!; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); }); }
+const consent = () => node.querySelector<HTMLInputElement>('input[name="legal-consent"]')!;
 async function submit() { await act(async () => { node.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }); }
 function pending<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(r => { resolve = r; }); return { promise, resolve }; }
 beforeEach(async () => {
@@ -21,6 +22,7 @@ beforeEach(async () => {
   await input('input[type="email"]', 'ficticia@example.invalid');
   const passwords = node.querySelectorAll<HTMLInputElement>('input[type="password"]');
   for (const field of passwords) { await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'Test-password1'); field.dispatchEvent(new Event('input', { bubbles: true })); }); }
+  await act(async () => consent().click());
 });
 afterEach(async () => { await act(async () => root.unmount()); node.remove(); vi.unstubAllGlobals(); });
 describe('registro real del cliente', () => {
@@ -107,5 +109,38 @@ describe('registro real del cliente', () => {
   });
   it('el campo de contraseña anticipa la regla', () => {
     expect(node.querySelector<HTMLInputElement>('input[autocomplete="new-password"]')!.placeholder).toBe('8+ con mayúscula, minúscula y número');
+  });
+  it('sin aceptar términos y privacidad no llama a Auth ni consume el código', async () => {
+    await act(async () => consent().click());
+    expect(consent().checked).toBe(false);
+    api.rpc.mockClear();
+    await submit();
+    expect(api.signup).not.toHaveBeenCalled();
+    expect(api.rpc).not.toHaveBeenCalled();
+    expect(node.textContent).toContain('Para crear tu cuenta, aceptá los Términos y condiciones y la Política de privacidad.');
+    await act(async () => consent().click());
+    await submit();
+    expect(api.signup).toHaveBeenCalledTimes(1);
+  });
+  it('la casilla empieza sin marcar, es obligatoria y solo está en el registro', async () => {
+    await act(async () => root.unmount());
+    root = createRoot(node);
+    await act(async () => root.render(h(Login)));
+    expect(consent()).toBeNull();
+    await act(async () => [...node.querySelectorAll('button')].find(b => b.textContent === 'Crear cuenta')!.click());
+    expect(consent().checked).toBe(false);
+    expect(consent().required).toBe(true);
+  });
+  it.each(['Términos y condiciones', 'Política de privacidad'])('"%s" se abre desde el registro sin marcar la casilla ni perder lo cargado', async title => {
+    await act(async () => consent().click());
+    await act(async () => [...node.querySelectorAll('button')].find(b => b.textContent === title)!.click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.querySelector('h2')!.textContent).toBe(title);
+    expect(dialog.textContent).toContain('Estamos terminando este texto');
+    await act(async () => [...dialog.querySelectorAll('button')].find(b => b.textContent === 'Cerrar')!.click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(consent().checked).toBe(false);
+    expect(node.querySelector<HTMLInputElement>('input[type="email"]')!.value).toBe('ficticia@example.invalid');
+    expect(api.signup).not.toHaveBeenCalled();
   });
 });

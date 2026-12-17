@@ -377,3 +377,11 @@ body :is(input:not([type="checkbox"]):not([type="radio"]),summary) { min-height:
     flex: 0 0 40px !important;
   }
 }
+
+/* Aceptación de términos y privacidad en el registro. */
+.legal-consent { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; text-align: left; }
+.legal-consent input[type="checkbox"] { flex-shrink: 0; width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--mint-dark); cursor: pointer; }
+.legal-consent p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.legal-consent p label { display: inline; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+.auth-card .legal-consent button.legal-consent-link { display: inline; width: auto; min-height: 0; margin: 0; padding: 2px 0; font: inherit; font-weight: 700; text-decoration: underline; }
+.legal-dialog { max-width: 440px; }
