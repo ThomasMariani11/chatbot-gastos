@@ -26,7 +26,7 @@ Además del cupo global, cada cliente tiene un límite diario propio por carril:
 
 | Servicio | Comprobación | Alcance |
 | --- | --- | --- |
-| Groq | Consola autenticada: organización Personal, Default Project, Free / Current Plan / $0 | No se creó ni revocó una clave. Límites base de la organización leídos sin llamadas de inferencia. |
+| Groq | Consola autenticada: organización Personal, Default Project, Free / Current Plan / $0. Global Zero Data Retention activado el 17/12/2026 por el propietario. | No se creó ni revocó una clave. Límites base de la organización leídos sin llamadas de inferencia. |
 | Supabase | Organización del proyecto productivo: FREE, compute NANO; Usage informa sin facturar excedentes en ese plan | Valores del ciclo visible, con refresco diferido; no representan una garantía de capacidad futura. |
 | Meta | App en desarrollo, emisor marcado como número de prueba; coincide con el aprobado para avisos | Paso 2 ofrece registrar número propio y agregar pagos; no se ejecutó ninguna acción. No se revisó un libro de facturas ni se certificó la tarifa de un número real. |
 | Gemini | Credencial presente; gate 035 deniega Google en la beta | No es respaldo automático de Groq. Nivel de facturación de Google sin verificar; no usarlo como alternativa gratuita garantizada. |
