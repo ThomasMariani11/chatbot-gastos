@@ -83,7 +83,7 @@ En este repo se prueba con el navegador integrado (`preview_start pesito-local` 
 - Preservar atomicidad, idempotencia y validaciones en la base de datos, además de las comprobaciones del cliente.
 - Revisar permisos `GRANT`/`REVOKE`, identidad y `search_path` en RPC `SECURITY DEFINER`; no ampliar acceso a `anon` o `authenticated` por conveniencia.
 - No editar migraciones ya aplicadas para alterar producción. Preparar una migración nueva y compatible cuando corresponda.
-- El registro de publicación indica migraciones 001–065 aplicadas en producción (14/12/2026); comprobar el estado antes de cualquier operación autorizada.
+- El registro de publicación indica migraciones 001–066 aplicadas en producción (17/12/2026); comprobar el estado antes de cualquier operación autorizada.
 - No ejecutar `db reset --linked`, migraciones down ni `config push`.
 - Las operaciones remotas de Supabase requieren la aprobación del propietario en el diálogo del hook `.claude/hooks/guard-supabase.mjs`; no intentar sortearlo. Ver `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Barreras locales del agente".
 - No tocar la cola ni los jobs históricos v1 pendientes.
