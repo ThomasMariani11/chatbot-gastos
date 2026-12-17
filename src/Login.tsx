@@ -6,6 +6,7 @@ import { supabase } from './supabase';
 import { registrationErrorMessage } from './registration';
 import { ACCOUNT_DELETED_MESSAGE, clearAccountDeletedNotice, hasAccountDeletedNotice } from './accountDeletedNotice';
 import { isStrongPassword, PASSWORD_RULE } from './passwordPolicy';
+import { CONSENT_REQUIRED_MESSAGE, LegalConsent } from './LegalConsent';
 
 type AuthMode = 'login' | 'register';
 
@@ -25,6 +26,7 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
+  const [legalAccepted, setLegalAccepted] = useState(false);
   const inviteCodeRef = useRef('');
   const [codeState, setCodeState] = useState<CodeCheckState>({
     checking: false,
@@ -299,7 +301,8 @@ export function Login() {
         : !cleanLastName ? 'Por favor, ingresá tu apellido.'
         : !cleanCode ? 'Ingresá tu código de invitación para activar tu cuenta.'
         : !isStrongPassword(password) ? PASSWORD_RULE
-        : password !== confirmPassword ? 'Las contraseñas no coinciden.' : '';
+        : password !== confirmPassword ? 'Las contraseñas no coinciden.'
+        : !legalAccepted ? CONSENT_REQUIRED_MESSAGE : '';
       if (validation) { setIsError(true); setMessage(validation); return; }
       // Preflight orientativo. La validez se vuelve a comprobar bajo bloqueo en Auth.
       if (!await checkCode(cleanCode)) {
@@ -609,6 +612,8 @@ export function Login() {
                   placeholder="Repetí tu contraseña"
                 />
               </label>
+
+              <LegalConsent accepted={legalAccepted} onChange={setLegalAccepted} disabled={sending} />
 
               <button
                 type="submit"
