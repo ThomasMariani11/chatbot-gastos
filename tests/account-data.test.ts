@@ -4,7 +4,7 @@ import { deleteAccount, fetchMovements, movementsCsv, type MovementRow } from '.
 // 3.2 (LEG-01): exportación de movimientos y borrado de cuenta. Datos ficticios; cliente de Supabase simulado.
 const row = (over: Partial<MovementRow> = {}): MovementRow => ({
   id: '00000000-0000-4000-8000-000000000001', occurred_on: '2026-11-20', kind: 'expense', description: 'Súper', amount_ars: 1234.5,
-  currency: 'ARS', installment_number: null, installment_count: 1, status: 'confirmed', categories: { name: 'Supermercado' }, ...over,
+  currency: 'ARS', installment_number: null, installment_count: 1, status: 'confirmed', category: 'Supermercado', ...over,
 });
 
 describe('movementsCsv', () => {
@@ -18,7 +18,7 @@ describe('movementsCsv', () => {
 
   it('mantiene las monedas separadas, muestra la cuota y traduce tipo y estado', () => {
     const [, ...lines] = movementsCsv([
-      row({ kind: 'income', currency: 'USD', amount_ars: 10, status: 'pending', categories: null }),
+      row({ kind: 'income', currency: 'USD', amount_ars: 10, status: 'pending', category: null }),
       row({ installment_number: 2, installment_count: 6, status: 'cancelled' }),
     ]).slice(1).split('\r\n');
     expect(lines[0]).toBe('"2026-11-20";"Ingreso";"Súper";"";"10,00";"USD";"";"Pendiente"');
@@ -44,31 +44,19 @@ describe('movementsCsv', () => {
 });
 
 describe('fetchMovements', () => {
-  it('trae todas las páginas de la cuenta, ordenadas por id', async () => {
+  it('trae todas las páginas con la función propia, ordenadas por id', async () => {
     const pages = [Array.from({ length: 1000 }, (_, i) => row({ id: `id-${String(i).padStart(4, '0')}` })), [row({ id: 'id-9999' })]];
-    const calls: Array<{ user: string; after: string | null }> = [];
-    let page = 0;
-    const client = {
-      from: () => {
-        const state = { user: '', after: null as string | null };
-        const q = {
-          select: () => q,
-          eq: (_c: string, v: string) => { state.user = v; return q; },
-          gt: (_c: string, v: string) => { state.after = v; return q; },
-          order: () => q,
-          limit: () => { calls.push({ ...state }); return Promise.resolve({ data: pages[page++] ?? [], error: null }); },
-        };
-        return q;
-      },
-    } as never;
-    const rows = await fetchMovements(client, 'user-ficticio');
-    expect(rows).toHaveLength(1001);
-    expect(calls).toEqual([{ user: 'user-ficticio', after: null }, { user: 'user-ficticio', after: 'id-0999' }]);
+    const rpc = vi.fn(async () => ({ data: pages.shift() ?? [], error: null }));
+    expect(await fetchMovements({ rpc } as never)).toHaveLength(1001);
+    expect(rpc.mock.calls).toEqual([
+      ['export_my_transactions', { p_after: null, p_limit: 1000 }],
+      ['export_my_transactions', { p_after: 'id-0999', p_limit: 1000 }],
+    ]);
   });
 
-  it('un error de lectura no devuelve una exportación incompleta', async () => {
-    const q = { select: () => q, eq: () => q, gt: () => q, order: () => q, limit: () => Promise.resolve({ data: null, error: { message: 'x' } }) };
-    await expect(fetchMovements({ from: () => q } as never, 'user-ficticio')).rejects.toThrow('EXPORT_READ');
+  it('un error de lectura no devuelve una exportación vacía ni incompleta', async () => {
+    const rpc = async () => ({ data: null, error: { message: 'x' } });
+    await expect(fetchMovements({ rpc } as never)).rejects.toThrow('EXPORT_READ');
   });
 });
 
