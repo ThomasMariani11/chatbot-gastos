@@ -148,6 +148,19 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 066 (datos propios con la membresía vencida) — en rama, sin publicar
+
+Rama `feat/datos-cuenta-vencida`: mínimo **066**, rollback fijado en **ceddde93d4366e74bdbdebf4deea12386f56e2af** (PWA publicada el 17/12/2026; mínimo **065**). Expansiva: agrega `export_my_transactions(uuid,integer)`; no cambia tablas, políticas ni funciones existentes. Sin cambios de webhook.
+
+**Publicación, en este orden y con autorización para cada paso:**
+1. `db push --linked --dry-run` (tiene que proponer solo la 066) → `db push --linked`.
+2. Verificar en solo lectura: última migración 066; función SECURITY DEFINER, `search_path=pg_catalog, public`, EXECUTE para `authenticated` y no para `anon` ni `service_role`.
+3. Merge → CI de `main` → `version.json`.
+
+Primero el SQL: la PWA nueva descarga con esta función también para las cuentas vigentes. Si faltara, muestra un error y no un archivo vacío.
+
+**Rollback:** PWA a ceddde9; conservar la 066 (nunca un down).
+
 ## Contrato 065 (presupuesto restante en las respuestas del bot) — publicado el 14/12/2026
 
 Sobre la rama de 063/064 (se publican juntas): mínimo **065**, rollback igual que 064 (`f7278e615737985282bf0655050eeda8b24af3a8`, mínimo **062**).

@@ -158,4 +158,16 @@ describe('FE-21 · Paywall', () => {
     await act(async () => signOut.click());
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
+
+  it.each<Status>(['expired', 'suspended', 'pending_code'])('con la cuenta %s se pueden descargar los datos y borrar la cuenta', async (status) => {
+    await render(status);
+    const button = (text: string) => [...container.querySelectorAll('button')].find((b) => b.textContent === text)!;
+    api.rpc.mockResolvedValue({ data: null, error: { message: 'sin conexión' } });
+    await act(async () => button('Descargar mis movimientos').click());
+    expect(api.rpc).toHaveBeenCalledWith('export_my_transactions', { p_after: null, p_limit: 1000 });
+    expect(container.textContent).toContain('No pude preparar el archivo. Probá de nuevo.');
+    await act(async () => button('Borrar mi cuenta').click());
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('No se puede deshacer.');
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
 });

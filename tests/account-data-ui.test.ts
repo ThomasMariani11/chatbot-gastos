@@ -14,7 +14,7 @@ const download = vi.fn(async () => undefined);
 const remove = vi.fn(async (_email: string, _password: string): Promise<DeleteResult> => 'deleted');
 
 async function render(isAdmin = false) {
-  await act(async () => root.render(h(AccountDataCard, { userId: 'user-ficticio', email: 'ficticia@example.test', isAdmin, download, remove })));
+  await act(async () => root.render(h(AccountDataCard, { email: 'ficticia@example.test', isAdmin, download, remove })));
 }
 const button = (text: string) => [...node.querySelectorAll('button')].find((b) => b.textContent === text);
 async function click(text: string) { await act(async () => button(text)!.click()); }
@@ -35,7 +35,7 @@ describe('Tus datos', () => {
   it('descarga los movimientos de la cuenta', async () => {
     await render();
     await click('Descargar mis movimientos');
-    expect(download).toHaveBeenCalledWith('user-ficticio');
+    expect(download).toHaveBeenCalledTimes(1);
   });
 
   it('si falla la descarga lo explica sin romper la pantalla', async () => {

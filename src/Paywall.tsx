@@ -3,6 +3,7 @@ import { BrandName } from './BrandName';
 import { useUpdateBlocker } from './PwaUpdates';
 import { FormEvent, useEffect, useState } from 'react';
 import { supabase } from './supabase';
+import { AccountDataCard } from './AccountDataCard';
 
 interface Props {
   userId: string;
@@ -223,6 +224,9 @@ export function Paywall({
             </div>
           )}
         </div>
+
+        {/* Los datos son de la persona aunque no tenga una membresía vigente. */}
+        <AccountDataCard email={userEmail || ''} />
 
         <div className="auth-footer-links" style={{ marginTop: '20px' }}>
           <button type="button" className="button-link auth-switch-link" onClick={onSignOut}>

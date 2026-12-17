@@ -377,3 +377,7 @@ body :is(input:not([type="checkbox"]):not([type="radio"]),summary) { min-height:
     flex: 0 0 40px !important;
   }
 }
+
+/* "Tus datos" dentro de la pantalla de renovación. */
+.paywall-card .settings-panel { margin: 20px 0 0 !important; box-shadow: none !important; text-align: left; }
+.paywall-card .account-data-actions > button { flex: 1 1 220px; }

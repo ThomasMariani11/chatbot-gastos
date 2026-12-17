@@ -10,6 +10,15 @@
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
+## Datos propios con la membresía vencida (066) — 17/12/2026
+
+**Estado:** en rama `feat/datos-cuenta-vencida`, **sin publicar**. Decisión del propietario (17/12/2026): quien tiene la membresía vencida, pausada o sin activar puede descargar sus movimientos y borrar su cuenta, sin recuperar el uso de la app.
+
+- **SQL 066:** `export_my_transactions(p_after, p_limit)`, SECURITY DEFINER, solo para `authenticated`: devuelve los movimientos de la sesión, de a 1000 como máximo. Es la única excepción a las políticas restrictivas de 012, que siguen iguales. Hacía falta porque la tabla devuelve cero filas sin error y la descarga salía vacía. `delete_my_account` ya no dependía de la membresía.
+- **PWA:** `AccountDataCard` también en `Paywall.tsx`; `fetchMovements` usa la función en todos los casos.
+- **Contrato:** mínimo 066, rollback `ceddde9` (mínimo 065). **Orden: SQL 066 antes del merge**; sin la 066 la descarga da error.
+- **Pruebas:** `tests/expired-account-export-sql.test.ts` (PGlite), `tests/paywall-ui.test.ts`, `tests/account-data.test.ts`. Probado en navegador local con una cuenta ficticia vencida.
+
 ## Mejoras de la PWA — publicado el 14/12/2026
 
 **Estado:** **publicado** (PR #170, PWA 5653343). Solo PWA; sin SQL ni webhook. Pedido del propietario (14/12/2026):
@@ -452,7 +461,7 @@ El propietario es Thomas. La comprobación agregada del bloque de alta encontró
 - Estados visibles para carga de sesión, carga del perfil y errores.
 - Alta Auth/perfil/configuración/categorías/invitación atómica mediante SQL; no depende de una segunda escritura de perfil que deba completar el navegador.
 - Ante una respuesta de red perdida, conserva el formulario y orienta a comprobar acceso/correo antes de repetir con otra invitación.
-- Una cuenta sin acceso vigente ve el flujo de membresía, renovación o canje.
+- Una cuenta sin acceso vigente ve el flujo de membresía, renovación o canje, y puede descargar sus movimientos o borrar la cuenta (066, en rama).
 
 Confirmación y entrega de correo dependen de la configuración de Auth y del servicio de email. No asumir entrega garantizada o licencia activada por una respuesta ofuscada de cuenta duplicada.
 
@@ -927,7 +936,7 @@ Contadores, alertas y filas de revisión no son movimientos financieros.
 | Grupo | Funciones |
 | --- | --- |
 | Acceso | `has_active_subscription`, `is_admin`, `check_invitation_code`. |
-| Alta y baja | `bootstrap_user` como trigger de Auth, no RPC pública de reparación; `delete_my_account`. |
+| Alta, baja y datos propios | `bootstrap_user` como trigger de Auth, no RPC pública de reparación; `delete_my_account`; `export_my_transactions` (066, en rama). |
 | Membresía | `redeem_invitation_code`, `admin_create_invitation_code`, `admin_renew_subscription` y puente privado de identidad. |
 | Vínculo | `request_whatsapp_link_code`; aplicación durable de vinculación. |
 | PWA | `submit_pwa_entry`. |
@@ -1599,6 +1608,7 @@ Lista generada desde el repositorio de referencia. Una migración puede redefini
 | 063 | `supabase/migrations/063_category_keywords.sql` |
 | 064 | `supabase/migrations/064_whatsapp_direct_save.sql` |
 | 065 | `supabase/migrations/065_whatsapp_budget_remaining.sql` |
+| 066 | `supabase/migrations/066_own_data_export.sql` (en rama, sin aplicar) |
 
 ### 19.1. Tablas públicas declaradas
 
