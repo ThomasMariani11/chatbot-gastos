@@ -125,7 +125,7 @@
 
 ## Retención del contenido de WhatsApp — 30 días desde el 15/12/2026
 
-**Vigente:** `retention_enabled=true` y `retention_days=30` en producción, por decisión del propietario del 15/12/2026 (antes 90; solo configuración, sin migración). Detalle en `docs/operaciones/MONITOREO_Y_RETENCION.md`. El registro que sigue es el de la activación original.
+**Vigente:** `retention_enabled=true` y `retention_days=30` en producción, por decisión del propietario del 15/12/2026 (antes 90; solo configuración, sin migración). La cola v1, fuera del alcance de la limpieza, se redactó a mano el 17/12/2026: 38 mensajes, filas y estados conservados. Detalle en `docs/operaciones/MONITOREO_Y_RETENCION.md`. El registro que sigue es el de la activación original.
 
 ### Activación original — 26/11/2026 (tarea 2.7, LEG-06)
 
