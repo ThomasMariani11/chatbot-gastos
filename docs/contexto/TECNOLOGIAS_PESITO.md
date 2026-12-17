@@ -25,7 +25,7 @@ Archivos clave: `src/App.tsx`, `src/Dashboard.tsx`, `src/Settings.tsx`, `src/env
 
 | Tecnología | Uso |
 |---|---|
-| PostgreSQL | Base de datos. Migraciones en `supabase/migrations` (001–065 aplicadas en producción, verificado el 14/12/2026). |
+| PostgreSQL | Base de datos. Migraciones en `supabase/migrations` (001–066 aplicadas en producción, verificado el 17/12/2026). |
 | RLS (Row Level Security) | Cada cliente solo accede a sus filas. |
 | Funciones SQL (RPC, `SECURITY DEFINER`) | Operaciones sensibles con permisos explícitos (grants/revokes por rol). |
 | Supabase Auth | Inicio de sesión con contraseña, confirmación de correo, recuperación con código y segundo factor (TOTP) para el administrador. |

@@ -1,6 +1,17 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 14/12/2026 (mejoras de la PWA; 063, 064 y 065)
+## Última publicación observada — 17/12/2026 (066: datos propios con la membresía vencida)
+
+PWA **12ba25e1e60de1796530c9e8e4d3fac5942c5309** (PR #176), SQL **001–066**, webhook **v89** sin cambios. Orden ejecutado con autorización del propietario:
+1. `db push --linked --dry-run` (solo 066) → `db push --linked`.
+2. Verificación de solo lectura: última migración 066; `export_my_transactions` SECURITY DEFINER, dueño postgres, `search_path=pg_catalog, public`, EXECUTE solo para `authenticated`; las tres políticas restrictivas de 012 siguen activas. Llamada sin sesión: 401.
+3. Merge de la PR #176; CI de `main` en verde (run 50171237843, incluye Publicar) y Pages con `version.json` = 12ba25e; el bundle publicado usa la función.
+
+El mismo día se publicaron antes las PR #173 (Vite 8.4.4) y #174 (semver 7.8.6), solo PWA.
+
+**Rollback:** PWA a ceddde9; conservar la 066.
+
+## Registro histórico — 14/12/2026 (mejoras de la PWA; 063, 064 y 065)
 
 **Después de esta publicación:** la PR #171 (documentación y preguntas de Ayuda) dejó la PWA en **dbf1cb3**, con CI de `main` en verde y `version.json` leído el 15/12/2026; SQL y webhook sin cambios. El 15/12/2026 se bajó la retención de mensajes a 30 días, solo configuración (`MONITOREO_Y_RETENCION.md`).
 
@@ -148,9 +159,9 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 066 (datos propios con la membresía vencida) — en rama, sin publicar
+## Contrato 066 (datos propios con la membresía vencida) — publicado el 17/12/2026
 
-Rama `feat/datos-cuenta-vencida`: mínimo **066**, rollback fijado en **ceddde93d4366e74bdbdebf4deea12386f56e2af** (PWA publicada el 17/12/2026; mínimo **065**). Expansiva: agrega `export_my_transactions(uuid,integer)`; no cambia tablas, políticas ni funciones existentes. Sin cambios de webhook.
+PR #176: mínimo **066**, rollback fijado en **ceddde93d4366e74bdbdebf4deea12386f56e2af** (PWA publicada el 17/12/2026; mínimo **065**). Expansiva: agrega `export_my_transactions(uuid,integer)`; no cambia tablas, políticas ni funciones existentes. Sin cambios de webhook.
 
 **Publicación, en este orden y con autorización para cada paso:**
 1. `db push --linked --dry-run` (tiene que proponer solo la 066) → `db push --linked`.
@@ -586,7 +597,7 @@ No reenviar trabajos v1 fallidos ni eliminar pendientes para que los conteos que
 
 ## Instalación nueva y migraciones posteriores
 
-- Instalación vacía: aplicar **todas las migraciones completas en orden (001–065; historial productivo verificado el 14/12/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
+- Instalación vacía: aplicar **todas las migraciones completas en orden (001–066; historial productivo verificado el 17/12/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
 - Instalación existente: comparar el historial real con los archivos y sus hashes; aplicar únicamente las migraciones nuevas aprobadas, sin reescribir las ya aplicadas. Si hay deriva, parar y revisarla.
 - Preparar primero la expansión compatible del esquema; validar permisos, índices y dependencias antes de publicar el consumidor. Cualquier cambio destructivo requiere otro plan, no un down automático.
 - Antes de usar CLI remoto, verificar el contenido de supabase/.temp/project-ref coincide exactamente con ystyatotldslfmucvgsq. link solo cuando corresponda y nunca en el workdir local. Mantener SSL y restricciones de red; no abrir 0.0.0.0/0 ni resetear contraseña por un problema de conexión.
