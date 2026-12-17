@@ -12,7 +12,7 @@
 
 ## Datos propios con la membresía vencida (066) — publicado el 17/12/2026
 
-**Estado:** **publicado.** PR #176, PWA **12ba25e**, SQL **001–066**; webhook sin cambios (v89). Sin probar todavía con una cuenta vencida en producción. Decisión del propietario (17/12/2026): quien tiene la membresía vencida, pausada o sin activar puede descargar sus movimientos y borrar su cuenta, sin recuperar el uso de la app.
+**Estado:** **publicado.** PR #176, PWA **12ba25e**, SQL **001–066**; webhook sin cambios (v89). El propietario comprobó la descarga en producción el 17/12/2026 (Ajustes → Privacidad, cuenta vigente). Decisión del propietario (17/12/2026): quien tiene la membresía vencida, pausada o sin activar puede descargar sus movimientos y borrar su cuenta, sin recuperar el uso de la app.
 
 - **SQL 066:** `export_my_transactions(p_after, p_limit)`, SECURITY DEFINER, solo para `authenticated`: devuelve los movimientos de la sesión, de a 1000 como máximo. Es la única excepción a las políticas restrictivas de 012, que siguen iguales. Hacía falta porque la tabla devuelve cero filas sin error y la descarga salía vacía. `delete_my_account` ya no dependía de la membresía.
 - **PWA:** `AccountDataCard` también en `Paywall.tsx`; `fetchMovements` usa la función en todos los casos.
@@ -732,6 +732,7 @@ Son nombres configurados, no una certificación de catálogo/disponibilidad actu
 - **Fallar Groq no activa automáticamente Gemini.**
 - La rama Gemini puede elegirse por configuración si falta Groq, pero el gate de la beta **deniega Gemini**.
 - No describir Google como respaldo gratuito automático operativo.
+- **Groq sin conservación de datos:** el propietario activó Global Zero Data Retention en la consola de Groq el 17/12/2026. Groq no guarda entradas ni salidas, ni siquiera por fallas o abuso, y quedan desactivados Batch y Fine-tuning, que el proyecto no usa. Si un cambio necesitara esas funciones, hay que revisar esta decisión.
 - Ciertos textos pueden recuperarse por una regla determinista segura; si no, se pide texto/aclaración.
 
 ### 6.4. Cupos propios de IA
