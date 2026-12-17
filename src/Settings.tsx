@@ -643,7 +643,7 @@ export function Settings({
 
       {/* PESTAÑA: PRIVACIDAD (3.2): exportar movimientos y borrar la cuenta */}
       <section {...panelProps('privacidad')}>
-        <AccountDataCard userId={userId} email={userEmail || userProfile?.email || ''} isAdmin={isAdmin} />
+        <AccountDataCard email={userEmail || userProfile?.email || ''} isAdmin={isAdmin} />
       </section>
 
       {/* PESTAÑA: AYUDA (14/12/2026): soporte por WhatsApp y preguntas frecuentes */}

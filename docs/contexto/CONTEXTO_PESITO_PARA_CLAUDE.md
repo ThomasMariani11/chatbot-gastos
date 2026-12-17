@@ -2,13 +2,22 @@
 
 > **Documento de transferencia de contexto.** Describe el producto, la implementación y las decisiones vigentes. No autoriza cambios, despliegues, gastos ni acceso a cuentas.
 >
-> **Fecha:** 15/12/2026, Argentina. **Código publicado:** `main`, commit `dbf1cb3` (PR #171); `version.json` de GitHub Pages leído ese día con el mismo commit y CI de `main` aprobado.
+> **Fecha:** 17/12/2026, Argentina. **Código publicado:** `main`, commit `12ba25e` (PR #176); `version.json` de GitHub Pages leído ese día con el mismo commit y CI de `main` aprobado.
 >
-> **Backend, leído en producción el 15/12/2026 (solo lectura):** SQL **001–065**, webhook **v89 ACTIVE** (verify_jwt=false), bot y cola activos, guardado directo en `on`, las cuatro tareas de cron activas, cupos de IA 100/200 con límite por cliente 15/25, y retención activa a 30 días. Publicación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Última publicación observada". Contrato de release: mínimo 065.
+> **Backend:** SQL **001–066**, aplicado y verificado el 17/12/2026. Leído en producción el 15/12/2026 (solo lectura): webhook **v89 ACTIVE** (verify_jwt=false), bot y cola activos, guardado directo en `on`, las cuatro tareas de cron activas, cupos de IA 100/200 con límite por cliente 15/25, y retención activa a 30 días. Publicación en `docs/operaciones/DEPLOY_Y_ROLLBACK.md` → "Última publicación observada". Contrato de release: mínimo 066.
 >
 > **Qué falta:** la única lista de pendientes es la sección **16.2**. Las menciones a "pendiente", "en rama" o "sin publicar" en secciones fechadas o en otros documentos son historia.
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
+
+## Datos propios con la membresía vencida (066) — publicado el 17/12/2026
+
+**Estado:** **publicado.** PR #176, PWA **12ba25e**, SQL **001–066**; webhook sin cambios (v89). Sin probar todavía con una cuenta vencida en producción. Decisión del propietario (17/12/2026): quien tiene la membresía vencida, pausada o sin activar puede descargar sus movimientos y borrar su cuenta, sin recuperar el uso de la app.
+
+- **SQL 066:** `export_my_transactions(p_after, p_limit)`, SECURITY DEFINER, solo para `authenticated`: devuelve los movimientos de la sesión, de a 1000 como máximo. Es la única excepción a las políticas restrictivas de 012, que siguen iguales. Hacía falta porque la tabla devuelve cero filas sin error y la descarga salía vacía. `delete_my_account` ya no dependía de la membresía.
+- **PWA:** `AccountDataCard` también en `Paywall.tsx`; `fetchMovements` usa la función en todos los casos.
+- **Contrato:** mínimo 066, rollback `ceddde9` (mínimo 065). **Orden: SQL 066 antes del merge**; sin la 066 la descarga da error.
+- **Pruebas:** `tests/expired-account-export-sql.test.ts` (PGlite), `tests/paywall-ui.test.ts`, `tests/account-data.test.ts`. Probado en navegador local con una cuenta ficticia vencida.
 
 ## Mejoras de la PWA — publicado el 14/12/2026
 
@@ -453,7 +462,7 @@ El propietario es Thomas. La comprobación agregada del bloque de alta encontró
 - Estados visibles para carga de sesión, carga del perfil y errores.
 - Alta Auth/perfil/configuración/categorías/invitación atómica mediante SQL; no depende de una segunda escritura de perfil que deba completar el navegador.
 - Ante una respuesta de red perdida, conserva el formulario y orienta a comprobar acceso/correo antes de repetir con otra invitación.
-- Una cuenta sin acceso vigente ve el flujo de membresía, renovación o canje.
+- Una cuenta sin acceso vigente ve el flujo de membresía, renovación o canje, y puede descargar sus movimientos o borrar la cuenta (066).
 
 Confirmación y entrega de correo dependen de la configuración de Auth y del servicio de email. No asumir entrega garantizada o licencia activada por una respuesta ofuscada de cuenta duplicada.
 
@@ -928,7 +937,7 @@ Contadores, alertas y filas de revisión no son movimientos financieros.
 | Grupo | Funciones |
 | --- | --- |
 | Acceso | `has_active_subscription`, `is_admin`, `check_invitation_code`. |
-| Alta y baja | `bootstrap_user` como trigger de Auth, no RPC pública de reparación; `delete_my_account`. |
+| Alta, baja y datos propios | `bootstrap_user` como trigger de Auth, no RPC pública de reparación; `delete_my_account`; `export_my_transactions` (066). |
 | Membresía | `redeem_invitation_code`, `admin_create_invitation_code`, `admin_renew_subscription` y puente privado de identidad. |
 | Vínculo | `request_whatsapp_link_code`; aplicación durable de vinculación. |
 | PWA | `submit_pwa_entry`. |
@@ -1232,7 +1241,7 @@ No es cobertura 100%, auditoría universal ni todos los teléfonos. FE-21/BE-17 
 7. Verificar fuentes/ACL, historial, versión pública/SW/bundle y salud.
 8. Conservar un runtime de rollback compatible con el esquema expandido y las guardas vigentes.
 
-**Contrato vigente (14/12/2026):** mínimo **065**, rollback `f7278e6` (mínimo 062), según `config/environments.json`. Los contratos que siguen son históricos; el detalle de todos está en `DEPLOY_Y_ROLLBACK.md`.
+**Contrato vigente (17/12/2026):** mínimo **066**, rollback `ceddde9` (mínimo 065), según `config/environments.json`. Los contratos que siguen son históricos; el detalle de todos está en `DEPLOY_Y_ROLLBACK.md`.
 
 **Contrato histórico 044 (fix despacho renovación BE-19):** mínimo 044, rollback fijado en c12657269abb06755d00fa1969dc49bc34e9b410 (mínimo 043), conservando 044. Corrige el bloqueo en claim_subscription_renewal_notice por emisor null en ops_config mediante sincronización desde system_config.whatsapp_bot_phone y fallback defensivo.
 **Contrato histórico 043 (BE-19):** mínimo 043, rollback fijado en 7dd418e367a797e8406c6cfe1acedeeba22c5258 (mínimo 042). El arnés añade pago/código/canje con datos ficticios y concurrencia; compatibilidad del stack completo pendiente de acreditar en CI. El runtime anterior no despacha esta nueva bandeja: preservarla y usar una corrección hacia adelante para recuperar entregas, sin copiar/reinterpretar mensajes ni restaurar SQL. Ver DEPLOY_Y_ROLLBACK.md y VALIDACION_BE_19.md.
@@ -1294,6 +1303,7 @@ El zoom está bloqueado a propósito (`src/disableZoom.ts`): FE-14 se cerró as�
 | INF-14 | Retención activada el 26/11/2026 a 90 días; contenido a 30 días desde el 15/12/2026 (13.3). |
 | Marca | HormiGuita, 12/12/2026 (PR #164). Reemplaza los logos del chanchito (MARCA-01 y MARCA-02). |
 | 061 a 065 | Correcciones todo o nada, marca en SQL, palabras clave, guardado directo con DESHACER y presupuesto restante; publicadas entre el 04 y el 14/12/2026. |
+| 066 | Descargar los movimientos y borrar la cuenta con la membresía vencida o pausada, 17/12/2026. |
 
 Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garantías y límites; no asumir que un refactor los reemplazó por completo.
 
@@ -1304,7 +1314,7 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 | ID | Pendiente | Qué falta |
 | --- | --- | --- |
 | INF-08 / OPS-02 | **Backups y restauración.** No hay copias fuera de la propia base. | Elegir solución y costo (Supabase Pro o copia propia cifrada) y ensayar una restauración. Conviene resolverlo primero. |
-| LEGAL | Política de privacidad, términos y condiciones de contratación. No están publicados en la app. | El 17/12/2026 se preparó para el abogado un informe de funcionamiento y tratamiento de datos (documento privado del propietario, fuera del repo). El abogado redacta los textos. Faltan: política, términos y condiciones de contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app; permitir exportar y borrar la cuenta con la membresía vencida o pausada (hoy el Paywall lo impide); decidir qué hacer con 38 mensajes de la cola v1 que la retención no alcanza. |
+| LEGAL | Política de privacidad, términos y condiciones de contratación. No están publicados en la app. | El 17/12/2026 se preparó para el abogado un informe de funcionamiento y tratamiento de datos (documento privado del propietario, fuera del repo). El abogado redacta los textos. Faltan: política, términos y condiciones de contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app; decidir qué hacer con 38 mensajes de la cola v1 que la retención no alcanza. |
 | PLANES | Planes Personal y Emprendedor, con topes de cargas. | Diseñar e implementar. Ver `PLANES_Y_PRECIOS.md`. |
 | COBRO | Cobro de suscripciones. Hoy el pago se verifica a mano. | Decidir si se integra Mercado Pago; confirmar la situación fiscal con un contador. |
 | NÚMERO | Número propio de WhatsApp. El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | Trámite en Meta con medio de pago, nombre visible y foto. Revisar el emisor aprobado de renovaciones. |
@@ -1600,6 +1610,7 @@ Lista generada desde el repositorio de referencia. Una migración puede redefini
 | 063 | `supabase/migrations/063_category_keywords.sql` |
 | 064 | `supabase/migrations/064_whatsapp_direct_save.sql` |
 | 065 | `supabase/migrations/065_whatsapp_budget_remaining.sql` |
+| 066 | `supabase/migrations/066_own_data_export.sql` |
 
 ### 19.1. Tablas públicas declaradas
 

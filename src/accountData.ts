@@ -13,22 +13,22 @@ export type MovementRow = {
   installment_number: number | null;
   installment_count: number | null;
   status: 'pending' | 'confirmed' | 'cancelled' | string;
-  categories: { name: string } | null;
+  category: string | null;
 };
 
 const PAGE = 1000;
-const COLUMNS = 'id,occurred_on,kind,description,amount_ars,currency,installment_number,installment_count,status,categories(name)';
 
-/** Todos los movimientos de la cuenta (RLS limita a los propios), por páginas ordenadas por id. */
-export async function fetchMovements(client: Client, userId: string): Promise<MovementRow[]> {
+/**
+ * Todos los movimientos de la cuenta de la sesión, por páginas ordenadas por id. Usa la función de la 066
+ * y no la tabla: con la membresía vencida la tabla devuelve cero filas sin error, y el archivo saldría vacío.
+ */
+export async function fetchMovements(client: Client): Promise<MovementRow[]> {
   const all: MovementRow[] = [];
   let after: string | null = null;
   for (;;) {
-    let query = client.from('transactions').select(COLUMNS).eq('user_id', userId);
-    if (after) query = query.gt('id', after);
-    const { data, error } = await query.order('id', { ascending: true }).limit(PAGE);
+    const { data, error } = await client.rpc('export_my_transactions', { p_after: after, p_limit: PAGE });
     if (error || !Array.isArray(data)) throw new Error('EXPORT_READ');
-    const rows = data as unknown as MovementRow[];
+    const rows = data as MovementRow[];
     all.push(...rows);
     if (rows.length < PAGE) return all;
     after = rows[rows.length - 1].id;
@@ -57,7 +57,7 @@ export function movementsCsv(rows: MovementRow[]): string {
     r.occurred_on ?? '',
     KIND[r.kind] ?? r.kind,
     r.description,
-    r.categories?.name ?? '',
+    r.category ?? '',
     amount(r.amount_ars),
     r.currency,
     r.installment_number && (r.installment_count ?? 1) > 1 ? `${r.installment_number} de ${r.installment_count}` : '',
@@ -67,8 +67,8 @@ export function movementsCsv(rows: MovementRow[]): string {
 }
 
 /** Descarga el CSV en el navegador; no pasa por ningún servidor. */
-export async function downloadMovements(client: Client, userId: string, today: string, doc: Document = document): Promise<void> {
-  const csv = movementsCsv(await fetchMovements(client, userId));
+export async function downloadMovements(client: Client, today: string, doc: Document = document): Promise<void> {
+  const csv = movementsCsv(await fetchMovements(client));
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   try {
     const link = doc.createElement('a');

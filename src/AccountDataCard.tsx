@@ -1,4 +1,5 @@
-// 3.2 (LEG-01): "Tus datos" en Ajustes: descargar los movimientos y borrar la cuenta.
+// 3.2 (LEG-01): "Tus datos": descargar los movimientos y borrar la cuenta. En Ajustes y, sin membresía
+// vigente, en la pantalla de renovación (066).
 import { FormEvent, useState } from 'react';
 import { supabase } from './supabase';
 import { deleteAccount, downloadMovements, type DeleteResult } from './accountData';
@@ -9,15 +10,14 @@ import { ModalDialog } from './ModalDialog';
 import { BrandName } from './BrandName';
 
 type Props = {
-  userId: string;
   email: string;
   isAdmin?: boolean;
-  download?: (userId: string) => Promise<void>;
+  download?: () => Promise<void>;
   remove?: (email: string, password: string) => Promise<DeleteResult>;
 };
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date());
-const realDownload = (userId: string) => downloadMovements(supabase, userId, today());
+const realDownload = () => downloadMovements(supabase, today());
 const realRemove = (email: string, password: string) =>
   deleteAccount({ client: supabase, email, password, unsubscribe: () => unsubscribeBrowserPush() });
 
@@ -29,7 +29,7 @@ const ERRORS: Record<Exclude<DeleteResult, 'deleted'>, string> = {
   failed: 'No pude confirmar el borrado. Probá de nuevo en un rato.',
 };
 
-export function AccountDataCard({ userId, email, isAdmin, download = realDownload, remove = realRemove }: Props) {
+export function AccountDataCard({ email, isAdmin, download = realDownload, remove = realRemove }: Props) {
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -41,7 +41,7 @@ export function AccountDataCard({ userId, email, isAdmin, download = realDownloa
   async function handleDownload() {
     setDownloading(true);
     setDownloadError(false);
-    try { await download(userId); } catch { setDownloadError(true); } finally { setDownloading(false); }
+    try { await download(); } catch { setDownloadError(true); } finally { setDownloading(false); }
   }
 
   function close() {

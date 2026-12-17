@@ -1,6 +1,6 @@
 # Puesta en marcha de HormiGuita (antes Pesito)
 
-Esta guía reemplaza el procedimiento antiguo que ejecutaba únicamente 001. La instalación necesita **todas las migraciones de `supabase/migrations`, en orden** (001–065 al 15/12/2026). Consultar el historial real antes de publicar; no volver a ejecutar las ya registradas.
+Esta guía reemplaza el procedimiento antiguo que ejecutaba únicamente 001. La instalación necesita **todas las migraciones de `supabase/migrations`, en orden** (001–066 al 17/12/2026). Consultar el historial real antes de publicar; no volver a ejecutar las ya registradas.
 
 ## Entornos y herramientas
 

@@ -385,3 +385,7 @@ body :is(input:not([type="checkbox"]):not([type="radio"]),summary) { min-height:
 .legal-consent p label { display: inline; margin: 0; font: inherit; color: inherit; cursor: pointer; }
 .auth-card .legal-consent button.legal-consent-link { display: inline; width: auto; min-height: 0; margin: 0; padding: 2px 0; font: inherit; font-weight: 700; text-decoration: underline; }
 .legal-dialog { max-width: 440px; }
+
+/* "Tus datos" dentro de la pantalla de renovación. */
+.paywall-card .settings-panel { margin: 20px 0 0 !important; box-shadow: none !important; text-align: left; }
+.paywall-card .account-data-actions > button { flex: 1 1 220px; }
