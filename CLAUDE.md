@@ -40,7 +40,7 @@ Contrastar los documentos con el código actual. Distinguir observaciones fechad
 
 ## Stack que debe preservarse
 
-- Frontend: React 19.2, TypeScript 5.9 y Vite 8.1; confirmar versiones en `package.json` y el archivo de bloqueo.
+- Frontend: React 19.2, TypeScript 5.9 y Vite 8.4; confirmar versiones en `package.json` y el archivo de bloqueo.
 - Cliente Supabase 2.x, Supabase Auth y Recharts 3.x.
 - CSS propio en `src/styles.css`, `src/summary.css` y estilos existentes. No introducir Tailwind, Next.js ni otra biblioteca de UI por defecto. La carpeta `app/` no implica Next.js.
 - PWA con service worker propio en `public/sw.js`, instalación, caché y aviso de nueva versión.
