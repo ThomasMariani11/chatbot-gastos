@@ -835,7 +835,7 @@ No confundir esta función operativa con recordatorios o notificaciones periódi
 | Capa | Tecnología |
 | --- | --- |
 | Cliente | React 19.2.6 + TypeScript 5.9.3. |
-| Build | Vite 8.1.6. |
+| Build | Vite 8.4.4. |
 | Gráficos | Recharts 3.x. |
 | Estado | Hooks, controladores y cachés propios; no Redux/Zustand como base. |
 | Identidad/datos | Supabase Auth, PostgreSQL, RLS, RPC/PostgREST. |
@@ -1274,7 +1274,7 @@ El zoom está bloqueado a propósito (`src/disableZoom.ts`): FE-14 se cerró as�
 | FE-10 | Límite 2–60 y errores visibles coherentes. |
 | FE-20 | Cancelación de timers y corrección del gesto de volver. |
 | FE-16 / FE-22 | Contraste y pestañas de acceso. |
-| FE-08 | Dependencias de pruebas actualizadas por auditoría. Seguimiento 10/11/2026: override de `minimatch` 11.0.5 para `typescript-eslint` (aviso moderado de desarrollo); retirarlo cuando `typescript-eslint` acepte minimatch 11. Seguimiento 03/12/2026: override subido a 11.0.10 y `cross-spawn` a 7.1.2 por avisos alto y crítico que bloqueaban el gate de auditoría (ver `docs/planes/VALIDACION_FE_08.md` §4). |
+| FE-08 | Dependencias de pruebas actualizadas por auditoría. Seguimiento 10/11/2026: override de `minimatch` 11.0.5 para `typescript-eslint` (aviso moderado de desarrollo); retirarlo cuando `typescript-eslint` acepte minimatch 11. Seguimiento 03/12/2026: override subido a 11.0.10 y `cross-spawn` a 7.1.2 por avisos alto y crítico que bloqueaban el gate de auditoría (ver `docs/planes/VALIDACION_FE_08.md` §4). Seguimiento 17/12/2026 (PR #173): Vite 8.1.6 → 8.4.4 por un aviso crítico del servidor de desarrollo expuesto a la red (GHSA-p4f5-76q4-ffq7); los servidores locales del proyecto solo escuchan en 127.0.0.1. Probado en local con Supabase aislado: acceso, Resumen, gráfico, alta y Ajustes. |
 | FE-15 | Diálogos reutilizables, foco/teclado/roles y labels. |
 | FE-18 | Cachés, consultas reducidas y paginación. |
 | BE-18 | Modularización y contexto paralelo del webhook. |

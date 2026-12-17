@@ -11,7 +11,7 @@ El proyecto tiene tres partes: la **app web (PWA)**, el **backend en Supabase** 
 |---|---|---|
 | React | 19.2 | Interfaz: Resumen, Movimientos, Cuotas, Ajustes. |
 | TypeScript | 5.9 | Todo el código de `src/`. |
-| Vite + `@vitejs/plugin-react` | 8.1 | Desarrollo y build de producción. |
+| Vite + `@vitejs/plugin-react` | 8.4 | Desarrollo y build de producción. |
 | `@supabase/supabase-js` | 2.x | Cliente de Supabase (Auth, consultas y RPC). |
 | Recharts | 3.x | Gráficos del Resumen. |
 | Service worker propio (`public/sw.js`) | — | App instalable, caché, aviso de nueva versión y recepción de notificaciones push. |
