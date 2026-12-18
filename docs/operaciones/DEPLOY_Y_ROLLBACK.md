@@ -1,6 +1,17 @@
 # Entornos, publicación y rollback compatible (INF-10)
 
-## Última publicación observada — 17/12/2026 (066: datos propios con la membresía vencida)
+## Última publicación observada — 18/12/2026 (067: emisor aprobado con número propio)
+
+PWA **b57e0aea0b38d4d997c048348115f59f3f726f1e** (PR #180), SQL **001–067**, webhook **v90 ACTIVE** (verify_jwt=false), desplegado desde 053f280, el mismo contenido. Orden ejecutado con autorización del propietario:
+1. Estado previo de solo lectura: emisor aprobado y número del bot con formato de prueba; 0 avisos de renovación en curso.
+2. `db push --linked --dry-run` (solo 067) → `db push --linked`.
+3. Verificación de solo lectura: última migración 067; check `whatsapp_ops_config_sender_digits_check` con `^[1-9][0-9]{7,14}$`; `sync_whatsapp_bot_phone_ops` y `claim_subscription_renewal_notice` SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated y sin la regla `1555`; trigger presente; el emisor aprobado sigue siendo el número de prueba; cola habilitada.
+4. Deploy del webhook (v90) → smoke: POST sin firma a `/`, `worker` y `client-push` → 401.
+5. Merge de la PR #180; CI de `main` en verde (run 50380300459, incluye Publicar) y Pages con `version.json` = b57e0ae.
+
+**Rollback:** webhook a v89 y PWA a 36448dd; conservar la 067. Con el número de prueba no hay cambio de comportamiento.
+
+## Registro histórico — 17/12/2026 (066: datos propios con la membresía vencida)
 
 PWA **12ba25e1e60de1796530c9e8e4d3fac5942c5309** (PR #176), SQL **001–066**, webhook **v89** sin cambios. Orden ejecutado con autorización del propietario:
 1. `db push --linked --dry-run` (solo 066) → `db push --linked`.
@@ -159,9 +170,9 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
-## Contrato 067 (emisor aprobado con número propio) — en rama, sin publicar
+## Contrato 067 (emisor aprobado con número propio) — publicado el 18/12/2026 (webhook v90)
 
-Rama `feat/emisor-numero-propio`: mínimo **067**, rollback fijado en **36448ddeed7c15efe1340f7f83839503484e86d9** (PWA publicada el 17/12/2026; mínimo **066**). Expansiva: amplía el formato del emisor aprobado y redefine `sync_whatsapp_bot_phone_ops` y `claim_subscription_renewal_notice`.
+PR #180: mínimo **067**, rollback fijado en **36448ddeed7c15efe1340f7f83839503484e86d9** (PWA publicada el 17/12/2026; mínimo **066**). Expansiva: amplía el formato del emisor aprobado y redefine `sync_whatsapp_bot_phone_ops` y `claim_subscription_renewal_notice`.
 
 **Publicación, antes de mudar el número y con autorización para cada paso:**
 1. `db push --linked --dry-run` (solo 067) → `db push --linked`. Verificar en solo lectura: última migración 067; check `whatsapp_ops_config_sender_digits_check`; las dos funciones SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated; el emisor aprobado sigue siendo el número de prueba actual.
@@ -608,7 +619,7 @@ No reenviar trabajos v1 fallidos ni eliminar pendientes para que los conteos que
 
 ## Instalación nueva y migraciones posteriores
 
-- Instalación vacía: aplicar **todas las migraciones completas en orden (001–066; historial productivo verificado el 17/12/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
+- Instalación vacía: aplicar **todas las migraciones completas en orden (001–067; historial productivo verificado el 18/12/2026)**, con Auth y publicación supabase_realtime preparados por Supabase. No usar un PostgreSQL común sin esquemas/extensiones como si fuera Supabase. El ensayo CI verifica el stack real con datos sintéticos.
 - Instalación existente: comparar el historial real con los archivos y sus hashes; aplicar únicamente las migraciones nuevas aprobadas, sin reescribir las ya aplicadas. Si hay deriva, parar y revisarla.
 - Preparar primero la expansión compatible del esquema; validar permisos, índices y dependencias antes de publicar el consumidor. Cualquier cambio destructivo requiere otro plan, no un down automático.
 - Antes de usar CLI remoto, verificar el contenido de supabase/.temp/project-ref coincide exactamente con ystyatotldslfmucvgsq. link solo cuando corresponda y nunca en el workdir local. Mantener SSL y restricciones de red; no abrir 0.0.0.0/0 ni resetear contraseña por un problema de conexión.
