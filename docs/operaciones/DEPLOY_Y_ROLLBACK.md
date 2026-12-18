@@ -647,8 +647,16 @@ La cola actual ya está activa: **no apagarla en una publicación documental o c
 
 - PR a main; checks aprobados, sin bypass de protección. main publica únicamente si también aprueba el ensayo local.
 - Producción usa config/environments.json validado por Vite. Desarrollo necesita configuración local explícita; nunca service role en VITE_.
-- Actions identifica sw.js y version.json con el SHA publicado. Comprobar Actions y leer `/chatbot-gastos/version.json` sin caché; abrir la PWA y comprobar datos propios/login. No asumir actualización inmediata en dispositivos offline.
+- Actions identifica sw.js y version.json con el SHA publicado. Comprobar Actions y leer `/chatbot-gastos/version.json` (GitHub Pages) y `https://app.hormiguita.app/version.json` (Cloudflare) sin caché; abrir la PWA y comprobar datos propios/login. No asumir actualización inmediata en dispositivos offline.
 - La coordinación entre service worker, formularios y sesiones instaladas sigue en FE-07. Un smoke HTTP no sustituye esa validación.
+
+### Doble publicación: GitHub Pages y Cloudflare Pages (mudanza, etapa 1)
+
+- El job Frontend compila dos veces (`PWA_BASE=/chatbot-gastos/` y `PWA_BASE=/`). **Publicar** sube GitHub Pages primero y después Cloudflare Pages con `npx --yes wrangler@4.176.0 pages deploy dist --project-name hormiguita-app --branch main --commit-hash "$GITHUB_SHA"`. El paso crea el proyecto `hormiguita-app` si no existe (el panel ya no lo permite). Sin los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` el paso se omite sin fallar. El token se limita a "Cloudflare Pages: Edit" de esta cuenta y vive solo como secreto de GitHub.
+- `public/_headers` fija las cabeceras de Cloudflare; GitHub Pages las ignora. Comprobar con `curl -sI https://app.hormiguita.app/` (HSTS, `content-security-policy: frame-ancestors 'none'`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `cache-control: no-cache`), `/sw.js` y `/version.json` (`no-cache`) y un archivo de `/assets/` (`immutable`).
+- El ensayo de release lee la ruta base de cada build desde su HTML (`detectBasePath`), porque el rollback `36448dd` compila con `/chatbot-gastos/`.
+- **Rollback de la etapa 1:** GitHub Pages sigue igual; para apagar Cloudflare basta quitar uno de los secretos (el paso se omite) o revertir el PR. Cloudflare conserva las publicaciones anteriores para volver atrás desde su panel. Sin cambios de SQL ni del bot.
+- Supabase Auth: agregar `https://app.hormiguita.app/**` a las URL permitidas desde el panel, sin quitar la vieja y sin `config push`.
 
 ## Rollback compatible, conservando datos
 

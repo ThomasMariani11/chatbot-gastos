@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { localUrl, localDockerEndpoint, localEnvironment, stampDistribution, run, migrationVersions, validateReleaseContract, assertSharedMigrationHashes, assertSchemaCoverage, assertReleaseMatrix, digestFiles } from './release-tools.mjs';
+import { localUrl, localDockerEndpoint, localEnvironment, stampDistribution, detectBasePath, run, migrationVersions, validateReleaseContract, assertSharedMigrationHashes, assertSchemaCoverage, assertReleaseMatrix, digestFiles } from './release-tools.mjs';
 import { prepareLocal } from './prepare-local.mjs';
 
 test('el ensayo rechaza todo destino remoto y URLs con credenciales', () => {
@@ -123,4 +123,10 @@ test('el probe de runtime rechaza una API remota antes de usar credenciales', as
   await assert.rejects(run(process.execPath, [join(root, 'scripts/release-runtime-probe.mjs'), root], {
     env: localEnvironment(), input: JSON.stringify({ api: 'https://remote.invalid', key: 'PRIVATE_CANARY', userId: '50000000-0000-4000-8000-000000000001' }),
   }), error => !error.message.includes('PRIVATE_CANARY'));
+});
+test('la ruta base se detecta del HTML y se rechaza lo ambiguo', () => {
+  assert.equal(detectBasePath('<script type="module" src="/assets/index-abc.js"></script><link href="/assets/index-abc.css" rel="stylesheet">'), '/');
+  assert.equal(detectBasePath('<script type="module" src="/chatbot-gastos/assets/index-abc.js"></script>'), '/chatbot-gastos/');
+  assert.throws(() => detectBasePath('<script src="/assets/a.js"></script><script src="/otra/assets/b.js"></script>'));
+  assert.throws(() => detectBasePath('<p>sin recursos</p>'));
 });

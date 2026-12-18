@@ -7,9 +7,12 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const appConfig = resolveEnvironment({ ...env, MODE: mode });
   const buildHash = env.GITHUB_SHA || 'dev';
+  // Cloudflare Pages sirve en la raíz; GitHub Pages bajo /chatbot-gastos/.
+  const base = env.PWA_BASE || '/';
+  if (!/^\/(?:[a-z0-9-]+\/)*$/.test(base)) throw new Error('PWA_BASE debe ser una ruta como / o /chatbot-gastos/.');
 
   return {
-    base: '/chatbot-gastos/',
+    base,
     plugins: [
       react(),
       {

@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, cp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, stop, localUrl, localDockerEndpoint, localEnvironment, stampDistribution, digestFiles, validateReleaseContract, assertSharedMigrationHashes, assertSchemaCoverage, assertReleaseMatrix } from './release-tools.mjs';
+import { run, stop, localUrl, localDockerEndpoint, localEnvironment, stampDistribution, detectBasePath, digestFiles, validateReleaseContract, assertSharedMigrationHashes, assertSchemaCoverage, assertReleaseMatrix } from './release-tools.mjs';
 import { prepareLocal } from './prepare-local.mjs';
 import { smokeBusinessContract } from './release-sql-contract.mjs';
 import { smokeRenewalContract } from './release-renewal-contract.mjs';
@@ -215,10 +215,11 @@ async function buildAndSmoke(directory, commit, api, anon) {
   await run(process.execPath, [npmCli, 'run', 'build'], { cwd: directory, env: buildEnv, timeout: 180000 });
   const dist = join(directory, 'dist');
   await stampDistribution(dist, commit);
+  const basePath = detectBasePath(await readFile(join(dist, 'index.html'), 'utf8'));
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
-      const relative = decodeURIComponent(url.pathname).replace(/^\/chatbot-gastos\//, '');
+      const relative = decodeURIComponent(url.pathname).replace(new RegExp('^' + basePath), '');
       const file = resolve(dist, relative || 'index.html');
       if (!file.startsWith(dist + sep)) { res.writeHead(404).end(); return; }
       const mime = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -229,7 +230,7 @@ async function buildAndSmoke(directory, commit, api, anon) {
   try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const base = 'http://127.0.0.1:' + server.address().port;
-    const indexResponse = await fetch(base + '/chatbot-gastos/');
+    const indexResponse = await fetch(base + basePath);
     assert.equal(indexResponse.status, 200);
     assert.equal(indexResponse.headers.get('content-type'), 'text/html');
     const index = await indexResponse.text();
@@ -241,8 +242,8 @@ async function buildAndSmoke(directory, commit, api, anon) {
     const bundle = await bundleResponse.text();
     assert.ok(bundle.includes(localUrl(api)), 'El build del ensayo debe usar el backend local.');
     assert.ok(!bundle.includes(tools.production.publishableKey), 'No se debe insertar la clave de producción en el ensayo.');
-    assert.equal((await (await fetch(base + '/chatbot-gastos/version.json')).json()).version, commit);
-    assert.ok((await (await fetch(base + '/chatbot-gastos/sw.js')).text()).includes(commit));
+    assert.equal((await (await fetch(base + basePath + 'version.json')).json()).version, commit);
+    assert.ok((await (await fetch(base + basePath + 'sw.js')).text()).includes(commit));
   } finally { await new Promise(resolve => server.close(resolve)); }
 }
 async function seedRuntimeUser(api, status, expectedCategories) {
