@@ -29,6 +29,7 @@ describe('publicación en Cloudflare Pages', () => {
     expect(workflow).toContain('PWA_BASE: /chatbot-gastos/');
     expect(workflow).toContain('PWA_BASE: /\n');
     expect(workflow).toMatch(/npx --yes wrangler@\d+\.\d+\.\d+ pages deploy dist --project-name hormiguita-app --branch main --commit-hash "\$GITHUB_SHA"/);
+    expect(workflow).toMatch(/wrangler@\d+\.\d+\.\d+ pages project create hormiguita-app --production-branch main/);
     expect(workflow).toContain('secrets.CLOUDFLARE_API_TOKEN');
     expect(workflow).toContain('secrets.CLOUDFLARE_ACCOUNT_ID');
     expect(workflow).toContain('exit 0');

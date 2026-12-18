@@ -194,4 +194,8 @@ jobs:
             echo "::notice::Faltan los secretos de Cloudflare: se omite esta publicación."
             exit 0
           fi
+          # El panel de Cloudflare ya no permite crear proyectos de Pages por subida directa: se crea acá si falta.
+          if ! created=$(npx --yes wrangler@4.176.0 pages project create hormiguita-app --production-branch main 2>&1); then
+            echo "$created" | grep -qi "already exists" || { echo "$created"; exit 1; }
+          fi
           npx --yes wrangler@4.176.0 pages deploy dist --project-name hormiguita-app --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
