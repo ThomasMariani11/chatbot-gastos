@@ -38,24 +38,43 @@ jobs:
       - run: npm test
       - run: npm run test:sql
       - run: npm run test:release:guards
-      - run: npm run build
+      # Dos compilaciones del mismo commit: GitHub Pages bajo /chatbot-gastos/ y Cloudflare Pages en la raíz.
+      - name: Compilar para GitHub Pages
+        run: |
+          npm run build
+          mv dist dist-github
         env:
           GITHUB_SHA: ${{ github.sha }}
+          PWA_BASE: /chatbot-gastos/
+      - name: Compilar para Cloudflare Pages
+        run: npm run build
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          PWA_BASE: /
       - name: Identificar versión de la PWA
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" dist/sw.js
-          printf '{"version":"%s"}\n' "$GITHUB_SHA" > dist/version.json
+          for site in dist dist-github; do
+            sed -i "s/__BUILD_VERSION__/${GITHUB_SHA}/g" "$site/sw.js"
+            printf '{"version":"%s"}\n' "$GITHUB_SHA" > "$site/version.json"
+          done
       # Equivalente al empaquetado oficial, sin una Action compuesta que use tags.
       - name: Empaquetar sitio para Pages
         run: |
-          tar --dereference --hard-dereference --directory dist \
+          tar --dereference --hard-dereference --directory dist-github \
             -cf "$RUNNER_TEMP/artifact.tar" --exclude=.git --exclude=.github .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: cloudflare-pages
+          path: dist
           retention-days: 1
           if-no-files-found: error
 
@@ -153,8 +172,26 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Sin checkout: solo se sube el artefacto ya validado. Wrangler corre en un directorio sin código del repositorio.
       - name: Configurar Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Publicar
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Segundo destino: app.hormiguita.app. Corre después de GitHub Pages, así que un fallo acá no afecta a los usuarios actuales.
+      - name: Descargar sitio para Cloudflare Pages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cloudflare-pages
+          path: dist
+      # Usa el Node que trae el runner (sin checkout no hay .node-version); wrangler 4 pide Node 20 o superior.
+      - name: Publicar en Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Faltan los secretos de Cloudflare: se omite esta publicación."
+            exit 0
+          fi
+          npx --yes wrangler@4.176.0 pages deploy dist --project-name hormiguita-app --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true

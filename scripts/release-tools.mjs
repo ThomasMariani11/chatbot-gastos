@@ -121,3 +121,11 @@ export async function stampDistribution(directory, commit) {
   await writeFile(file, source.replaceAll('__BUILD_VERSION__', commit));
   await writeFile(join(directory, 'version.json'), JSON.stringify({ version: commit }) + '\n');
 }
+
+// La ruta base de un build (`/` o `/chatbot-gastos/`) se lee del propio HTML: el rollback compila una versión anterior que usa la ruta vieja.
+export function detectBasePath(html) {
+  const bases = new Set([...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]*?)assets\/[^"]+"/g)].map(m => m[1]));
+  const [base] = bases;
+  if (bases.size !== 1 || !/^\/(?:[a-z0-9-]+\/)*$/.test(base)) throw new Error('No se pudo determinar la ruta base del build.');
+  return base;
+}
