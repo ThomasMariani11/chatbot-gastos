@@ -90,6 +90,7 @@ describe('recuperar la contraseña con un código por correo', () => {
     await openRecovery();
     expect(api.resetPasswordForEmail).toHaveBeenCalledWith('ficticia@example.invalid');
     expect(text()).toContain('Si el correo está registrado, te enviamos un código');
+    expect(text()).toContain('revisá Spam o Correo no deseado');
     expect(node.querySelector('input[autocomplete="one-time-code"]')).not.toBeNull();
   });
 
