@@ -137,7 +137,7 @@ export function BotOperations() {
             <div className="bot-ops-settings">
               <p>Los avisos llegan al WhatsApp de tu cuenta administradora. Incluyen cliente y diagnóstico, sin gastos ni comprobantes.</p>
               <p>Intervalo mínimo: 30 minutos. Marcar revisada silencia esa alerta; no modifica movimientos.</p>
-              {!snapshot.config.cost_verified && <p>Los envíos esperan la verificación del número de prueba para mantener costo $0.</p>}
+              {!snapshot.config.cost_verified && <p>Los envíos esperan que el número del bot cargado en Ajustes coincida con el de Meta.</p>}
               {noticeState === 'uncertain' && <p>El envío sin confirmar no se repetirá automáticamente para evitar duplicados.</p>}
               <p>Limpieza automática: <strong>{snapshot.config.retention_enabled ? 'activa' : 'desactivada'}</strong> · Plazo propuesto: {snapshot.config.retention_days} días · {snapshot.retention_eligible} registros aptos.</p>
               <p>Mensajes con fallos: {snapshot.queue.failed} · En revisión manual: {snapshot.queue.manual_review}.</p>

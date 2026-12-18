@@ -72,6 +72,8 @@ describe("BE-19: solicitud, pago y código nominativo", () => {
       }
       await db.exec(sql);
     }
+    // 067: emisor aprobado con número propio (redefine lo de 044); se aplica con CRLF.
+    await db.exec((await readFile(new URL("067_operational_sender_any_number.sql", migrationUrl), "utf8")).replace(/\r?\n/g, "\r\n"));
   }, 35000);
 
   afterAll(async () => {
@@ -217,9 +219,26 @@ describe("BE-19: solicitud, pago y código nominativo", () => {
     const digits = (await db.query<{digits:string}>("select verified_test_sender_digits as digits from public.whatsapp_ops_config where singleton")).rows[0].digits;
     expect(digits).toBe('15559876543');
 
-    // 3. Cuando ninguno tiene un emisor 1555 válido, no despacha:
-    await db.exec("update public.whatsapp_ops_config set verified_test_sender_digits=null; update public.system_config set value='invalid' where key='whatsapp_bot_phone';");
+    // 3. Un valor inválido deja la columna vacía y no despacha:
+    await db.exec("update public.system_config set value='invalid' where key='whatsapp_bot_phone';");
+    expect((await db.query<{digits:string|null}>("select verified_test_sender_digits as digits from public.whatsapp_ops_config where singleton")).rows[0].digits).toBeNull();
     expect(await claim()).toBeNull();
+  });
+  it('067: un número propio queda como emisor aprobado y borrarlo deja de aprobar el anterior',async()=>{
+    await request();
+    await pay();
+    const digits=async()=>(await db.query<{digits:string|null}>("select verified_test_sender_digits as digits from public.whatsapp_ops_config where singleton")).rows[0].digits;
+    await db.exec("update public.system_config set value='+54 9 11 5555-0000' where key='whatsapp_bot_phone';");
+    expect(await digits()).toBe('5491155550000');
+    expect((await claim() as unknown as { test_sender_digits: string }).test_sender_digits).toBe('5491155550000');
+    await db.exec("update public.subscription_renewal_notices set state='pending', token=null, lease_until=null");
+    for (const value of ['', '123', '0054911', '+54 9 11 5555-00001234']) {
+      await db.exec("update public.system_config set value='5491155550000' where key='whatsapp_bot_phone';");
+      await db.query("update public.system_config set value=$1 where key='whatsapp_bot_phone'",[value]);
+      expect(await digits()).toBeNull();
+      expect(await claim()).toBeNull();
+    }
+    await expect(db.exec("update public.whatsapp_ops_config set verified_test_sender_digits='12ab'")).rejects.toThrow();
   });
   it('ejecuta el mismo contrato SQL que se ensaya en instalación y rollback de runtime',async()=>{
     await db.exec("select set_config('request.jwt.claim.sub','',true)");

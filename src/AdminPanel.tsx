@@ -1242,7 +1242,7 @@ Dentro de la app, andá a *Ajustes* y tocá el botón *"🟢 Conectar mi WhatsAp
                   type="tel"
                   inputMode="tel"
                   aria-describedby="admin-bot-phone-hint"
-                  placeholder="Ej. 15551234567"
+                  placeholder="Ej. 5491112345678"
                   value={botPhone}
                   onChange={(e) => setBotPhone(e.target.value)}
                 />

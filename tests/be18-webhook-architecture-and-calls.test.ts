@@ -6,7 +6,7 @@ import {
   cleanDescription,
   downloadWhatsAppMedia,
   formatDraftList,
-  isVerifiedOperationalTestSender,
+  isVerifiedOperationalSender,
   json,
   parseDeterministicMovements,
   sendWhatsAppText,
@@ -40,7 +40,7 @@ describe('BE-18: Separación de responsabilidades y reducción de llamadas remot
     expect(typeof sha256).toBe('function');
     expect(typeof sendWhatsAppText).toBe('function');
     expect(typeof downloadWhatsAppMedia).toBe('function');
-    expect(typeof isVerifiedOperationalTestSender).toBe('function');
+    expect(typeof isVerifiedOperationalSender).toBe('function');
     expect(typeof json).toBe('function');
     expect(typeof extractFromGemini).toBe('function');
     expect(typeof multiResponseJsonSchema).toBe('object');

@@ -10,6 +10,16 @@
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
+## Emisor aprobado con número propio (067) — 18/12/2026
+
+**Estado:** en rama `feat/emisor-numero-propio`, **sin publicar**. Prepara el pase del bot a una línea propia (eSIM de Claro), decidido por el propietario el 18/12/2026.
+
+- **Problema:** los códigos de renovación (BE-19) y las alertas técnicas al administrador solo salían si el número del bot tenía el formato de prueba `1555XXXXXXX`. Con un número propio quedaban en espera sin aviso.
+- **SQL 067:** el emisor aprobado (`whatsapp_ops_config.verified_test_sender_digits`, nombre heredado) acepta cualquier número E.164 de 8 a 15 dígitos; `sync_whatsapp_bot_phone_ops` lo copia del número del bot y lo deja en `null` si el valor es inválido o vacío; `claim_subscription_renewal_notice` usa la misma regla.
+- **Webhook:** `isVerifiedOperationalSender` (antes `isVerifiedOperationalTestSender`) sigue comparando el número aprobado con el que informa Meta antes de cada envío.
+- **Contrato:** mínimo 067, rollback `36448dd` (mínimo 066). Orden: SQL 067 → webhook → PWA, antes de la mudanza. Con el número de prueba no cambia nada.
+- **Pruebas:** `tests/subscription-payment-codes.test.ts` (PGlite, 067 con CRLF) y `routing_test.ts` (Deno, en CI). Diseño: `docs/superpowers/specs/2026-12-18-emisor-numero-propio-design.md`.
+
 ## Datos propios con la membresía vencida (066) — publicado el 17/12/2026
 
 **Estado:** **publicado.** PR #176, PWA **12ba25e**, SQL **001–066**; webhook sin cambios (v89). El propietario comprobó la descarga en producción el 17/12/2026 (Ajustes → Privacidad, cuenta vigente). Decisión del propietario (17/12/2026): quien tiene la membresía vencida, pausada o sin activar puede descargar sus movimientos y borrar su cuenta, sin recuperar el uso de la app.
@@ -1318,7 +1328,7 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 | LEGAL | Política de privacidad, términos y condiciones de contratación. No están publicados en la app. | El 17/12/2026 se preparó para el abogado un informe de funcionamiento y tratamiento de datos (documento privado del propietario, fuera del repo). El abogado redacta los textos. Faltan: política, términos y condiciones de contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app. |
 | PLANES | Planes Personal y Emprendedor, con topes de cargas. | Diseñar e implementar. Ver `PLANES_Y_PRECIOS.md`. |
 | COBRO | Cobro de suscripciones. Hoy el pago se verifica a mano. | Decidir si se integra Mercado Pago; confirmar la situación fiscal con un contador. |
-| NÚMERO | Número propio de WhatsApp. El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | Trámite en Meta con medio de pago, nombre visible y foto. Revisar el emisor aprobado de renovaciones. |
+| NÚMERO | Número propio de WhatsApp (eSIM de Claro, decidido el 18/12/2026). El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | Publicar la 067 (en rama). Verificar la línea en Meta, nombre visible, medio de pago y, probablemente, pasar la app a modo publicado, que exige una política de privacidad publicada. Mantener la línea con recargas. |
 | INF-13 / SEC-08 | Hosting con cabeceras HTTP propias, dominio propio, repositorio privado y correo transaccional. | Decidido para el lanzamiento (19 y 25/11/2026); opción evaluada: Cloudflare Pages. |
 | OPS-03 / SEC-17 | Staging alojado. | Decidir costo. SEC-17 espera ese entorno. |
 | SEC-TOKEN | Token de la CLI de Supabase fuera de la PC. | Al lanzar: revocar el actual, crear uno de deploy en un gestor de contraseñas, ejecutar `npx --yes supabase@2.120.0 logout` y desplegar con `SUPABASE_ACCESS_TOKEN` solo en esa terminal, sin abrir `claude` desde ella. Ver `DEPLOY_Y_ROLLBACK.md` → "Barreras locales del agente". |
@@ -1612,6 +1622,7 @@ Lista generada desde el repositorio de referencia. Una migración puede redefini
 | 064 | `supabase/migrations/064_whatsapp_direct_save.sql` |
 | 065 | `supabase/migrations/065_whatsapp_budget_remaining.sql` |
 | 066 | `supabase/migrations/066_own_data_export.sql` |
+| 067 | `supabase/migrations/067_operational_sender_any_number.sql` (en rama, sin aplicar) |
 
 ### 19.1. Tablas públicas declaradas
 
