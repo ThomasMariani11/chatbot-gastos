@@ -10,6 +10,15 @@
 >
 > Sin contraseñas, tokens, claves, códigos utilizables, teléfonos de clientes, movimientos reales ni comprobantes. Todos los ejemplos financieros son ficticios.
 
+## Política de privacidad provisoria — 18/12/2026
+
+**Estado:** en rama `feat/politica-provisoria`, **sin publicar**. Decisión del propietario (18/12/2026): publicar una política provisoria, basada en el informe de funcionamiento verificado, hasta que llegue la del abogado. Meta la exige para publicar la app con el número propio.
+
+- **Página:** `public/privacidad.html` con `public/legal.css`: HTML estático, sin scripts, con su propia CSP; se abre sin cargar la app en `/chatbot-gastos/privacidad.html`. Declara ser provisoria; responsable Thomas Mariani (La Calera, Córdoba) y contacto hormiguita@gmail.com.
+- **Enlaces:** pie del ingreso (`Login.tsx`) y Ajustes → Privacidad.
+- **Pruebas:** `tests/privacy-page.test.ts`: sin datos por completar, leyendas de la Ley 25.326 y de la AAIP, proveedores, sin scripts.
+- **Pendiente:** reemplazarla por la versión del abogado, y enlazarla en la casilla del registro (PR #175).
+
 ## Emisor aprobado con número propio (067) — publicado el 18/12/2026
 
 **Estado:** **publicado.** PR #180, PWA **b57e0ae**, SQL **001–067**, webhook **v90**. El bot sigue con el número de prueba; la mudanza está pendiente. Prepara el pase del bot a una línea propia (eSIM de Claro), decidido por el propietario el 18/12/2026.
@@ -1326,7 +1335,7 @@ Los bloques anteriores de permisos, fiabilidad, cuotas y PWA conservan sus garan
 | ID | Pendiente | Qué falta |
 | --- | --- | --- |
 | INF-08 / OPS-02 | **Backups y restauración.** No hay copias fuera de la propia base. | Elegir solución y costo (Supabase Pro o copia propia cifrada) y ensayar una restauración. Conviene resolverlo primero. |
-| LEGAL | Política de privacidad, términos y condiciones de contratación. No están publicados en la app. | El 17/12/2026 se preparó para el abogado un informe de funcionamiento y tratamiento de datos (documento privado del propietario, fuera del repo). El abogado redacta los textos. Faltan: política, términos y condiciones de contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app. |
+| LEGAL | Política de privacidad, términos y condiciones de contratación. La política tiene una versión provisoria (18/12/2026, en rama); términos y contratación no existen. | El 17/12/2026 se preparó para el abogado un informe de funcionamiento y tratamiento de datos (documento privado del propietario, fuera del repo). El abogado redacta los textos. Faltan: política, términos y condiciones de contratación; mostrar los textos en el registro y en Ajustes; guardar versión y fecha de la aceptación, también de las cuentas existentes; definir plazos de conservación de cuentas vencidas, datos técnicos y listas descartadas; alojar la tipografía en la app. |
 | PLANES | Planes Personal y Emprendedor, con topes de cargas. | Diseñar e implementar. Ver `PLANES_Y_PRECIOS.md`. |
 | COBRO | Cobro de suscripciones. Hoy el pago se verifica a mano. | Decidir si se integra Mercado Pago; confirmar la situación fiscal con un contador. |
 | NÚMERO | Número propio de WhatsApp (eSIM de Claro, decidido el 18/12/2026). El de prueba admite 5 destinatarios y puede desaparecer sin aviso. | La 067 ya permite códigos y alertas con un número propio. Falta: verificar la línea en Meta, nombre visible, medio de pago y, probablemente, pasar la app a modo publicado, que exige una política de privacidad publicada. Mantener la línea con recargas. |
