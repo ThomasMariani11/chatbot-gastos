@@ -246,7 +246,7 @@ export function Login() {
     setRecoveryCode('');
     setPassword('');
     setConfirmPassword('');
-    setMessage('Si el correo está registrado, te enviamos un código. Escribilo acá junto con tu contraseña nueva.');
+    setMessage('Si el correo está registrado, te enviamos un código. Si no lo ves, revisá Spam o Correo no deseado. Escribilo acá junto con tu contraseña nueva.');
   }
 
   async function resetPasswordWithCode(event: FormEvent<HTMLFormElement>) {
@@ -328,7 +328,7 @@ export function Login() {
         setMessage('¡Cuenta creada! Ingresando…');
       } else {
         // Sin sesión no se promete licencia ni entrega del email: Auth puede ocultar duplicados.
-        setMessage('Revisá tu correo para confirmar la cuenta y luego iniciá sesión. Si ya estabas registrado, ingresá con tus datos.');
+        setMessage('Revisá tu correo para confirmar la cuenta y luego iniciá sesión. Si no lo ves, revisá Spam o Correo no deseado. Si ya estabas registrado, ingresá con tus datos.');
         setMode('login');
         setPassword(''); setConfirmPassword('');
       }
