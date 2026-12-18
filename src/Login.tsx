@@ -672,6 +672,9 @@ export function Login() {
             {message}
           </p>
         )}
+        <p className="auth-legal-link">
+          <a href={`${import.meta.env.BASE_URL}privacidad.html`} target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+        </p>
       </section>
     </main>
   );

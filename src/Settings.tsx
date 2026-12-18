@@ -644,6 +644,15 @@ export function Settings({
       {/* PESTAÑA: PRIVACIDAD (3.2): exportar movimientos y borrar la cuenta */}
       <section {...panelProps('privacidad')}>
         <AccountDataCard email={userEmail || userProfile?.email || ''} isAdmin={isAdmin} />
+        <article className="settings-panel settings-compact-row">
+          <div className="settings-compact-copy">
+            <h3>Política de privacidad</h3>
+            <p>Qué datos usamos, con quién los compartimos y cómo ejercer tus derechos.</p>
+          </div>
+          <a href={`${import.meta.env.BASE_URL}privacidad.html`} target="_blank" rel="noopener noreferrer" className="button-secondary">
+            Leer la política
+          </a>
+        </article>
       </section>
 
       {/* PESTAÑA: AYUDA (14/12/2026): soporte por WhatsApp y preguntas frecuentes */}
