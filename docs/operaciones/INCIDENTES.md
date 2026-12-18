@@ -61,7 +61,7 @@ Señal: el chat con el bot muestra "Invita a … a volver a WhatsApp" o "este n�
 3. **Suscripción de la app:** `GET <cuenta>/subscribed_apps` tiene que incluir la app del bot, no solo la app interna de Meta.
 4. **Secreto del número:** el digest de `WHATSAPP_PHONE_NUMBER_ID` en Supabase tiene que coincidir con la huella SHA-256 del identificador del número. Si no coincide, el webhook descarta los mensajes en silencio.
 
-Correcciones, cada una con autorización del propietario: número de prueba nuevo y destinatarios; `POST <número>/register` con `messaging_product=whatsapp` y un PIN que guarda el propietario; `POST <cuenta>/subscribed_apps` con el token de la app del bot; cargar el secreto sin espacios y comparar la huella; actualizar el número del bot en el Panel Admin. Cambiar de número no rompe los vínculos de los usuarios: se identifican por su propio número.
+Correcciones, cada una con autorización del propietario: número de prueba nuevo y destinatarios; `POST <número>/register` con `messaging_product=whatsapp` y un PIN que guarda el propietario; `POST <cuenta>/subscribed_apps` con el token de la app del bot; cargar el secreto sin espacios y comparar la huella; actualizar el número del bot en el Panel Admin. Cambiar de número no rompe los vínculos de los usuarios: se identifican por su propio número. Desde la 067, el número del bot cargado en el Panel Admin puede ser de prueba o propio; tiene que coincidir con el que Meta informa para `WHATSAPP_PHONE_NUMBER_ID`, o no salen los códigos de renovación ni las alertas.
 
 ### Uso anormal de IA o costo que sube
 

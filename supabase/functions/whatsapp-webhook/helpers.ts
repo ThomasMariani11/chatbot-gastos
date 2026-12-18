@@ -10,7 +10,7 @@ export { formatDraftList } from "./draft-summary.ts";
 export type { DraftListItem } from "./draft-summary.ts";
 export {
   downloadWhatsAppMedia,
-  isVerifiedOperationalTestSender,
+  isVerifiedOperationalSender,
   json,
   sendWhatsAppText,
   sha256,

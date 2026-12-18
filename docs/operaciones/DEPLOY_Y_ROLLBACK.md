@@ -159,6 +159,17 @@ Rama `feat/fase4-bot`. **Solo webhook:** sin migración ni PWA; el contrato no c
 
 **Publicación:** merge → deploy del webhook con smoke 401 en `/`, `worker` y `client-push` → prueba del propietario con una foto de ticket y un audio. **Rollback:** volver a v81.
 
+## Contrato 067 (emisor aprobado con número propio) — en rama, sin publicar
+
+Rama `feat/emisor-numero-propio`: mínimo **067**, rollback fijado en **36448ddeed7c15efe1340f7f83839503484e86d9** (PWA publicada el 17/12/2026; mínimo **066**). Expansiva: amplía el formato del emisor aprobado y redefine `sync_whatsapp_bot_phone_ops` y `claim_subscription_renewal_notice`.
+
+**Publicación, antes de mudar el número y con autorización para cada paso:**
+1. `db push --linked --dry-run` (solo 067) → `db push --linked`. Verificar en solo lectura: última migración 067; check `whatsapp_ops_config_sender_digits_check`; las dos funciones SECURITY DEFINER, `search_path=pg_catalog, public`, sin EXECUTE para anon ni authenticated; el emisor aprobado sigue siendo el número de prueba actual.
+2. Deploy del webhook con smoke 401 en `/`, `worker` y `client-push`.
+3. Merge → CI de `main` → `version.json`.
+
+**Compatibilidad:** el webhook anterior solo acepta el formato de prueba, así que con la 067 y un número propio no envía códigos ni alertas, igual que antes. **Rollback:** webhook a v89 y PWA a 36448dd; conservar la 067. Si ya se mudó el número, volver atrás frena esos envíos.
+
 ## Contrato 066 (datos propios con la membresía vencida) — publicado el 17/12/2026
 
 PR #176: mínimo **066**, rollback fijado en **ceddde93d4366e74bdbdebf4deea12386f56e2af** (PWA publicada el 17/12/2026; mínimo **065**). Expansiva: agrega `export_my_transactions(uuid,integer)`; no cambia tablas, políticas ni funciones existentes. Sin cambios de webhook.

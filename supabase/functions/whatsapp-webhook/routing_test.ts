@@ -3,7 +3,7 @@ import { normalizeDraftMovements } from "./draft-normalization.ts";
 import {
   downloadWhatsAppMedia,
   formatDraftList,
-  isVerifiedOperationalTestSender,
+  isVerifiedOperationalSender,
   resetGroqBudgetForTests,
   sendWhatsAppText,
 } from "./helpers.ts";
@@ -1624,7 +1624,7 @@ Deno.test("audio: importes exactos y residuos ambiguos sin propuestas parciales"
   }
 });
 
-Deno.test("avisos operativos: solo el emisor de prueba aprobado, sin red real ni POST", async () => {
+Deno.test("avisos operativos: solo el emisor aprobado, de prueba o propio, sin red real ni POST", async () => {
   const previousFetch = globalThis.fetch;
   const names = ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID"];
   const previous = names.map((name) => Deno.env.get(name));
@@ -1642,26 +1642,34 @@ Deno.test("avisos operativos: solo el emisor de prueba aprobado, sin red real ni
         Response.json({ display_phone_number: "+1 555 000 0000" }),
       );
     }) as typeof fetch;
+    for (const invalid of ["", "abc", "1234567", "0054911000000", "1234567890123456"]) {
+      assert(!await isVerifiedOperationalSender(invalid), "Formato inválido habilitado");
+    }
+    assert(requests === 0, "No debe consultar números inválidos");
     assert(
-      !await isVerifiedOperationalTestSender("5490000000000"),
-      "Número normal habilitado",
+      !await isVerifiedOperationalSender("5491100000000"),
+      "Número distinto del que informa Meta habilitado",
     );
-    assert(requests === 0, "No debe consultar números no aprobados");
     assert(
-      await isVerifiedOperationalTestSender("15550000000"),
+      await isVerifiedOperationalSender("15550000000"),
       "Número aprobado rechazado",
     );
     assert(
-      !await isVerifiedOperationalTestSender("15550000001"),
+      !await isVerifiedOperationalSender("15550000001"),
       "Emisor distinto aprobado",
     );
+    // 067: un número propio argentino, igual al que informa Meta.
+    globalThis.fetch = (() =>
+      Promise.resolve(Response.json({ display_phone_number: "+54 9 11 0000-0000" }))) as typeof fetch;
+    assert(await isVerifiedOperationalSender("5491100000000"), "Número propio aprobado rechazado");
+    assert(!await isVerifiedOperationalSender("5491100000001"), "Número propio distinto aprobado");
     globalThis.fetch = (() =>
       Promise.resolve(
         Response.json({ error: { message: "PRIVATE_ERROR" } }, { status: 401 }),
       )) as typeof fetch;
     let rejected = false;
     try {
-      await isVerifiedOperationalTestSender("15550000000");
+      await isVerifiedOperationalSender("15550000000");
     } catch (error) {
       rejected = true;
       assert(
