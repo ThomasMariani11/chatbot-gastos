@@ -14,7 +14,7 @@
 
 **Estado:** en rama `feat/politica-provisoria`, **sin publicar**. Decisión del propietario (18/12/2026): publicar una política provisoria, basada en el informe de funcionamiento verificado, hasta que llegue la del abogado. Meta la exige para publicar la app con el número propio.
 
-- **Página:** `public/privacidad.html` con `public/legal.css`: HTML estático, sin scripts, con su propia CSP; se abre sin cargar la app en `/chatbot-gastos/privacidad.html`. Declara ser provisoria; responsable Thomas Mariani (La Calera, Córdoba) y contacto hormiguita@gmail.com.
+- **Página:** `public/privacidad.html` con `public/legal.css`: HTML estático, sin scripts, con su propia CSP; se abre sin cargar la app en `/chatbot-gastos/privacidad.html`. Declara ser provisoria; responsable Thomas Mariani (La Calera, Córdoba) y contacto hormiguitaok@gmail.com.
 - **Enlaces:** pie del ingreso (`Login.tsx`) y Ajustes → Privacidad.
 - **Pruebas:** `tests/privacy-page.test.ts`: sin datos por completar, leyendas de la Ley 25.326 y de la AAIP, proveedores, sin scripts.
 - **Pendiente:** reemplazarla por la versión del abogado, y enlazarla en la casilla del registro (PR #175).
