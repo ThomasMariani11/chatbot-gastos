@@ -217,12 +217,12 @@ export async function downloadWhatsAppMedia(
   }
 }
 
-// El operador aprueba un número de prueba concreto. Verificar el remitente real
-// antes de cada aviso evita que cambiar el phoneNumberId active envíos de pago.
-export async function isVerifiedOperationalTestSender(
+// El operador aprueba el número del bot (067: de prueba o propio). Verificar el remitente real
+// antes de cada aviso evita que cambiar el phoneNumberId habilite envíos desde otro número.
+export async function isVerifiedOperationalSender(
   expected: string,
 ): Promise<boolean> {
-  if (!/^1555[0-9]{7}$/.test(expected)) return false;
+  if (!/^[1-9][0-9]{7,14}$/.test(expected)) return false;
   const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN"),
     phone = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
   if (!token || !phone) return false;
