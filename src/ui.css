@@ -389,3 +389,7 @@ body :is(input:not([type="checkbox"]):not([type="radio"]),summary) { min-height:
 /* "Tus datos" dentro de la pantalla de renovación. */
 .paywall-card .settings-panel { margin: 20px 0 0 !important; box-shadow: none !important; text-align: left; }
 .paywall-card .account-data-actions > button { flex: 1 1 220px; }
+
+/* Enlace a la política de privacidad al pie del ingreso. */
+.auth-legal-link { margin: 18px 0 0; text-align: center; font-size: 13px; }
+.auth-legal-link a { color: var(--muted); }
